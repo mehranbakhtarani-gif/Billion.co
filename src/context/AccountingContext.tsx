@@ -408,27 +408,42 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [profile, setProfile] = useState<CompanyProfile>(() => {
     try {
       const savedPhoto = typeof window !== 'undefined' ? window.localStorage.getItem(`holoo_profile_photo_${DEMO_OWNER}`) : null;
-      return { ...DEFAULT_PROFILE, profilePhotoData: isValidProfilePhotoData(savedPhoto) ? savedPhoto : undefined };
+      return {
+        ...DEFAULT_PROFILE,
+        email: '',
+        companyName: 'شرکت جدید (خام)',
+        economicCode: '',
+        nationalId: '',
+        profilePhotoData: isValidProfilePhotoData(savedPhoto) ? savedPhoto : undefined,
+      };
     } catch {
-      return DEFAULT_PROFILE;
+      return {
+        ...DEFAULT_PROFILE,
+        email: '',
+        companyName: 'شرکت جدید (خام)',
+        economicCode: '',
+        nationalId: '',
+      };
     }
   });
+  // Start with an empty workspace. Persisted device data is hydrated below; demo records
+  // are only introduced by the explicit "demo" reset action.
   const [accounts, setAccounts] = useState<Account[]>(initialSeed.accounts);
-  const [parties, setParties] = useState<Party[]>(initialSeed.parties);
-  const [products, setProducts] = useState<Product[]>(initialSeed.products);
-  const [vouchers, setVouchers] = useState<Voucher[]>(initialSeed.vouchers);
-  const [invoices, setInvoices] = useState<Invoice[]>(initialSeed.invoices);
-  const [cheques, setCheques] = useState<Cheque[]>(initialSeed.cheques);
-  const [employees, setEmployees] = useState<Employee[]>(initialSeed.employees);
-  const [assets, setAssets] = useState<FixedAsset[]>(initialSeed.assets);
-  const [costCenters, setCostCenters] = useState<CostCenter[]>(initialSeed.costCenters);
-  const [currencies, setCurrencies] = useState<CurrencyDefinition[]>(initialSeed.currencies);
-  const [exchangeRates, setExchangeRates] = useState<ExchangeRateEntry[]>(initialSeed.exchangeRates);
-  const [importDossiers, setImportDossiers] = useState<ImportDossier[]>(initialSeed.importDossiers);
-  const [salesOrders, setSalesOrders] = useState<SalesOrder[]>(initialSeed.salesOrders);
-  const [subcontractJobs, setSubcontractJobs] = useState<SubcontractJob[]>(initialSeed.subcontractJobs);
-  const [rbacOperators, setRbacOperators] = useState<RbacOperator[]>(initialSeed.rbacOperators);
-  const [activeOperatorId, setActiveOperatorIdState] = useState<string>(initialSeed.rbacOperators[0].id);
+  const [parties, setParties] = useState<Party[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [vouchers, setVouchers] = useState<Voucher[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [cheques, setCheques] = useState<Cheque[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [assets, setAssets] = useState<FixedAsset[]>([]);
+  const [costCenters, setCostCenters] = useState<CostCenter[]>([]);
+  const [currencies, setCurrencies] = useState<CurrencyDefinition[]>(initialSeed.currencies.filter((currency) => currency.isBase));
+  const [exchangeRates, setExchangeRates] = useState<ExchangeRateEntry[]>([]);
+  const [importDossiers, setImportDossiers] = useState<ImportDossier[]>([]);
+  const [salesOrders, setSalesOrders] = useState<SalesOrder[]>([]);
+  const [subcontractJobs, setSubcontractJobs] = useState<SubcontractJob[]>([]);
+  const [rbacOperators, setRbacOperators] = useState<RbacOperator[]>(initialSeed.rbacOperators.slice(0, 1));
+  const [activeOperatorId, setActiveOperatorIdState] = useState<string>(initialSeed.rbacOperators[0]?.id || '');
   const [rbacPinHash, setRbacPinHash] = useState<string | null>(() => {
     try {
       return typeof window !== 'undefined' ? window.localStorage.getItem('holoo_apex_rbac_pin_hash_v1') : null;
@@ -436,7 +451,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       return null;
     }
   });
-  const [auditLogs, setAuditLogs] = useState<AuditActivityLog[]>(initialSeed.auditLogs);
+  const [auditLogs, setAuditLogs] = useState<AuditActivityLog[]>([]);
 
   const activeOperator = useMemo(
     () =>
@@ -671,7 +686,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             return;
           }
         } catch {
-          // Fall back cleanly to default seed
+          // Fall back to an empty workspace while preserving only the standard chart and base currency.
         }
       }
 
