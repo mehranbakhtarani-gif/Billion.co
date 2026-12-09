@@ -20,6 +20,14 @@ import { MESH_DEVICES, type SyncQueueStatus, type SyncQueueTarget } from '../lib
 import { formatShamsiFromIso, toPersianDigits } from '../lib/format';
 import { Button as GlisseButton, Progress } from 'glisse';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DRAWER_ANIMATE,
+  MODAL_DRAWER_RIGHT_EXIT,
+  MODAL_DRAWER_RIGHT_INITIAL,
+  MODAL_SHEET_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 type QueueFilter = 'all' | 'p2p_mesh' | 'local_folder' | 'failed';
 
@@ -100,8 +108,6 @@ export const OfflineQueueMonitorDrawer: React.FC<{
     return { pendingP2P, pendingFolder, syncedTotal };
   }, [localMesh.dexieOutbox]);
 
-  if (!open) return null;
-
   const handleRetryAll = async () => {
     setIsRetryingAll(true);
     try {
@@ -112,14 +118,28 @@ export const OfflineQueueMonitorDrawer: React.FC<{
   };
 
   return (
-    <div
-      dir="ltr" className="fixed inset-0 z-[80] flex justify-end overflow-hidden bg-slate-950/55 backdrop-blur-xs no-print"
-      role="dialog"
-      aria-modal="true"
-      aria-label="مانیتور صف آفلاین و همگام‌سازی سه‌دستگاهی"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div dir="rtl" className="relative z-10 w-full max-w-[min(42rem,100vw)] min-w-0 h-[100dvh] max-h-[100dvh] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          dir="ltr"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[80] flex justify-end overflow-hidden bg-slate-950/55 backdrop-blur-xs no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-label="مانیتور صف آفلاین و همگام‌سازی سه‌دستگاهی"
+        >
+          <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+          <motion.div
+            dir="rtl"
+            initial={MODAL_DRAWER_RIGHT_INITIAL}
+            animate={MODAL_DRAWER_ANIMATE}
+            exit={MODAL_DRAWER_RIGHT_EXIT}
+            transition={MODAL_SHEET_SPRING_TRANSITION}
+            className="relative z-10 w-full max-w-[min(42rem,100vw)] min-w-0 h-[100dvh] max-h-[100dvh] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col"
+          >
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -386,7 +406,9 @@ export const OfflineQueueMonitorDrawer: React.FC<{
             })
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

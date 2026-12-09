@@ -31,6 +31,14 @@ import {
 } from 'glisse';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
 import { SmoothSwitch as Switch } from './ui/SmoothSwitch';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 type CommercialTab = 'imports' | 'orders' | 'subcontract';
 
@@ -109,6 +117,18 @@ export const ImportAndSubcontractView: React.FC<{
     else if (initialIntent === 'subcontract' || initialIntent === 'dyeing') setTab('subcontract');
     clearIntent?.();
   }, [initialIntent, clearIntent]);
+
+  useEffect(() => {
+    if (!barcodeOrder) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setBarcodeOrder(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [barcodeOrder]);
 
   const foreignCurrencies = useMemo(
     () => currencies.filter((c) => !c.isBase && c.active),
@@ -1342,12 +1362,37 @@ export const ImportAndSubcontractView: React.FC<{
       </Modal>
 
       {/* PRINTABLE BARCODE LABEL MODAL */}
-      {barcodeOrder && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
-          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+      <AnimatePresence>
+        {barcodeOrder && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setBarcodeOrder(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="برچسب بارکد کارتن و شماره لات"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl"
+            >
             <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between no-print">
               <div className="text-sm font-bold">برچسب بارکد کارتن و شماره لات نخ ({barcodeOrder.orderNumber})</div>
-              <button type="button" onClick={() => setBarcodeOrder(null)}><X className="w-4 h-4" /></button>
+              <button
+                type="button"
+                aria-label="بستن"
+                onClick={() => setBarcodeOrder(null)}
+                className="p-1 rounded-lg hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
             <div className="p-6 space-y-4">
               {barcodeOrder.items.map((it, idx) => (
@@ -1378,9 +1423,10 @@ export const ImportAndSubcontractView: React.FC<{
                 <span>چاپ برچسب</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* HOLOO MODAL: NEW SUBCONTRACT JOB */}
       <Modal

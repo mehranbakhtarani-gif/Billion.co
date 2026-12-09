@@ -7,10 +7,10 @@
  * optional backend routes whenever `server.ts` IS running.
  */
 
-import type { ExchangeRateEntry } from '../types/accounting';
+import type { CurrencyDefinition, ExchangeRateEntry } from '../types/accounting';
 
 export interface StandaloneFxItem {
-  code: 'USD' | 'EUR' | 'AED' | 'CNY';
+  code: string;
   name: string;
   symbol: string;
   priceIrr: number;
@@ -100,58 +100,102 @@ export async function detectOptionalBackendServer(
   return inFlightProbe;
 }
 
-export function getCachedBackendAvailability(): boolean | null {
-  return cachedBackendAvailable;
-}
-
 export function resetBackendProbeCache(): void {
   cachedBackendAvailable = null;
   inFlightProbe = null;
 }
 
-const LOCAL_FX_META: Record<
-  'USD' | 'CNY' | 'AED' | 'EUR',
-  { name: string; symbol: string }
-> = {
+export const FX_BUILTIN_CURRENCY_META: Record<string, { name: string; symbol: string }> = {
   USD: { name: 'دلار آمریکا', symbol: '$' },
   CNY: { name: 'یوان چین', symbol: '¥' },
   AED: { name: 'درهم امارات', symbol: 'د.إ' },
   EUR: { name: 'یورو اروپا', symbol: '€' },
+  GBP: { name: 'پوند انگلیس', symbol: '£' },
+  TRY: { name: 'لیر ترکیه', symbol: '₺' },
+  CHF: { name: 'فرانک سوئیس', symbol: 'Fr' },
+  CAD: { name: 'دلار کانادا', symbol: 'C$' },
+  AUD: { name: 'دلار استرالیا', symbol: 'A$' },
+  JPY: { name: 'ین ژاپن', symbol: '¥' },
+  IQD: { name: 'دینار عراق', symbol: 'ع.د' },
+  KWD: { name: 'دینار کویت', symbol: 'د.ك' },
+  QAR: { name: 'ریال قطر', symbol: 'ق.ر' },
+  SAR: { name: 'ریال عربستان', symbol: 'ر.س' },
+  OMR: { name: 'ریال عمان', symbol: 'ر.ع' },
+  RUB: { name: 'روبل روسیه', symbol: '₽' },
+  USDT: { name: 'تتر (USD Tether)', symbol: '₮' },
 };
 
 /**
- * Builds an FX ticker payload only from rates explicitly recorded in the local ledger.
- * Missing currencies are omitted instead of displaying hard-coded placeholder prices as live data.
+ * Builds an FX ticker payload only from rates explicitly recorded in the local ledger
+ * (or currency default rates registered by the user).
  */
 export function buildLocalFxResponseFromRates(
-  exchangeRates: ExchangeRateEntry[]
+  exchangeRates: ExchangeRateEntry[],
+  currencies?: CurrencyDefinition[],
+  requestedCodes?: string[]
 ): StandaloneFxResponse {
-  const codes: ('USD' | 'CNY' | 'AED' | 'EUR')[] = ['USD', 'CNY', 'AED', 'EUR'];
-  const items = codes.flatMap((code) => {
-    const matching = exchangeRates
-      .filter((r) => r.currencyCode === code && Number(r.rateToIrr) > 0)
-      .sort((a, b) => b.date.localeCompare(a.date));
-    const latest = matching[0];
-    if (!latest) return [];
-    const prev = matching[1];
-    const priceIrr = Math.round(latest.rateToIrr);
-    const prevIrr = prev ? Math.round(prev.rateToIrr) : priceIrr;
-    const changeIrr = priceIrr - prevIrr;
-    const changePercent = prevIrr > 0 ? Number(((changeIrr / prevIrr) * 100).toFixed(2)) : 0;
-    const direction: 'up' | 'down' | 'flat' =
-      changeIrr > 0 ? 'up' : changeIrr < 0 ? 'down' : 'flat';
+  const codeSet = new Set<string>(
+    requestedCodes && requestedCodes.length > 0
+      ? requestedCodes.map((c) => c.trim().toUpperCase()).filter(Boolean)
+      : Object.keys(FX_BUILTIN_CURRENCY_META)
+  );
 
-    return [{
-      code,
-      name: LOCAL_FX_META[code].name,
-      symbol: LOCAL_FX_META[code].symbol,
-      priceIrr,
-      changeIrr,
-      changePercent,
-      direction,
-      updatedTime: latest.date,
-    }];
-  });
+  for (const r of exchangeRates) {
+    if (r.currencyCode && r.currencyCode !== 'IRR') {
+      codeSet.add(r.currencyCode.toUpperCase());
+    }
+  }
+  for (const c of currencies || []) {
+    if (!c.isBase && c.code && c.code !== 'IRR') {
+      codeSet.add(c.code.toUpperCase());
+    }
+  }
+
+  const items: StandaloneFxItem[] = [];
+  for (const code of codeSet) {
+    const def = currencies?.find((c) => c.code.toUpperCase() === code);
+    const meta = FX_BUILTIN_CURRENCY_META[code] || {
+      name: def?.name || code,
+      symbol: def?.symbol || code,
+    };
+
+    const matching = exchangeRates
+      .filter((r) => r.currencyCode.toUpperCase() === code && Number(r.rateToIrr) > 0)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const latest = matching[0];
+    if (latest) {
+      const prev = matching[1];
+      const priceIrr = Math.round(latest.rateToIrr);
+      const prevIrr = prev ? Math.round(prev.rateToIrr) : priceIrr;
+      const changeIrr = priceIrr - prevIrr;
+      const changePercent = prevIrr > 0 ? Number(((changeIrr / prevIrr) * 100).toFixed(2)) : 0;
+      const direction: 'up' | 'down' | 'flat' =
+        changeIrr > 0 ? 'up' : changeIrr < 0 ? 'down' : 'flat';
+
+      items.push({
+        code,
+        name: meta.name,
+        symbol: meta.symbol,
+        priceIrr,
+        changeIrr,
+        changePercent,
+        direction,
+        updatedTime: latest.date,
+      });
+    } else if (def && Number(def.defaultRateToIrr) > 0) {
+      items.push({
+        code,
+        name: meta.name,
+        symbol: meta.symbol,
+        priceIrr: Math.round(def.defaultRateToIrr),
+        changeIrr: 0,
+        changePercent: 0,
+        direction: 'flat',
+        updatedTime: 'نرخ پایه دفتر',
+      });
+    }
+  }
 
   return {
     fetchedAt: Date.now(),

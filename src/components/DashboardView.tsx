@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Button as GlisseButton, Glass } from 'glisse';
 import {
   closestCenter,
@@ -31,7 +32,9 @@ import {
 } from 'recharts';
 import {
   Activity,
+  ArrowDown,
   ArrowLeftRight,
+  ArrowUp,
   BarChart3,
   Barcode,
   BookOpen,
@@ -48,6 +51,7 @@ import {
   Inbox,
   Landmark,
   LayoutDashboard,
+  LayoutGrid,
   Package,
   Plus,
   RotateCcw,
@@ -57,6 +61,7 @@ import {
   ShoppingCart,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   Users,
   WifiOff,
   Zap,
@@ -129,16 +134,42 @@ import type { LocalFirstMeshController } from '../hooks/useLocalFirstMeshSync';
 import { fuzzyFilterAndRank, normalizeFuzzyText } from '../lib/fuzzySearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
-  DASHBOARD_WIDGET_META,
+  DashboardCardManagerModal,
+  type CardInspectTarget,
+} from './dashboard/DashboardCardManagerModal';
+import { SuggestedOrCustomCardContent } from './dashboard/SuggestedAndCustomCardsRenderer';
+import {
+  addSuggestedCardToWorkspace,
+  CORE_SECTION_DEFAULT_TITLES,
+  type CoreSectionOverride,
+  type DashboardCanvasCardEntry,
+  type DashboardCoreSectionId,
   type DashboardKpiCardId,
   type DashboardLayoutConfig,
-  type DashboardWidgetCardId,
+  type DashboardSuggestedCardId,
+  type DashboardTopSectionId,
+  type DashboardWorkspaceConfig,
+  getCardToneSurfaceClass,
+  getEffectiveCanvasSpan,
+  getSuggestedCardMeta,
   isDefaultDashboardLayout,
+  isDefaultDashboardWorkspace,
+  KPI_CARD_DEFAULT_TITLES,
+  type KpiCardOverride,
   loadDashboardLayout,
+  loadDashboardWorkspaceConfig,
+  moveCanvasCardStepInWorkspace,
+  moveItemStep,
+  moveSectionStepInWorkspace,
+  removeCanvasCardFromWorkspace,
+  reorderCanvasCardsInWorkspace,
   reorderIds,
   resetDashboardLayoutStorage,
+  resetDashboardWorkspaceStorage,
   saveDashboardLayout,
-  toggleDashboardWidgetVisibility,
+  saveDashboardWorkspaceConfig,
+  TOP_SECTION_LABELS,
+  updateCanvasCardInWorkspace,
 } from '../lib/dashboardLayout';
 
 const INVOICE_TYPE_SEARCH_LABELS: Record<string, string> = {
@@ -321,22 +352,28 @@ export const DashboardView: React.FC<{
     }
   }, [initialIntent, clearIntent]);
 
-  // Persistent Drag-and-Drop Dashboard Layout State
+  // Persistent Drag-and-Drop & Universal Dashboard Workspace State
   const [dashboardLayout, setDashboardLayout] = useState<DashboardLayoutConfig>(() =>
     loadDashboardLayout()
   );
+  const [workspaceConfig, setWorkspaceConfig] = useState<DashboardWorkspaceConfig>(() =>
+    loadDashboardWorkspaceConfig()
+  );
   const [isCustomizingLayout, setIsCustomizingLayout] = useState(false);
-  const [activeDragWidgetId, setActiveDragWidgetId] = useState<DashboardWidgetCardId | null>(null);
+  const [activeDragWidgetId, setActiveDragWidgetId] = useState<string | null>(null);
+  const [cardManagerOpen, setCardManagerOpen] = useState(false);
+  const [cardManagerMode, setCardManagerMode] = useState<'gallery' | 'inspect'>('gallery');
+  const [inspectTarget, setInspectTarget] = useState<CardInspectTarget>(null);
 
   // Full-Size / Fullscreen Expanded Card Modal State
   const [expandedCardId, setExpandedCardId] = useState<DashboardExpandableCardId | null>(null);
 
   const widgetSensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: { distance: 6 },
+      activationConstraint: { distance: 4 },
     }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 6 },
+      activationConstraint: { delay: 120, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -354,6 +391,17 @@ export const DashboardView: React.FC<{
     []
   );
 
+  const updateWorkspace = useCallback(
+    (updater: (prev: DashboardWorkspaceConfig) => DashboardWorkspaceConfig) => {
+      setWorkspaceConfig((prev) => {
+        const next = updater(prev);
+        saveDashboardWorkspaceConfig(next);
+        return next;
+      });
+    },
+    []
+  );
+
   const handleReorderKpiCards = useCallback(
     (activeId: DashboardKpiCardId, overId: DashboardKpiCardId) => {
       updateDashboardLayout((prev) => ({
@@ -364,8 +412,18 @@ export const DashboardView: React.FC<{
     [updateDashboardLayout]
   );
 
+  const handleMoveKpiCardStep = useCallback(
+    (id: DashboardKpiCardId, direction: 'up' | 'down') => {
+      updateDashboardLayout((prev) => ({
+        ...prev,
+        kpiOrder: moveItemStep(prev.kpiOrder, id, direction),
+      }));
+    },
+    [updateDashboardLayout]
+  );
+
   const handleWidgetDragStart = useCallback((event: DragStartEvent) => {
-    setActiveDragWidgetId(event.active.id as DashboardWidgetCardId);
+    setActiveDragWidgetId(String(event.active.id));
   }, []);
 
   const handleWidgetDragEnd = useCallback(
@@ -373,24 +431,111 @@ export const DashboardView: React.FC<{
       const { active, over } = event;
       setActiveDragWidgetId(null);
       if (!over || active.id === over.id) return;
-      updateDashboardLayout((prev) => ({
-        ...prev,
-        widgetOrder: reorderIds(
-          prev.widgetOrder,
-          active.id as DashboardWidgetCardId,
-          over.id as DashboardWidgetCardId
-        ),
-      }));
+      updateWorkspace((prev) =>
+        reorderCanvasCardsInWorkspace(prev, String(active.id), String(over.id))
+      );
     },
-    [updateDashboardLayout]
+    [updateWorkspace]
   );
 
-  const handleToggleWidgetVisibility = useCallback(
-    (widgetId: DashboardWidgetCardId) => {
-      updateDashboardLayout((prev) => toggleDashboardWidgetVisibility(prev, widgetId));
+  const handleMoveCanvasCard = useCallback(
+    (cardId: string, direction: 'up' | 'down') => {
+      updateWorkspace((prev) => moveCanvasCardStepInWorkspace(prev, cardId, direction));
     },
-    [updateDashboardLayout]
+    [updateWorkspace]
   );
+
+  const handleMoveSectionStep = useCallback(
+    (sectionId: DashboardTopSectionId, direction: 'up' | 'down') => {
+      updateWorkspace((prev) => moveSectionStepInWorkspace(prev, sectionId, direction));
+    },
+    [updateWorkspace]
+  );
+
+  const handleAddSuggestedCard = useCallback(
+    (cardId: DashboardSuggestedCardId) => {
+      updateWorkspace((prev) => addSuggestedCardToWorkspace(prev, cardId));
+      const meta = getSuggestedCardMeta(cardId);
+      showToast(`کارت «${meta?.title || cardId}» به داشبورد اضافه شد.`, 'success');
+    },
+    [updateWorkspace, showToast]
+  );
+
+  const handleRemoveCanvasCard = useCallback(
+    (cardId: string) => {
+      const entry = workspaceConfig.canvasCards.find((c) => c.id === cardId);
+      const label = entry?.customTitle || getSuggestedCardMeta(cardId)?.title || 'کارت داشبورد';
+      updateWorkspace((prev) => removeCanvasCardFromWorkspace(prev, cardId));
+      showToast(`کارت «${label}» از داشبورد حذف شد. از بخش کارت‌های پیشنهادی قابل بازگردانی است.`);
+    },
+    [workspaceConfig.canvasCards, updateWorkspace, showToast]
+  );
+
+  const handleUpdateCanvasCard = useCallback(
+    (
+      cardId: string,
+      patch: Partial<Pick<DashboardCanvasCardEntry, 'customTitle' | 'span' | 'tone'>>
+    ) => {
+      updateWorkspace((prev) => updateCanvasCardInWorkspace(prev, cardId, patch));
+    },
+    [updateWorkspace]
+  );
+
+  const handleUpdateCoreSection = useCallback(
+    (coreId: DashboardCoreSectionId, patch: Partial<CoreSectionOverride>) => {
+      updateWorkspace((prev) => ({
+        ...prev,
+        coreCards: {
+          ...prev.coreCards,
+          [coreId]: {
+            ...prev.coreCards[coreId],
+            ...patch,
+          },
+        },
+      }));
+    },
+    [updateWorkspace]
+  );
+
+  const handleUpdateKpiCard = useCallback(
+    (kpiId: DashboardKpiCardId, patch: Partial<KpiCardOverride>) => {
+      updateWorkspace((prev) => ({
+        ...prev,
+        kpiCards: {
+          ...prev.kpiCards,
+          [kpiId]: {
+            ...prev.kpiCards[kpiId],
+            ...patch,
+          },
+        },
+      }));
+    },
+    [updateWorkspace]
+  );
+
+  const openSuggestedGallery = useCallback(() => {
+    setInspectTarget(null);
+    setCardManagerMode('gallery');
+    setCardManagerOpen(true);
+  }, []);
+
+  const openInspectCanvasCard = useCallback((cardId: string) => {
+    setInspectTarget({ kind: 'canvas', cardId });
+    setCardManagerMode('inspect');
+    setCardManagerOpen(true);
+  }, []);
+
+  const openInspectCoreSection = useCallback((coreId: DashboardCoreSectionId) => {
+    setInspectTarget({ kind: 'core', coreId });
+    setCardManagerMode('inspect');
+    setCardManagerOpen(true);
+  }, []);
+
+  const openInspectKpiCard = useCallback((kpiId: DashboardKpiCardId) => {
+    setInspectTarget({ kind: 'kpi', kpiId });
+    setCardManagerMode('inspect');
+    setCardManagerOpen(true);
+  }, []);
 
   const handleResetDashboardLayout = useCallback(() => {
     const previousLayout: DashboardLayoutConfig = {
@@ -398,34 +543,38 @@ export const DashboardView: React.FC<{
       widgetOrder: [...dashboardLayout.widgetOrder],
       hiddenWidgets: [...dashboardLayout.hiddenWidgets],
     };
-    const reset = resetDashboardLayoutStorage();
-    setDashboardLayout(reset);
+    const previousWorkspace: DashboardWorkspaceConfig = JSON.parse(
+      JSON.stringify(workspaceConfig)
+    );
+    const resetLayout = resetDashboardLayoutStorage();
+    const resetWorkspace = resetDashboardWorkspaceStorage();
+    setDashboardLayout(resetLayout);
+    setWorkspaceConfig(resetWorkspace);
     pushUndoAction({
       label: 'بازنشانی چیدمان داشبورد',
-      detail: 'کارت‌های داشبورد به حالت پیش‌فرض بازگردانی شدند',
+      detail: 'کارت‌ها و بخش‌های داشبورد به حالت پیش‌فرض بازگردانی شدند',
       undo: () => {
         saveDashboardLayout(previousLayout);
+        saveDashboardWorkspaceConfig(previousWorkspace);
         setDashboardLayout(previousLayout);
+        setWorkspaceConfig(previousWorkspace);
       },
     });
-    showToast('چیدمان کارت‌های داشبورد به حالت پیش‌فرض بازنشانی شد.');
-  }, [dashboardLayout, showToast]);
+    showToast('چیدمان و تنظیمات تمام کارت‌های داشبورد به حالت پیش‌فرض بازنشانی شد.');
+  }, [dashboardLayout, workspaceConfig, showToast]);
 
   const layoutIsDefault = useMemo(
-    () => isDefaultDashboardLayout(dashboardLayout),
-    [dashboardLayout]
+    () => isDefaultDashboardLayout(dashboardLayout) && isDefaultDashboardWorkspace(workspaceConfig),
+    [dashboardLayout, workspaceConfig]
   );
 
   const [liquidityMetric, setLiquidityMetric] = useState<'balance' | 'inflow' | 'outflow'>('balance');
 
-  // Streamlined executive home grid: keep only non-duplicate operational cards (recent_invoices + urgent_cheques)
-  const visibleWidgetIds = useMemo(() => {
-    const allowedExecutive = new Set<DashboardWidgetCardId>(['recent_invoices', 'urgent_cheques']);
-    const list = dashboardLayout.widgetOrder.filter(
-      (id) => allowedExecutive.has(id) && !dashboardLayout.hiddenWidgets.includes(id)
-    );
-    return list.length > 0 ? list : (['recent_invoices'] as DashboardWidgetCardId[]);
-  }, [dashboardLayout]);
+  const activeCanvasCards = workspaceConfig.canvasCards;
+  const visibleCanvasIds = useMemo(
+    () => activeCanvasCards.map((c) => c.id),
+    [activeCanvasCards]
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -945,12 +1094,14 @@ export const DashboardView: React.FC<{
       balance: {
         id: 'balance',
         kicker: 'نقدینگی در دسترس',
-        title: 'موجودی نقد و بانک',
+        title: workspaceConfig.kpiCards.balance?.customTitle || KPI_CARD_DEFAULT_TITLES.balance,
         amount: formatMoney(liquidity, unit, false),
         unitText: currencyWord,
         badgeText: `${toPersianDigits(bankBalancesData.length)} حساب فعال`,
-        tone: liquidity >= 0 ? 'indigo' : 'coral',
-        amountAccent: liquidity >= 0 ? 'indigo' : 'coral',
+        tone:
+          workspaceConfig.kpiCards.balance?.tone || (liquidity >= 0 ? 'indigo' : 'coral'),
+        amountAccent:
+          workspaceConfig.kpiCards.balance?.tone || (liquidity >= 0 ? 'indigo' : 'coral'),
         subtext: `فروش خالص دوره: ${formatCompactMoney(incomeStatement.netSales, unit)}`,
         sparkline: activeLiquiditySeries,
         previousSparkline: liqCmp.prevSeries,
@@ -961,15 +1112,17 @@ export const DashboardView: React.FC<{
       receivables: {
         id: 'receivables',
         kicker: 'اسناد و مطالبات مشتریان',
-        title: 'مطالبات و اسناد دریافتنی',
+        title:
+          workspaceConfig.kpiCards.receivables?.customTitle ||
+          KPI_CARD_DEFAULT_TITLES.receivables,
         amount: formatMoney(totalReceivables, unit, false),
         unitText: currencyWord,
         badgeText:
           upcomingReceivableChequesCount > 0
             ? `${toPersianDigits(upcomingReceivableChequesCount)} چک سررسید نزدیک`
             : 'بدون چک معوق',
-        tone: 'emerald',
-        amountAccent: 'emerald',
+        tone: workspaceConfig.kpiCards.receivables?.tone || 'emerald',
+        amountAccent: workspaceConfig.kpiCards.receivables?.tone || 'emerald',
         subtext: `سود خالص دوره: ${formatCompactMoney(incomeStatement.netProfit, unit)} (${toPersianDigits(incomeStatement.netMarginPct.toFixed(1))}٪)`,
         sparkline: activeRevenueSeries,
         previousSparkline: revCmp.prevSeries,
@@ -980,15 +1133,21 @@ export const DashboardView: React.FC<{
       inventory: {
         id: 'inventory',
         kicker: 'موجودی انبارها',
-        title: 'ارزش ریالی موجودی انبار',
+        title:
+          workspaceConfig.kpiCards.inventory?.customTitle ||
+          KPI_CARD_DEFAULT_TITLES.inventory,
         amount: formatMoney(totalInventoryValue, unit, false),
         unitText: currencyWord,
         badgeText:
           lowStockProducts.length > 0
             ? `${toPersianDigits(lowStockProducts.length)} کالا زیر حد نصاب`
             : 'موجودی نرمال',
-        tone: lowStockProducts.length > 0 ? 'coral' : 'emerald',
-        amountAccent: lowStockProducts.length > 0 ? 'coral' : 'default',
+        tone:
+          workspaceConfig.kpiCards.inventory?.tone ||
+          (lowStockProducts.length > 0 ? 'coral' : 'emerald'),
+        amountAccent:
+          workspaceConfig.kpiCards.inventory?.tone ||
+          (lowStockProducts.length > 0 ? 'coral' : 'default'),
         subtext: `${toPersianDigits(activeProductsCount)} ردیف کالای فعال از ${toPersianDigits(products.length)} کالا`,
         sparkline: activeInventorySeries,
         previousSparkline: invCmp.prevSeries,
@@ -998,7 +1157,9 @@ export const DashboardView: React.FC<{
       },
     };
 
-    return dashboardLayout.kpiOrder.map((id) => cardsById[id]);
+    return dashboardLayout.kpiOrder
+      .filter((id) => !workspaceConfig.kpiCards[id]?.hidden)
+      .map((id) => cardsById[id]);
   }, [
     cashFlowChartData,
     pnlBarData,
@@ -1017,6 +1178,7 @@ export const DashboardView: React.FC<{
     lowStockProducts.length,
     activeProductsCount,
     dashboardLayout.kpiOrder,
+    workspaceConfig.kpiCards,
     onNavigate,
   ]);
 
@@ -1394,7 +1556,7 @@ export const DashboardView: React.FC<{
       {/* Priority Workspace Tab Switcher (Unified Rounded Strip + Minimalist Toggle Chips) */}
       <nav
         aria-label="بخش‌های اولویت‌بندی‌شده داشبورد"
-        className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5"
+        className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 min-w-0 max-w-full"
       >
         <ScrollableSegmentedStrip
           size="md"
@@ -1483,6 +1645,17 @@ export const DashboardView: React.FC<{
 
               <button
                 type="button"
+                onClick={openSuggestedGallery}
+                className={`${
+                  showMobileDisplayTools ? 'inline-flex' : 'hidden sm:inline-flex'
+                } h-9 px-3 rounded-xl border border-slate-200/85 dark:border-white/[0.1] bg-white/90 dark:bg-[#10182E] text-slate-700 dark:text-slate-200 hover:border-indigo-400 items-center gap-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                <span>کارت‌های پیشنهادی و مخفی</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setIsCustomizingLayout((prev) => !prev)}
                 aria-pressed={isCustomizingLayout}
                 className={`${
@@ -1506,80 +1679,114 @@ export const DashboardView: React.FC<{
       </nav>
 
       {/* Unified Compact Backup & 3-Device Sync Health Status Bar */}
-      <section
-        aria-label="کارت واحد سلامت بکاپ و همگام‌سازی سه‌دستگاهه"
-        className="glisse-card-elevate rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-      >
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
-          <span
-            className={`inline-flex items-center gap-1.5 font-semibold whitespace-nowrap ${
-              isBrowserOnline
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-amber-700 dark:text-amber-400'
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full shrink-0 ${
-                isBrowserOnline ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}
-            />
-            <span>{isBrowserOnline ? 'آنلاین (ذخیره محلی فعال)' : 'آفلاین (ذخیره امن محلی)'}</span>
-          </span>
-
-          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-            |
-          </span>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (onOpenQueueMonitor) {
-                onOpenQueueMonitor();
-              } else {
-                setActiveWorkspaceTab('sync_health');
-              }
-            }}
-            className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium whitespace-nowrap cursor-pointer"
-          >
-            <span>
-              همگام‌سازی سه‌دستگاهه:{' '}
-              <strong className="font-code">
-                {toPersianDigits(localMesh?.peerStates.filter((p) => p.status === 'connected').length ?? 0)}
-              </strong>{' '}
-              دستگاه متصل
-            </span>
-            {(localMesh?.pendingOutboxCount ?? 0) > 0 && (
-              <span className="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold">
-                {toPersianDigits(localMesh?.pendingOutboxCount ?? 0)} در صف
-              </span>
+      {!workspaceConfig.coreCards.sync_health_bar.hidden && (
+        <section
+          aria-label="کارت واحد سلامت بکاپ و همگام‌سازی سه‌دستگاهه"
+          className={`glisse-card-elevate rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${getCardToneSurfaceClass(
+            workspaceConfig.coreCards.sync_health_bar.tone
+          )}`}
+        >
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+            {workspaceConfig.coreCards.sync_health_bar.customTitle && (
+              <>
+                <span className="font-bold text-slate-900 dark:text-white">
+                  {workspaceConfig.coreCards.sync_health_bar.customTitle}
+                </span>
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+                  |
+                </span>
+              </>
             )}
-          </button>
+            <span
+              className={`inline-flex items-center gap-1.5 font-semibold whitespace-nowrap ${
+                isBrowserOnline
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-amber-700 dark:text-amber-400'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  isBrowserOnline ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+              />
+              <span>{isBrowserOnline ? 'آنلاین (ذخیره محلی فعال)' : 'آفلاین (ذخیره امن محلی)'}</span>
+            </span>
 
-          <span className="hidden md:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
-            |
-          </span>
+            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+              |
+            </span>
 
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-            آخرین بکاپ:{' '}
-            <strong className="font-code text-slate-700 dark:text-slate-200">
-              {lastLocalBackupAt ? toPersianDigits(lastLocalBackupAt) : 'ثبت‌نشده'}
-            </strong>
-          </span>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenQueueMonitor) {
+                  onOpenQueueMonitor();
+                } else {
+                  setActiveWorkspaceTab('sync_health');
+                }
+              }}
+              className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium whitespace-nowrap cursor-pointer"
+            >
+              <span>
+                همگام‌سازی سه‌دستگاهه:{' '}
+                <strong className="font-code">
+                  {toPersianDigits(localMesh?.peerStates.filter((p) => p.status === 'connected').length ?? 0)}
+                </strong>{' '}
+                دستگاه متصل
+              </span>
+              {(localMesh?.pendingOutboxCount ?? 0) > 0 && (
+                <span className="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10.5px] font-bold">
+                  {toPersianDigits(localMesh?.pendingOutboxCount ?? 0)} در صف
+                </span>
+              )}
+            </button>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              void triggerLocalBackupNow(false);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <HardDrive className="w-3.5 h-3.5 shrink-0" />
-            <span>بکاپ فوری</span>
-          </button>
-        </div>
-      </section>
+            <span className="hidden md:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
+              |
+            </span>
+
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              آخرین بکاپ:{' '}
+              <strong className="font-code text-slate-700 dark:text-slate-200">
+                {lastLocalBackupAt ? toPersianDigits(lastLocalBackupAt) : 'ثبت‌نشده'}
+              </strong>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => openInspectCoreSection('sync_health_bar')}
+              title={`تنظیمات کارت ${CORE_SECTION_DEFAULT_TITLES.sync_health_bar}`}
+              aria-label={`تنظیمات کارت ${CORE_SECTION_DEFAULT_TITLES.sync_health_bar}`}
+              className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 inline-flex items-center justify-center cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+            </button>
+            {isCustomizingLayout && (
+              <button
+                type="button"
+                onClick={() => handleUpdateCoreSection('sync_health_bar', { hidden: true })}
+                title="مخفی کردن نوار وضعیت همگام‌سازی"
+                aria-label="مخفی کردن نوار وضعیت همگام‌سازی"
+                className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-slate-500 hover:text-rose-600 inline-flex items-center justify-center cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                void triggerLocalBackupNow(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <HardDrive className="w-3.5 h-3.5 shrink-0" />
+              <span>بکاپ فوری</span>
+            </button>
+          </div>
+        </section>
+      )}
 
       <AnimatedTabPanel
         tabKey={activeWorkspaceTab}
@@ -1623,33 +1830,35 @@ export const DashboardView: React.FC<{
                 <div className="flex items-center gap-2.5 text-xs text-indigo-950 dark:text-indigo-100 min-w-0">
                   <GripVertical className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span className="font-medium leading-relaxed">
-                    کارت‌های KPI و بخش‌های داشبورد را با دستگیره بکشید و در موقعیت دلخواه رها کنید؛ تغییرات به‌صورت خودکار ذخیره می‌شوند.
+                    همه کارت‌ها و بخش‌های داشبورد را می‌توانید با کشیدن یا دکمه‌های ↑↓ جابه‌جا، تغییر رنگ، تغییر نام، مخفی یا بازیابی کنید.
                   </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {dashboardLayout.hiddenWidgets.filter(
-                    (id) => id === 'recent_invoices' || id === 'urgent_cheques'
-                  ).length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {dashboardLayout.hiddenWidgets
-                        .filter((id) => id === 'recent_invoices' || id === 'urgent_cheques')
-                        .map((hiddenId) => (
-                          <motion.button
-                            key={hiddenId}
-                            type="button"
-                            layout
-                            whileTap={{ scale: 0.96 }}
-                            transition={snappySpring}
-                            onClick={() => handleToggleWidgetVisibility(hiddenId)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50 transition-colors whitespace-nowrap cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5 shrink-0" />
-                            <span>نمایش {DASHBOARD_WIDGET_META[hiddenId].title}</span>
-                          </motion.button>
-                        ))}
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={openSuggestedGallery}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                    <span>مدیریت و کارت‌های پیشنهادی</span>
+                  </button>
+
+                  {(
+                    Object.keys(workspaceConfig.coreCards) as DashboardCoreSectionId[]
+                  )
+                    .filter((cid) => workspaceConfig.coreCards[cid].hidden)
+                    .map((hiddenCoreId) => (
+                      <button
+                        key={hiddenCoreId}
+                        type="button"
+                        onClick={() => handleUpdateCoreSection(hiddenCoreId, { hidden: false })}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
+                        <span>نمایش {CORE_SECTION_DEFAULT_TITLES[hiddenCoreId]}</span>
+                      </button>
+                    ))}
 
                   <motion.button
                     type="button"
@@ -1667,7 +1876,7 @@ export const DashboardView: React.FC<{
             )}
           </AnimatePresence>
 
-          {/* Above-the-Fold 12-Column Video-Inspired Hero Bento: 8-Col Interactive Cashflow Chart + 4-Col Stacked KPI Sparklines */}
+          {/* Ordered Executive Dashboard Sections (All Cards & Sections Universally Customizable) */}
           {(() => {
             const metricOptions: Array<{
               id: 'balance' | 'inflow' | 'outflow';
@@ -1681,567 +1890,871 @@ export const DashboardView: React.FC<{
               adaptivePerf.effectiveTier !== 'eco' &&
               !adaptivePerf.hardwareHint.prefersReducedMotion;
 
-            return (
+            const heroIdx = workspaceConfig.sectionOrder.indexOf('hero_grid');
+            const morningIdx = workspaceConfig.sectionOrder.indexOf('morning_briefing');
+            const pendingIdx = workspaceConfig.sectionOrder.indexOf('pending_approvals');
+            const bentoIdx = workspaceConfig.sectionOrder.indexOf('bento_canvas');
+
+            const renderSectionStepControls = (
+              sectionId: DashboardTopSectionId,
+              idx: number
+            ) => {
+              if (!isCustomizingLayout) return null;
+              return (
+                <div className="inline-flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    disabled={idx <= 0}
+                    onClick={() => handleMoveSectionStep(sectionId, 'up')}
+                    title={`انتقال «${TOP_SECTION_LABELS[sectionId]}» به بالا`}
+                    aria-label={`انتقال بخش ${TOP_SECTION_LABELS[sectionId]} به بالا`}
+                    className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === -1 || idx >= workspaceConfig.sectionOrder.length - 1}
+                    onClick={() => handleMoveSectionStep(sectionId, 'down')}
+                    title={`انتقال «${TOP_SECTION_LABELS[sectionId]}» به پایین`}
+                    aria-label={`انتقال بخش ${TOP_SECTION_LABELS[sectionId]} به پایین`}
+                    className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 disabled:opacity-35 inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            };
+
+            const heroCfg = workspaceConfig.coreCards.hero_liquidity;
+            const kpisVisible = bentoSummaryCards.length > 0;
+            const heroSectionBlock = (
               <section
                 aria-label="نمای اصلی جریان نقدینگی و شاخص‌های کلیدی"
-                className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch"
+                className="space-y-2"
               >
-                {/* 8 Columns: Signature Interactive Liquidity & Cashflow AreaChart (ordered below KPIs on mobile/tablet < xl) */}
-                <motion.div
-                  variants={bentoMotionVariants.item}
-                  className="order-2 xl:order-1 xl:col-span-8 min-w-0 apex-bento-motion-item"
-                >
-                  {isDashboardLoading ? (
-                    <BentoWidgetCardSkeleton
-                      widgetId="liquidity_pulse"
-                      colSpanClass="h-full min-h-[390px]"
-                    />
-                  ) : (
-                    <div className="relative h-full apex-hero-chart-surface rounded-[24px] p-4 sm:p-6 flex flex-col justify-between overflow-hidden shadow-sm">
-                      <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 mb-3.5 sm:mb-4">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-[#8BA3D8]">
-                            <span>نبض نقدینگی و جریان مالی</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{unitLabel}</span>
-                          </div>
-                          <div className="mt-1.5 flex items-baseline gap-2.5 flex-wrap">
-                            <AnimatedMetricValue
-                              value={toPersianDigits(
-                                liquidityMetricSummary.headlineValue.toLocaleString('en-US')
-                              )}
-                              className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[#0F172A] dark:text-white font-code"
-                            />
-                            <span className="text-xs font-medium text-slate-500 dark:text-[#7E95C7]">
-                              {liquidityMetricSummary.caption}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5 shrink-0">
-                          <div
-                            role="tablist"
-                            aria-label="فیلتر سری نمودار اصلی نقدینگی"
-                            className="inline-flex items-center p-0.5 rounded-xl bg-slate-100/95 dark:bg-[#060B18]/90 border border-slate-200/80 dark:border-[#1E2E54]"
-                          >
-                            {metricOptions.map((opt) => {
-                              const active = liquidityMetric === opt.id;
-                              return (
-                                <button
-                                  key={opt.id}
-                                  type="button"
-                                  role="tab"
-                                  aria-selected={active}
-                                  onClick={() => setLiquidityMetric(opt.id)}
-                                  className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                                    active
-                                      ? 'text-[#0F172A] dark:text-white'
-                                      : 'text-slate-500 dark:text-[#7A8FB8] hover:text-slate-900 dark:hover:text-white'
-                                  }`}
-                                >
-                                  {active && (
-                                    <motion.span
-                                      layoutId="heroLiquidityMetricTab"
-                                      transition={
-                                        chartAnimEnabled
-                                          ? { type: 'spring', stiffness: 460, damping: 34 }
-                                          : { duration: 0 }
-                                      }
-                                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#3B66F5] shadow-xs"
-                                    />
-                                  )}
-                                  <span className="relative z-10">{opt.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveWorkspaceTab('analytics')}
-                            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-[#1E2E54] text-xs font-semibold text-[#2554EB] dark:text-[#7FA2FF] hover:bg-slate-100/70 dark:hover:bg-[#3B66F5]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            <span>رادار ۳۰ روزه</span>
-                            <ChevronLeft className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="relative z-10 h-[215px] sm:h-[275px] w-full" dir="ltr">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart
-                            data={cashFlowChartData}
-                            margin={{ top: 8, right: 8, left: 0, bottom: 2 }}
-                          >
-                            <defs>
-                              <linearGradient
-                                id="heroLiquidityGrad"
-                                x1="0"
-                                y1="0"
-                                x2="0"
-                                y2="1"
-                              >
-                                <stop
-                                  offset="5%"
-                                  stopColor={liquidityMetricSummary.strokeColor}
-                                  stopOpacity={0.38}
-                                />
-                                <stop
-                                  offset="95%"
-                                  stopColor={liquidityMetricSummary.strokeColor}
-                                  stopOpacity={0.02}
-                                />
-                              </linearGradient>
-                            </defs>
-                            <CartesianGrid
-                              strokeDasharray="3 3"
-                              stroke="rgba(148,163,184,0.14)"
-                              vertical={false}
-                            />
-                            <XAxis
-                              dataKey="month"
-                              axisLine={false}
-                              tickLine={false}
-                              interval="preserveStartEnd"
-                              tick={{ fontSize: 11, fill: '#64748b' }}
-                            />
-                            <YAxis
-                              width={36}
-                              axisLine={false}
-                              tickLine={false}
-                              tick={{ fontSize: 11, fill: '#64748b' }}
-                            />
-                            <Tooltip
-                              contentStyle={{
-                                borderRadius: '14px',
-                                border: '1px solid rgba(255,255,255,0.16)',
-                                backgroundColor: 'rgba(11,18,38,0.95)',
-                                backdropFilter: 'blur(12px)',
-                                color: '#f8fafc',
-                                fontSize: '12px',
-                                direction: 'rtl',
-                                textAlign: 'right',
-                                boxShadow: '0 20px 40px -12px rgba(0, 0, 0, 0.55)',
-                              }}
-                              itemStyle={{ color: '#f8fafc' }}
-                              labelStyle={{ color: '#94a3b8', marginBottom: 4 }}
-                              formatter={(value: unknown) => [
-                                `${toPersianDigits(Number(value).toLocaleString('en-US'))} ${unitLabel}`,
-                                liquidityMetricSummary.caption,
-                              ]}
-                            />
-                            <Area
-                              type="monotone"
-                              dataKey={liquidityMetricSummary.activeDataKey}
-                              stroke={liquidityMetricSummary.strokeColor}
-                              strokeWidth={2.75}
-                              fill="url(#heroLiquidityGrad)"
-                              activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
-                              isAnimationActive={chartAnimEnabled}
-                              animationDuration={460}
-                              animationEasing="ease-out"
-                            />
-                          </AreaChart>
-                        </ResponsiveContainer>
-                      </div>
-
-                      <div className="relative z-10 mt-3 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 tabular-nums">
-                          <button
-                            type="button"
-                            onClick={() => setLiquidityMetric('balance')}
-                            className={`inline-flex items-center gap-1.5 cursor-pointer transition-opacity ${
-                              liquidityMetric === 'balance' ? 'opacity-100 font-bold text-[#0F172A] dark:text-white' : 'opacity-75 hover:opacity-100 text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            <span className="w-2.5 h-2.5 rounded-sm bg-[#3B66F5]" />
-                            <span>مانده نقد:</span>
-                            <span className="font-code">{toPersianDigits(liquidityMetricSummary.latestBalance.toLocaleString('en-US'))}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setLiquidityMetric('inflow')}
-                            className={`inline-flex items-center gap-1.5 cursor-pointer transition-opacity ${
-                              liquidityMetric === 'inflow' ? 'opacity-100 font-bold text-[#0F172A] dark:text-white' : 'opacity-75 hover:opacity-100 text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
-                            <span>ورودی دوره:</span>
-                            <span className="font-code">{toPersianDigits(liquidityMetricSummary.totalInflow.toLocaleString('en-US'))}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setLiquidityMetric('outflow')}
-                            className={`inline-flex items-center gap-1.5 cursor-pointer transition-opacity ${
-                              liquidityMetric === 'outflow' ? 'opacity-100 font-bold text-[#0F172A] dark:text-white' : 'opacity-75 hover:opacity-100 text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" />
-                            <span>خروجی دوره:</span>
-                            <span className="font-code">{toPersianDigits(liquidityMetricSummary.totalOutflow.toLocaleString('en-US'))}</span>
-                          </button>
-                        </div>
-                        <span className="text-[11px] text-slate-500 dark:text-[#667AA3]">
-                          واحد اعداد: {unitLabel}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-
-                {/* 4 Columns: 3 Stacked KPI Sparkline Cards (prioritized above the fold on mobile/tablet < xl) */}
-                <div className="order-1 xl:order-2 xl:col-span-4 min-w-0">
-                  <BentoSummaryCards
-                    cards={bentoSummaryCards}
-                    layout="stacked"
-                    isLoading={isDashboardLoading}
-                    isCustomizing={isCustomizingLayout}
-                    balanceGlowClass={balanceGlowClass}
-                    showPeriodComparison={showPeriodComparison}
-                    itemVariants={bentoMotionVariants.item}
-                    onReorder={handleReorderKpiCards}
-                    onExpand={(kpiId) => setExpandedCardId(`kpi:${kpiId}`)}
-                  />
-                </div>
-              </section>
-            );
-          })()}
-
-          <div className="flex items-center gap-3 pt-1" aria-label="گروه شاخص‌های مالی و حساب‌ها">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">وضعیت مالی و حساب‌ها</h2>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-          </div>
-
-          {/* Single Unified Daily Briefing Bar with Live Balance-Aware Smart Glow */}
-          <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
-            {isDashboardLoading ? (
-              <MorningBriefingSkeleton />
-            ) : (
-              <MorningSmartBriefingBar
-                balanceGlowLevel={balanceGlowLevel}
-                isBalanced={balanceSheet.isBalanced}
-                balanceDiffIrr={balanceDiffIrr}
-                unbalancedVouchersCount={unbalancedVouchersCount}
-                urgentChequesCount={pendingCheques.length}
-                overdueChequesCount={overdueChequesCount}
-                lowStockCount={lowStockProducts.length}
-                openCreditInvoicesCount={openCreditInvoicesStats.count}
-                openCreditTotalIrr={openCreditInvoicesStats.totalIrr}
-                unit={unit}
-                onNavigate={onNavigate}
-              />
-            )}
-          </motion.div>
-
-          <div className="flex items-center gap-3 pt-2" aria-label="گروه پیگیری‌ها و عملیات روزانه">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">پیگیری‌ها و عملیات روزانه</h2>
-            <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-          </div>
-
-          {/* Pending Approval Documents Summary Cards, Pre-Approval Risk Audit & Interactive One-Click Approval Viewer */}
-          <motion.div variants={bentoMotionVariants.item} className="apex-bento-motion-item">
-            {isDashboardLoading ? (
-              <DashboardCompactStripSkeleton rows={1} />
-            ) : (
-              <PendingApprovalSummaryCards
-                summary={pendingApprovalsSummary}
-                riskAuditMap={riskAuditMap}
-                unit={unit}
-                canFinalizeVoucher={activeOperator.permissions.canFinalizeVoucher}
-                canIssueInvoice={activeOperator.permissions.canIssueInvoice}
-                canEditInventory={activeOperator.permissions.canEditInventory}
-                onFinalizeVoucher={finalizeVoucher}
-                onFinalizeAllDraftVouchers={finalizeAllDraftVouchers}
-                onBatchApproveSafeDrafts={handleBatchApproveSafeDrafts}
-                onOpenVisionScanner={() => setVisionScannerOpen(true)}
-                onConvertProforma={convertProformaToSale}
-                onClearImportDossier={clearImportDossier}
-                onInvoiceSalesOrder={invoiceSalesOrder}
-                onNavigate={onNavigate}
-                onExpand={() => setExpandedCardId('summary:pending_approvals')}
-              />
-            )}
-          </motion.div>
-
-          {/* Zone 2: Drag-and-Drop Reorderable 12-Column Bento Widgets Grid with Framer Motion Layout Transitions */}
-          {isDashboardLoading ? (
-            <section
-              aria-label="در حال بارگذاری کارت‌های داشبورد"
-              aria-busy="true"
-              className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
-            >
-              {visibleWidgetIds.map((widgetId) => (
-                <BentoWidgetCardSkeleton
-                  key={widgetId}
-                  widgetId={widgetId}
-                  colSpanClass={DASHBOARD_WIDGET_META[widgetId].colSpanClass}
-                />
-              ))}
-            </section>
-          ) : (
-          <DndContext
-            sensors={widgetSensors}
-            collisionDetection={closestCenter}
-            onDragStart={handleWidgetDragStart}
-            onDragEnd={handleWidgetDragEnd}
-            onDragCancel={() => setActiveDragWidgetId(null)}
-          >
-            <SortableContext items={visibleWidgetIds} strategy={rectSortingStrategy}>
-              <LayoutGroup id="dashboard-bento-widgets">
-                <section
-                  aria-label="کارت‌های قابل جابه‌جایی داشبورد"
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
-                >
-                  <AnimatePresence mode="popLayout">
-                    {visibleWidgetIds.map((widgetId) => {
-                      const meta = DASHBOARD_WIDGET_META[widgetId];
-                      const canHide = visibleWidgetIds.length > 1;
-                      const executiveColSpan =
-                        visibleWidgetIds.length === 1
-                          ? 'lg:col-span-12'
-                          : widgetId === 'recent_invoices'
-                            ? 'lg:col-span-7'
-                            : 'lg:col-span-5';
-
-                      return (
-                        <SortableDashboardCard
-                          key={widgetId}
-                          id={widgetId}
-                          title={meta.title}
-                          colSpanClass={executiveColSpan}
-                          isCustomizing={isCustomizingLayout}
-                          isAnyDragging={activeDragWidgetId !== null}
-                          canHide={canHide}
-                          itemVariants={bentoMotionVariants.item}
-                          onHide={handleToggleWidgetVisibility}
-                          onExpand={(id) => setExpandedCardId(`widget:${id}`)}
-                        >
-                      {(dragControls) => {
-                        if (widgetId === 'recent_invoices') {
-                          return (
-                            <RecentInvoicesBentoCard
-                              invoices={filteredRecentInvoices}
-                              totalInvoicesCount={invoices.length}
-                              quickSearch={quickSearch}
-                              onClearSearch={() => setQuickSearch('')}
-                              unit={unit}
-                              currencyWord={currencyWord}
-                              onNavigate={onNavigate}
-                              dragControls={dragControls}
-                              balanceGlowClass={balanceGlowClass}
-                            />
-                          );
+                {isCustomizingLayout && (
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold">{TOP_SECTION_LABELS.hero_grid}</span>
+                    {renderSectionStepControls('hero_grid', heroIdx)}
+                  </div>
+                )}
+                {(!heroCfg.hidden || kpisVisible) && (
+                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+                    {/* 8 Columns: Interactive Liquidity AreaChart */}
+                    {!heroCfg.hidden && (
+                      <motion.div
+                        variants={bentoMotionVariants.item}
+                        className={
+                          kpisVisible
+                            ? 'order-2 xl:order-1 xl:col-span-8 min-w-0 apex-bento-motion-item'
+                            : 'order-2 xl:order-1 xl:col-span-12 min-w-0 apex-bento-motion-item'
                         }
-
-                        // urgent_cheques
-                        return (
-                          <Glass
-                            variant="regular"
-                            style={{ borderRadius: 26 }}
-                            className="h-full glisse-card-elevate p-5 flex flex-col justify-between gap-4 overflow-hidden"
+                      >
+                        {isDashboardLoading ? (
+                          <BentoWidgetCardSkeleton
+                            widgetId="liquidity_pulse"
+                            colSpanClass="h-full min-h-[390px]"
+                          />
+                        ) : (
+                          <div
+                            className={`relative h-full apex-hero-chart-surface rounded-[24px] p-4 sm:p-6 flex flex-col justify-between overflow-hidden shadow-sm ${getCardToneSurfaceClass(
+                              heroCfg.tone
+                            )}`}
                           >
-                            <div>
-                              <div className="flex items-start justify-between gap-2 mb-3">
-                                <div className="flex items-start gap-2 min-w-0">
-                                  {dragControls}
-                                  <div className="min-w-0">
-                                    <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
-                                      سررسید چک‌های اولویت‌دار
-                                    </h2>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                                      وضعیت نقدینگی ۳۰ روزه:{' '}
-                                      <span
-                                        className={`font-semibold ${
-                                          liquidityRadar.riskLevel === 'critical'
-                                            ? 'text-rose-600 dark:text-rose-400'
-                                            : liquidityRadar.riskLevel === 'watch'
-                                              ? 'text-amber-600 dark:text-amber-400'
-                                              : 'text-emerald-600 dark:text-emerald-400'
-                                        }`}
-                                      >
-                                        {liquidityRadar.riskLevel === 'critical'
-                                          ? 'هشدار کسری'
-                                          : liquidityRadar.riskLevel === 'watch'
-                                            ? 'نیاز به پایش'
-                                            : 'ایمن'}
-                                      </span>
-                                    </p>
-                                  </div>
+                            <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 mb-3.5 sm:mb-4">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-[#8BA3D8]">
+                                  <span>
+                                    {heroCfg.customTitle ||
+                                      CORE_SECTION_DEFAULT_TITLES.hero_liquidity}
+                                  </span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{unitLabel}</span>
                                 </div>
-                                <button
-                                  type="button"
-                                  onClick={() => onNavigate('treasury', 'cheques', 'tr-cheques')}
-                                  className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                                >
-                                  مدیریت چک‌ها
-                                </button>
+                                <div className="mt-1.5 flex items-baseline gap-2.5 flex-wrap">
+                                  <AnimatedMetricValue
+                                    value={toPersianDigits(
+                                      liquidityMetricSummary.headlineValue.toLocaleString('en-US')
+                                    )}
+                                    className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[#0F172A] dark:text-white font-code"
+                                  />
+                                  <span className="text-xs font-medium text-slate-500 dark:text-[#7E95C7]">
+                                    {liquidityMetricSummary.caption}
+                                  </span>
+                                </div>
                               </div>
 
-                              {pendingCheques.length === 0 ? (
-                                <div className="py-8 text-center text-xs text-slate-600 dark:text-slate-300 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/45 dark:border-white/[0.09]">
-                                  چک در جریان وصول یا سررسید نزدیک ثبت نشده است.
-                                </div>
-                              ) : (
-                                <div className="divide-y divide-white/35 dark:divide-white/[0.08] border-t border-b border-white/35 dark:border-white/[0.08]">
-                                  {pendingCheques.slice(0, 4).map((alert) => {
-                                    const ch = alert.cheque;
-                                    const isCritical =
-                                      alert.severity === 'bounced' ||
-                                      alert.severity === 'overdue' ||
-                                      alert.severity === 'today';
-                                    const partyPhone = parties.find((p) => p.id === ch.partyId)?.phone;
-                                    const reminderMsg = formatChequeReminderShareMessage({
-                                      cheque: ch,
-                                      companyName: profile.companyName,
-                                      unit,
-                                    });
+                              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                                <div
+                                  role="tablist"
+                                  aria-label="فیلتر سری نمودار اصلی نقدینگی"
+                                  className="inline-flex items-center p-0.5 rounded-xl bg-slate-100/95 dark:bg-[#060B18]/90 border border-slate-200/80 dark:border-[#1E2E54]"
+                                >
+                                  {metricOptions.map((opt) => {
+                                    const active = liquidityMetric === opt.id;
                                     return (
-                                      <div
-                                        key={ch.id}
-                                        className="py-2.5 px-1.5 rounded-xl flex flex-col gap-2 text-xs text-right hover:bg-white/40 dark:hover:bg-white/[0.07] transition-colors"
+                                      <button
+                                        key={opt.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={active}
+                                        onClick={() => setLiquidityMetric(opt.id)}
+                                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                                          active
+                                            ? 'text-[#0F172A] dark:text-white'
+                                            : 'text-slate-500 dark:text-[#7A8FB8] hover:text-slate-900 dark:hover:text-white'
+                                        }`}
                                       >
-                                        <div className="flex items-center justify-between gap-2">
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              onNavigate('treasury', `cheque:${ch.id}`, 'tr-cheques')
+                                        {active && (
+                                          <motion.span
+                                            layoutId="heroLiquidityMetricTab"
+                                            transition={
+                                              chartAnimEnabled
+                                                ? { type: 'spring', stiffness: 460, damping: 34 }
+                                                : { duration: 0 }
                                             }
-                                            className="min-w-0 text-right flex-1 cursor-pointer"
-                                          >
-                                            <div className="font-semibold text-slate-900 dark:text-slate-100 leading-snug">
-                                              {ch.partyName}
-                                            </div>
-                                            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 tabular-nums flex-wrap">
-                                              <span className="font-code">
-                                                {toPersianDigits(ch.dueDate)}
-                                              </span>
-                                              <span aria-hidden="true">·</span>
-                                              <span
-                                                className={
-                                                  ch.direction === 'receivable'
-                                                    ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                                                    : 'text-rose-600 dark:text-rose-400 font-medium'
-                                                }
-                                              >
-                                                {ch.direction === 'receivable'
-                                                  ? 'دریافتی'
-                                                  : 'پرداختی'}
-                                              </span>
-                                              <span aria-hidden="true">·</span>
-                                              <span
-                                                className={
-                                                  isCritical
-                                                    ? 'text-rose-600 dark:text-rose-400 font-semibold'
-                                                    : 'text-amber-600 dark:text-amber-400 font-medium'
-                                                }
-                                              >
-                                                {alert.urgencyLabel}
-                                              </span>
-                                            </div>
-                                          </button>
-                                          <div className="font-code tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
-                                            {formatCompactMoney(ch.amount, unit)}
-                                          </div>
-                                        </div>
-
-                                        {/* Instant One-Tap Mobile Cheque Actions */}
-                                        {ch.status !== 'cleared' && ch.status !== 'cancelled' && (
-                                          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
-                                            <div className="inline-flex items-center gap-1.5">
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  void updateChequeStatus(ch.id, 'cleared', {
-                                                    bankAccountCode: '10201',
-                                                  });
-                                                }}
-                                                className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer"
-                                              >
-                                                وصول شد
-                                              </button>
-                                              {(ch.status === 'in_box' || ch.status === 'deposited') && (
-                                                <button
-                                                  type="button"
-                                                  onClick={() => {
-                                                    void updateChequeStatus(ch.id, 'bounced');
-                                                  }}
-                                                  className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-[10.5px] font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer"
-                                                >
-                                                  برگشتی
-                                                </button>
-                                              )}
-                                            </div>
-                                            <MessengerShareActions
-                                              text={reminderMsg}
-                                              phone={partyPhone}
-                                              compact
-                                              labelPrefix="یادآور سررسید چک در"
-                                            />
-                                          </div>
+                                            className="absolute inset-0 rounded-lg bg-white dark:bg-[#3B66F5] shadow-xs"
+                                          />
                                         )}
-                                      </div>
+                                        <span className="relative z-10">{opt.label}</span>
+                                      </button>
                                     );
                                   })}
                                 </div>
-                              )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveWorkspaceTab('analytics')}
+                                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-[#1E2E54] text-xs font-semibold text-[#2554EB] dark:text-[#7FA2FF] hover:bg-slate-100/70 dark:hover:bg-[#3B66F5]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                >
+                                  <span>رادار ۳۰ روزه</span>
+                                  <ChevronLeft className="w-3.5 h-3.5" />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => openInspectCoreSection('hero_liquidity')}
+                                  title="تنظیمات کارت نبض نقدینگی"
+                                  aria-label="تنظیمات کارت نبض نقدینگی"
+                                  className="h-8 w-8 rounded-xl border border-slate-200/80 dark:border-[#1E2E54] text-slate-500 dark:text-[#8BA3D8] hover:text-[#2554EB] dark:hover:text-white inline-flex items-center justify-center cursor-pointer"
+                                >
+                                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                                </button>
+
+                                {isCustomizingLayout && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleUpdateCoreSection('hero_liquidity', { hidden: true })
+                                    }
+                                    title="مخفی کردن نمودار نبض نقدینگی"
+                                    aria-label="مخفی کردن نمودار نبض نقدینگی"
+                                    className="h-8 w-8 rounded-xl border border-slate-200/80 dark:border-[#1E2E54] text-slate-500 hover:text-rose-600 inline-flex items-center justify-center cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-                              <button
-                                type="button"
-                                onClick={() => setActiveWorkspaceTab('operations')}
-                                className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <Zap className="w-3.5 h-3.5" />
-                                <span>میز کار سریع</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setActiveWorkspaceTab('sync_health')}
-                                className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium inline-flex items-center gap-1 cursor-pointer"
-                              >
-                                <Activity className="w-3.5 h-3.5" />
-                                <span>سلامت آفلاین و سینک</span>
-                              </button>
+                            <div className="relative z-10 h-[215px] sm:h-[275px] w-full" dir="ltr">
+                              <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart
+                                  data={cashFlowChartData}
+                                  margin={{ top: 8, right: 8, left: 0, bottom: 2 }}
+                                >
+                                  <defs>
+                                    <linearGradient
+                                      id="heroLiquidityGrad"
+                                      x1="0"
+                                      y1="0"
+                                      x2="0"
+                                      y2="1"
+                                    >
+                                      <stop
+                                        offset="5%"
+                                        stopColor={liquidityMetricSummary.strokeColor}
+                                        stopOpacity={0.38}
+                                      />
+                                      <stop
+                                        offset="95%"
+                                        stopColor={liquidityMetricSummary.strokeColor}
+                                        stopOpacity={0.02}
+                                      />
+                                    </linearGradient>
+                                  </defs>
+                                  <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    stroke="rgba(148,163,184,0.14)"
+                                    vertical={false}
+                                  />
+                                  <XAxis
+                                    dataKey="month"
+                                    axisLine={false}
+                                    tickLine={false}
+                                    interval="preserveStartEnd"
+                                    tick={{ fontSize: 11, fill: '#64748b' }}
+                                  />
+                                  <YAxis
+                                    width={36}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tick={{ fontSize: 11, fill: '#64748b' }}
+                                  />
+                                  <Tooltip
+                                    contentStyle={{
+                                      borderRadius: '14px',
+                                      border: '1px solid rgba(255,255,255,0.16)',
+                                      backgroundColor: 'rgba(11,18,38,0.95)',
+                                      backdropFilter: 'blur(12px)',
+                                      color: '#f8fafc',
+                                      fontSize: '12px',
+                                      direction: 'rtl',
+                                      textAlign: 'right',
+                                      boxShadow: '0 20px 40px -12px rgba(0, 0, 0, 0.55)',
+                                    }}
+                                    itemStyle={{ color: '#f8fafc' }}
+                                    labelStyle={{ color: '#94a3b8', marginBottom: 4 }}
+                                    formatter={(value: unknown) => [
+                                      `${toPersianDigits(Number(value).toLocaleString('en-US'))} ${unitLabel}`,
+                                      liquidityMetricSummary.caption,
+                                    ]}
+                                  />
+                                  <Area
+                                    type="monotone"
+                                    dataKey={liquidityMetricSummary.activeDataKey}
+                                    stroke={liquidityMetricSummary.strokeColor}
+                                    strokeWidth={2.75}
+                                    fill="url(#heroLiquidityGrad)"
+                                    activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
+                                    isAnimationActive={chartAnimEnabled}
+                                    animationDuration={460}
+                                    animationEasing="ease-out"
+                                  />
+                                </AreaChart>
+                              </ResponsiveContainer>
                             </div>
-                          </Glass>
-                        );
-                      }}
-                        </SortableDashboardCard>
-                      );
-                    })}
-                  </AnimatePresence>
-                </section>
-              </LayoutGroup>
-            </SortableContext>
 
-            <DragOverlay dropAnimation={widgetDropAnimation}>
-              {activeDragWidgetId ? (
-                <motion.div
-                  dir="rtl"
-                  initial={{ scale: 0.985, opacity: 0.92 }}
-                  animate={{ scale: 1.02, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.8 }}
-                  className="rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-indigo-500 shadow-2xl p-5 flex items-center justify-between gap-3 cursor-grabbing"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="h-8 w-8 rounded-lg bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                        {DASHBOARD_WIDGET_META[activeDragWidgetId].title}
-                      </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
-                        کارت را در موقعیت دلخواه رها کنید
-                      </div>
+                            <div className="relative z-10 mt-3 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+                              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 tabular-nums">
+                                <button
+                                  type="button"
+                                  onClick={() => setLiquidityMetric('balance')}
+                                  className={`inline-flex items-center gap-1.5 cursor-pointer transition-opacity ${
+                                    liquidityMetric === 'balance'
+                                      ? 'opacity-100 font-bold text-[#0F172A] dark:text-white'
+                                      : 'opacity-75 hover:opacity-100 text-slate-600 dark:text-slate-300'
+                                  }`}
+                                >
+                                  <span className="w-2.5 h-2.5 rounded-sm bg-[#3B66F5]" />
+                                  <span>مانده نقد:</span>
+                                  <span className="font-code">
+                                    {toPersianDigits(
+                                      liquidityMetricSummary.latestBalance.toLocaleString('en-US')
+                                    )}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setLiquidityMetric('inflow')}
+                                  className={`inline-flex items-center gap-1.5 cursor-pointer transition-opacity ${
+                                    liquidityMetric === 'inflow'
+                                      ? 'opacity-100 font-bold text-[#0F172A] dark:text-white'
+                                      : 'opacity-75 hover:opacity-100 text-slate-600 dark:text-slate-300'
+                                  }`}
+                                >
+                                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
+                                  <span>ورودی دوره:</span>
+                                  <span className="font-code">
+                                    {toPersianDigits(
+                                      liquidityMetricSummary.totalInflow.toLocaleString('en-US')
+                                    )}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setLiquidityMetric('outflow')}
+                                  className={`inline-flex items-center gap-1.5 cursor-pointer transition-opacity ${
+                                    liquidityMetric === 'outflow'
+                                      ? 'opacity-100 font-bold text-[#0F172A] dark:text-white'
+                                      : 'opacity-75 hover:opacity-100 text-slate-600 dark:text-slate-300'
+                                  }`}
+                                >
+                                  <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" />
+                                  <span>خروجی دوره:</span>
+                                  <span className="font-code">
+                                    {toPersianDigits(
+                                      liquidityMetricSummary.totalOutflow.toLocaleString('en-US')
+                                    )}
+                                  </span>
+                                </button>
+                              </div>
+                              <span className="text-[11px] text-slate-500 dark:text-[#667AA3]">
+                                واحد اعداد: {unitLabel}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </motion.div>
+                    )}
+
+                    {/* 4 Columns: Stacked KPI Sparkline Cards */}
+                    <div
+                      className={
+                        heroCfg.hidden
+                          ? 'order-1 xl:order-2 xl:col-span-12 min-w-0'
+                          : 'order-1 xl:order-2 xl:col-span-4 min-w-0'
+                      }
+                    >
+                      {kpisVisible ? (
+                        <BentoSummaryCards
+                          cards={bentoSummaryCards}
+                          layout={heroCfg.hidden ? 'grid' : 'stacked'}
+                          isLoading={isDashboardLoading}
+                          isCustomizing={isCustomizingLayout}
+                          balanceGlowClass={balanceGlowClass}
+                          showPeriodComparison={showPeriodComparison}
+                          itemVariants={bentoMotionVariants.item}
+                          onReorder={handleReorderKpiCards}
+                          onMoveStep={handleMoveKpiCardStep}
+                          onCustomize={openInspectKpiCard}
+                          onRemove={(kpiId) => handleUpdateKpiCard(kpiId, { hidden: true })}
+                          onExpand={(kpiId) => setExpandedCardId(`kpi:${kpiId}`)}
+                        />
+                      ) : (
+                        <div className="h-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-slate-500 dark:text-slate-400">
+                          <span>همه کارت‌های KPI موقتاً مخفی شده‌اند.</span>
+                          <button
+                            type="button"
+                            onClick={openSuggestedGallery}
+                            className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
+                          >
+                            نمایش مجدد کارت‌های KPI
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
+                )}
+              </section>
+            );
+
+            const morningCfg = workspaceConfig.coreCards.morning_briefing;
+            const morningSectionBlock = morningCfg.hidden ? null : (
+              <div className="space-y-3">
+                <div
+                  className="flex items-center justify-between gap-3 pt-1"
+                  aria-label="گروه شاخص‌های مالی و حساب‌ها"
+                >
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                      {morningCfg.customTitle || 'وضعیت مالی و حساب‌ها'}
+                    </h2>
+                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {renderSectionStepControls('morning_briefing', morningIdx)}
+                    <button
+                      type="button"
+                      onClick={() => openInspectCoreSection('morning_briefing')}
+                      title="تنظیمات کارت خلاصه وضعیت مالی"
+                      aria-label="تنظیمات کارت خلاصه وضعیت مالی"
+                      className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 hover:text-indigo-600 inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                    </button>
+                    {isCustomizingLayout && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateCoreSection('morning_briefing', { hidden: true })
+                        }
+                        title="مخفی کردن بخش خلاصه وضعیت مالی"
+                        aria-label="مخفی کردن بخش خلاصه وضعیت مالی"
+                        className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 hover:text-rose-600 inline-flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <motion.div
+                  variants={bentoMotionVariants.item}
+                  className={`apex-bento-motion-item rounded-[26px] ${getCardToneSurfaceClass(
+                    morningCfg.tone
+                  )}`}
+                >
+                  {isDashboardLoading ? (
+                    <MorningBriefingSkeleton />
+                  ) : (
+                    <MorningSmartBriefingBar
+                      balanceGlowLevel={balanceGlowLevel}
+                      isBalanced={balanceSheet.isBalanced}
+                      balanceDiffIrr={balanceDiffIrr}
+                      unbalancedVouchersCount={unbalancedVouchersCount}
+                      urgentChequesCount={pendingCheques.length}
+                      overdueChequesCount={overdueChequesCount}
+                      lowStockCount={lowStockProducts.length}
+                      openCreditInvoicesCount={openCreditInvoicesStats.count}
+                      openCreditTotalIrr={openCreditInvoicesStats.totalIrr}
+                      unit={unit}
+                      onNavigate={onNavigate}
+                    />
+                  )}
                 </motion.div>
-              ) : null}
-            </DragOverlay>
-          </DndContext>
-          )}
+              </div>
+            );
+
+            const pendingCfg = workspaceConfig.coreCards.pending_approvals;
+            const pendingApprovalsBlock = pendingCfg.hidden ? null : (
+              <div className="space-y-3">
+                <div
+                  className="flex items-center justify-between gap-3 pt-2"
+                  aria-label="گروه پیگیری‌ها و عملیات روزانه"
+                >
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                      {pendingCfg.customTitle || 'پیگیری‌ها و عملیات روزانه'}
+                    </h2>
+                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {renderSectionStepControls('pending_approvals', pendingIdx)}
+                    <button
+                      type="button"
+                      onClick={() => openInspectCoreSection('pending_approvals')}
+                      title="تنظیمات کارت کارتابل و عملیات روزانه"
+                      aria-label="تنظیمات کارت کارتابل و عملیات روزانه"
+                      className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 hover:text-indigo-600 inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                    </button>
+                    {isCustomizingLayout && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateCoreSection('pending_approvals', { hidden: true })
+                        }
+                        title="مخفی کردن بخش کارتابل و عملیات روزانه"
+                        aria-label="مخفی کردن بخش کارتابل و عملیات روزانه"
+                        className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 hover:text-rose-600 inline-flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <motion.div
+                  variants={bentoMotionVariants.item}
+                  className={`apex-bento-motion-item rounded-[26px] ${getCardToneSurfaceClass(
+                    pendingCfg.tone
+                  )}`}
+                >
+                  {isDashboardLoading ? (
+                    <DashboardCompactStripSkeleton rows={1} />
+                  ) : (
+                    <PendingApprovalSummaryCards
+                      summary={pendingApprovalsSummary}
+                      riskAuditMap={riskAuditMap}
+                      unit={unit}
+                      canFinalizeVoucher={activeOperator.permissions.canFinalizeVoucher}
+                      canIssueInvoice={activeOperator.permissions.canIssueInvoice}
+                      canEditInventory={activeOperator.permissions.canEditInventory}
+                      onFinalizeVoucher={finalizeVoucher}
+                      onFinalizeAllDraftVouchers={finalizeAllDraftVouchers}
+                      onBatchApproveSafeDrafts={handleBatchApproveSafeDrafts}
+                      onOpenVisionScanner={() => setVisionScannerOpen(true)}
+                      onConvertProforma={convertProformaToSale}
+                      onClearImportDossier={clearImportDossier}
+                      onInvoiceSalesOrder={invoiceSalesOrder}
+                      onNavigate={onNavigate}
+                      onExpand={() => setExpandedCardId('summary:pending_approvals')}
+                    />
+                  )}
+                </motion.div>
+              </div>
+            );
+
+            const activeDragEntry = activeDragWidgetId
+              ? activeCanvasCards.find((c) => c.id === activeDragWidgetId) ?? null
+              : null;
+            const activeDragTitle =
+              activeDragEntry?.customTitle ||
+              (activeDragWidgetId ? getSuggestedCardMeta(activeDragWidgetId)?.title : '') ||
+              'کارت داشبورد';
+
+            const bentoCanvasBlock = (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                      تابلوی نرخ ارز و کارت‌های عملیاتی
+                    </h2>
+                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {renderSectionStepControls('bento_canvas', bentoIdx)}
+                    <button
+                      type="button"
+                      onClick={openSuggestedGallery}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:border-indigo-400 cursor-pointer"
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+                      <span>افزودن / مدیریت کارت‌ها</span>
+                    </button>
+                  </div>
+                </div>
+
+                {isDashboardLoading ? (
+                  <section
+                    aria-label="در حال بارگذاری کارت‌های داشبورد"
+                    aria-busy="true"
+                    className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
+                  >
+                    {activeCanvasCards.map((entry) => (
+                      <BentoWidgetCardSkeleton
+                        key={entry.id}
+                        widgetId={
+                          entry.id === 'recent_invoices' || entry.id === 'urgent_cheques'
+                            ? entry.id
+                            : 'quick_actions'
+                        }
+                        colSpanClass={getEffectiveCanvasSpan(entry, activeCanvasCards.length)}
+                      />
+                    ))}
+                  </section>
+                ) : activeCanvasCards.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3">
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      تمام کارت‌های این بخش حذف یا مخفی شده‌اند. می‌توانید دوباره کارت نرخ ارز، فاکتورها، چک‌ها یا کارت‌های پیشنهادی را اضافه کنید.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={openSuggestedGallery}
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>انتخاب از کارت‌های پیشنهادی</span>
+                    </button>
+                  </div>
+                ) : (
+                  <DndContext
+                    sensors={widgetSensors}
+                    collisionDetection={closestCenter}
+                    onDragStart={handleWidgetDragStart}
+                    onDragEnd={handleWidgetDragEnd}
+                    onDragCancel={() => setActiveDragWidgetId(null)}
+                  >
+                    <SortableContext items={visibleCanvasIds} strategy={rectSortingStrategy}>
+                      <section
+                        aria-label="کارت‌های قابل جابه‌جایی داشبورد"
+                        className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
+                      >
+                        {activeCanvasCards.map((entry, idx) => {
+                          const meta = getSuggestedCardMeta(entry.id);
+                          const displayTitle = entry.customTitle || meta?.title || 'کارت داشبورد';
+                          const colSpan = getEffectiveCanvasSpan(entry, activeCanvasCards.length);
+                          const canExpand =
+                            entry.id === 'recent_invoices' || entry.id === 'urgent_cheques';
+
+                          return (
+                            <SortableDashboardCard
+                              key={entry.id}
+                              id={entry.id}
+                              title={displayTitle}
+                              colSpanClass={colSpan}
+                              isCustomizing={isCustomizingLayout}
+                              isAnyDragging={activeDragWidgetId !== null}
+                              canHide
+                              canMoveUp={idx > 0}
+                              canMoveDown={idx < activeCanvasCards.length - 1}
+                              onMoveStep={handleMoveCanvasCard}
+                              onHide={handleRemoveCanvasCard}
+                              onCustomize={openInspectCanvasCard}
+                              onExpand={
+                                canExpand
+                                  ? (id) => setExpandedCardId(`widget:${id}` as DashboardExpandableCardId)
+                                  : undefined
+                              }
+                            >
+                              {(dragControls) => {
+                                if (entry.id === 'recent_invoices') {
+                                  return (
+                                    <div
+                                      className={`h-full rounded-[26px] ${getCardToneSurfaceClass(
+                                        entry.tone
+                                      )}`}
+                                    >
+                                      <RecentInvoicesBentoCard
+                                        invoices={filteredRecentInvoices}
+                                        totalInvoicesCount={invoices.length}
+                                        quickSearch={quickSearch}
+                                        onClearSearch={() => setQuickSearch('')}
+                                        unit={unit}
+                                        currencyWord={currencyWord}
+                                        onNavigate={onNavigate}
+                                        dragControls={dragControls}
+                                        balanceGlowClass={balanceGlowClass}
+                                        customTitle={entry.customTitle}
+                                      />
+                                    </div>
+                                  );
+                                }
+
+                                if (entry.id === 'urgent_cheques') {
+                                  return (
+                                    <Glass
+                                      variant="regular"
+                                      style={{ borderRadius: 26 }}
+                                      className={`h-full glisse-card-elevate p-5 flex flex-col justify-between gap-4 overflow-hidden ${getCardToneSurfaceClass(
+                                        entry.tone
+                                      )}`}
+                                    >
+                                      <div>
+                                        <div className="flex items-start justify-between gap-2 mb-3">
+                                          <div className="flex items-start gap-2 min-w-0">
+                                            {dragControls}
+                                            <div className="min-w-0">
+                                              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                                                {entry.customTitle || 'سررسید چک‌های اولویت‌دار'}
+                                              </h2>
+                                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                                                وضعیت نقدینگی ۳۰ روزه:{' '}
+                                                <span
+                                                  className={`font-semibold ${
+                                                    liquidityRadar.riskLevel === 'critical'
+                                                      ? 'text-rose-600 dark:text-rose-400'
+                                                      : liquidityRadar.riskLevel === 'watch'
+                                                        ? 'text-amber-600 dark:text-amber-400'
+                                                        : 'text-emerald-600 dark:text-emerald-400'
+                                                  }`}
+                                                >
+                                                  {liquidityRadar.riskLevel === 'critical'
+                                                    ? 'هشدار کسری'
+                                                    : liquidityRadar.riskLevel === 'watch'
+                                                      ? 'نیاز به پایش'
+                                                      : 'ایمن'}
+                                                </span>
+                                              </p>
+                                            </div>
+                                          </div>
+                                          <button
+                                            type="button"
+                                            onClick={() => onNavigate('treasury', 'cheques', 'tr-cheques')}
+                                            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                                          >
+                                            مدیریت چک‌ها
+                                          </button>
+                                        </div>
+
+                                        {pendingCheques.length === 0 ? (
+                                          <div className="py-8 text-center text-xs text-slate-600 dark:text-slate-300 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/45 dark:border-white/[0.09]">
+                                            چک در جریان وصول یا سررسید نزدیک ثبت نشده است.
+                                          </div>
+                                        ) : (
+                                          <div className="divide-y divide-white/35 dark:divide-white/[0.08] border-t border-b border-white/35 dark:border-white/[0.08]">
+                                            {pendingCheques.slice(0, 4).map((alert) => {
+                                              const ch = alert.cheque;
+                                              const isCritical =
+                                                alert.severity === 'bounced' ||
+                                                alert.severity === 'overdue' ||
+                                                alert.severity === 'today';
+                                              const partyPhone = parties.find((p) => p.id === ch.partyId)?.phone;
+                                              const reminderMsg = formatChequeReminderShareMessage({
+                                                cheque: ch,
+                                                companyName: profile.companyName,
+                                                unit,
+                                              });
+                                              return (
+                                                <div
+                                                  key={ch.id}
+                                                  className="py-2.5 px-1.5 rounded-xl flex flex-col gap-2 text-xs text-right hover:bg-white/40 dark:hover:bg-white/[0.07] transition-colors"
+                                                >
+                                                  <div className="flex items-center justify-between gap-2">
+                                                    <button
+                                                      type="button"
+                                                      onClick={() =>
+                                                        onNavigate('treasury', `cheque:${ch.id}`, 'tr-cheques')
+                                                      }
+                                                      className="min-w-0 text-right flex-1 cursor-pointer"
+                                                    >
+                                                      <div className="font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                                                        {ch.partyName}
+                                                      </div>
+                                                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 tabular-nums flex-wrap">
+                                                        <span className="font-code">
+                                                          {toPersianDigits(ch.dueDate)}
+                                                        </span>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span
+                                                          className={
+                                                            ch.direction === 'receivable'
+                                                              ? 'text-emerald-600 dark:text-emerald-400 font-medium'
+                                                              : 'text-rose-600 dark:text-rose-400 font-medium'
+                                                          }
+                                                        >
+                                                          {ch.direction === 'receivable'
+                                                            ? 'دریافتی'
+                                                            : 'پرداختی'}
+                                                        </span>
+                                                        <span aria-hidden="true">·</span>
+                                                        <span
+                                                          className={
+                                                            isCritical
+                                                              ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                                                              : 'text-amber-600 dark:text-amber-400 font-medium'
+                                                          }
+                                                        >
+                                                          {alert.urgencyLabel}
+                                                        </span>
+                                                      </div>
+                                                    </button>
+                                                    <div className="font-code tabular-nums font-bold text-slate-900 dark:text-white shrink-0">
+                                                      {formatCompactMoney(ch.amount, unit)}
+                                                    </div>
+                                                  </div>
+
+                                                  {ch.status !== 'cleared' && ch.status !== 'cancelled' && (
+                                                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                                                      <div className="inline-flex items-center gap-1.5">
+                                                        <button
+                                                          type="button"
+                                                          onClick={() => {
+                                                            void updateChequeStatus(ch.id, 'cleared', {
+                                                              bankAccountCode: '10201',
+                                                            });
+                                                          }}
+                                                          className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer"
+                                                        >
+                                                          وصول شد
+                                                        </button>
+                                                        {(ch.status === 'in_box' || ch.status === 'deposited') && (
+                                                          <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                              void updateChequeStatus(ch.id, 'bounced');
+                                                            }}
+                                                            className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 text-[10.5px] font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer"
+                                                          >
+                                                            برگشتی
+                                                          </button>
+                                                        )}
+                                                      </div>
+                                                      <MessengerShareActions
+                                                        text={reminderMsg}
+                                                        phone={partyPhone}
+                                                        compact
+                                                        labelPrefix="یادآور سررسید چک در"
+                                                      />
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              );
+                                            })}
+                                          </div>
+                                        )}
+                                      </div>
+
+                                      <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+                                        <button
+                                          type="button"
+                                          onClick={() => setActiveWorkspaceTab('operations')}
+                                          className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <Zap className="w-3.5 h-3.5" />
+                                          <span>میز کار سریع</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setActiveWorkspaceTab('sync_health')}
+                                          className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <Activity className="w-3.5 h-3.5" />
+                                          <span>سلامت آفلاین و سینک</span>
+                                        </button>
+                                      </div>
+                                    </Glass>
+                                  );
+                                }
+
+                                return (
+                                  <SuggestedOrCustomCardContent
+                                    cardId={entry.id}
+                                    customTitle={entry.customTitle}
+                                    tone={entry.tone}
+                                    unit={unit}
+                                    unitLabel={unitLabel}
+                                    balanceGlowClass={balanceGlowClass}
+                                    dragControls={dragControls}
+                                    products={products}
+                                    lowStockProducts={lowStockProducts}
+                                    pendingChequesCount={pendingCheques.length}
+                                    parties={parties}
+                                    partyBalances={partyBalances}
+                                    bankBalancesData={bankBalancesData}
+                                    cashFlowChartData={cashFlowChartData}
+                                    liquidityRadar={liquidityRadar}
+                                    netSales={incomeStatement.netSales}
+                                    grossProfit={incomeStatement.grossProfit}
+                                    netProfit={incomeStatement.netProfit}
+                                    netMarginPct={incomeStatement.netMarginPct}
+                                    grossMarginPct={incomeStatement.grossMarginPct}
+                                    onNavigate={onNavigate}
+                                    onCustomizeCard={openInspectCanvasCard}
+                                  />
+                                );
+                              }}
+                            </SortableDashboardCard>
+                          );
+                        })}
+                      </section>
+                    </SortableContext>
+
+                    {typeof document !== 'undefined' &&
+                      createPortal(
+                        <DragOverlay dropAnimation={widgetDropAnimation}>
+                          {activeDragWidgetId ? (
+                            <div
+                              dir="rtl"
+                              className="w-[300px] sm:w-[360px] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-2 border-indigo-500 shadow-2xl p-5 flex items-center justify-between gap-3 cursor-grabbing"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="h-8 w-8 rounded-lg bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
+                                  <GripVertical className="w-4 h-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug truncate">
+                                    {activeDragTitle}
+                                  </div>
+                                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                                    کارت را در موقعیت دلخواه رها کنید
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ) : null}
+                        </DragOverlay>,
+                        document.body
+                      )}
+                  </DndContext>
+                )}
+              </div>
+            );
+
+            const sectionBlockMap: Record<DashboardTopSectionId, React.ReactNode> = {
+              hero_grid: heroSectionBlock,
+              bento_canvas: bentoCanvasBlock,
+              morning_briefing: morningSectionBlock,
+              pending_approvals: pendingApprovalsBlock,
+            };
+
+            return workspaceConfig.sectionOrder.map((secId) => (
+              <React.Fragment key={secId}>{sectionBlockMap[secId]}</React.Fragment>
+            ));
+          })()}
 
         </motion.div>
       )}
@@ -2493,6 +3006,25 @@ export const DashboardView: React.FC<{
       <MobileQuickEntrySheet
         isOpen={quickEntrySheetOpen}
         onClose={() => setQuickEntrySheetOpen(false)}
+      />
+      {/* Universal Dashboard Card Customization & Suggested Cards Manager */}
+      <DashboardCardManagerModal
+        open={cardManagerOpen}
+        initialMode={cardManagerMode}
+        inspectTarget={inspectTarget}
+        workspace={workspaceConfig}
+        kpiOrder={dashboardLayout.kpiOrder}
+        onClose={() => setCardManagerOpen(false)}
+        onInspectTargetChange={setInspectTarget}
+        onAddSuggestedCard={handleAddSuggestedCard}
+        onRemoveCanvasCard={handleRemoveCanvasCard}
+        onUpdateCanvasCard={handleUpdateCanvasCard}
+        onMoveCanvasCard={handleMoveCanvasCard}
+        onUpdateCoreSection={handleUpdateCoreSection}
+        onMoveSection={handleMoveSectionStep}
+        onUpdateKpiCard={handleUpdateKpiCard}
+        onMoveKpiCard={handleMoveKpiCardStep}
+        onResetAll={handleResetDashboardLayout}
       />
     </div>
   );

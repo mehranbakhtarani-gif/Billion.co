@@ -33,6 +33,10 @@ export interface CurrencyDefinition {
   decimalPlaces: number; // 0 for IRR, 2 for major foreign currencies
   defaultRateToIrr: number; // Default/fallback parity rate to 1 IRR (1 for IRR)
   active: boolean;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export interface ExchangeRateEntry {
@@ -43,6 +47,10 @@ export interface ExchangeRateEntry {
   rateToIrr: number; // 1 unit of foreign currency in IRR (ریال)
   rateType: ExchangeRateType;
   notes?: string;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export type InventoryCostingMethod = 'fifo' | 'moving_average' | 'periodic_average';
@@ -98,6 +106,10 @@ export interface CompanyProfile {
   defaultCostingMethod?: InventoryCostingMethod;
   closedFiscalYears?: string[];
   statutoryParamsByYear?: Record<string, IranFiscalYearStatutoryParams>;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export interface Account {
@@ -112,6 +124,10 @@ export interface Account {
   isSystem: boolean;
   active?: boolean; // Defaults to true when undefined
   requiresParty?: boolean; // Enforces subsidiary partyId on journal lines
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export type PartyType = 'customer' | 'vendor' | 'both' | 'intermediary';
@@ -135,6 +151,8 @@ export interface Party {
   pricingTier?: PartyPricingTier;
   tierDiscountPct?: number; // Automatic % discount (negative = markup) applied in Holoo invoice window
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -162,6 +180,8 @@ export interface Product {
   costLayers?: InventoryCostLayer[]; // Real FIFO / lot-based cost layers
   inventoryValueIrr?: number; // Exact integer IRR total valuation (avoids unit-price rounding drift)
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -211,6 +231,8 @@ export interface Voucher {
   integrityHash?: string; // Deterministic tamper-detection seal for permanent vouchers
   lines: VoucherLine[];
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -281,6 +303,8 @@ export interface Invoice {
   voucherId?: string;
   items: InvoiceItem[];
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -303,6 +327,8 @@ export interface Cheque {
   status: ChequeStatus;
   notes?: string;
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -319,6 +345,10 @@ export interface Employee {
   overtimeHours: number;
   costCenterId?: string;
   active: boolean;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export interface FixedAsset {
@@ -332,6 +362,10 @@ export interface FixedAsset {
   usefulLifeYears: number;
   accumulatedDepreciation: number;
   costCenterId?: string;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export interface CostCenter {
@@ -342,6 +376,10 @@ export interface CostCenter {
   budget: number;
   manager?: string;
   active: boolean;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
 
 export interface TrialBalanceRow {
@@ -410,6 +448,8 @@ export interface ImportDossier {
   grandTotalLandedIrr: number;
   voucherId?: string;
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -445,6 +485,8 @@ export interface SalesOrder {
   invoiceId?: string;
   notes?: string;
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -480,6 +522,8 @@ export interface SubcontractJob {
   voucherId?: string;
   notes?: string;
   _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
   updatedByDevice?: string;
 }
 
@@ -511,7 +555,18 @@ export interface RbacOperator {
   email?: string;
   active: boolean;
   permissions: RbacPermissions;
+  _version?: number;
+  updatedAt?: string;
+  deviceId?: string;
+  updatedByDevice?: string;
 }
+
+export interface MeshTombstoneEntry {
+  deletedAt: string;
+  deviceId: string;
+}
+
+export type MeshTombstonesMap = Record<string, Record<string, MeshTombstoneEntry>>;
 
 export interface AuditActivityLog {
   id: string;

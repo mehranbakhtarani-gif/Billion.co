@@ -205,7 +205,7 @@ export const SmartGlobalSearchModal: React.FC<{
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[6dvh] sm:pt-[9dvh] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 no-print"
+          className="fixed inset-0 z-[85] flex items-start justify-center pt-[6dvh] sm:pt-[9dvh] bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 no-print"
         >
           <motion.div
             key="smart-global-search-panel"

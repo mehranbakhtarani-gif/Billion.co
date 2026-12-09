@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowUp,
@@ -12,6 +13,13 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { CompanyProfile } from '../types/accounting';
 import {
   AccountingReportPrintOptions,
@@ -189,13 +197,25 @@ export const ReportPrintPdfModal: React.FC<ReportPrintPdfModalProps> = ({
   let previewRowSeq = 0;
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={MODAL_BACKDROP_TRANSITION}
       className="fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print"
       role="dialog"
       aria-modal="true"
       aria-label="خروجی PDF و چاپ استاندارد گزارش حسابداری"
+      onClick={onClose}
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-[1320px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <motion.div
+        initial={MODAL_DIALOG_INITIAL}
+        animate={MODAL_DIALOG_ANIMATE}
+        exit={MODAL_DIALOG_EXIT}
+        transition={MODAL_SPRING_TRANSITION}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-[1320px] max-h-[92dvh] flex flex-col overflow-hidden"
+      >
         {/* Modal Header */}
         <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-950/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -757,7 +777,7 @@ export const ReportPrintPdfModal: React.FC<ReportPrintPdfModalProps> = ({
             </div>
           </section>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

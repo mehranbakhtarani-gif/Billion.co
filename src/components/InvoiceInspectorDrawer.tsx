@@ -85,6 +85,11 @@ interface InvoiceInspectorDrawerProps {
     amount: number;
     date: string;
     description?: string;
+    chequeDetails?: {
+      sayadiId?: string;
+      bankName?: string;
+      dueDate?: string;
+    };
   }) => Promise<boolean>;
 }
 
@@ -116,6 +121,9 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
   const [settleAmount, setSettleAmount] = useState(0);
   const [settleDate, setSettleDate] = useState(getTodayShamsi());
   const [settleNote, setSettleNote] = useState('');
+  const [chequeSayadiId, setChequeSayadiId] = useState('');
+  const [chequeBankName, setChequeBankName] = useState('');
+  const [chequeDueDate, setChequeDueDate] = useState('');
   const [settling, setSettling] = useState(false);
   const isMobile = useIsMobileViewport(639);
 
@@ -192,6 +200,9 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
     setSettleAmount(invoice.creditAmount);
     setSettleDate(getTodayShamsi());
     setSettleNote('');
+    setChequeSayadiId('');
+    setChequeBankName('');
+    setChequeDueDate('');
     setSettleMethod('bank');
     setSettleAccountCode(bankAccounts[0]?.code || '10201');
   }, [invoice?.id, invoice?.creditAmount, initialFocusSettle, bankAccounts]);
@@ -234,7 +245,7 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
       setSettleAccountCode(bankAccounts[0]?.code || '10201');
     } else {
       const isReceipt = invoice?.invoiceType === 'sale' || invoice?.invoiceType === 'purchase_return';
-      setSettleAccountCode(isReceipt ? '10401' : '30201');
+      setSettleAccountCode(isReceipt ? '10301' : '30201');
     }
   };
 
@@ -287,10 +298,22 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
         amount: Math.min(settleAmount, invoice.creditAmount),
         date: settleDate,
         description: settleNote.trim() || undefined,
+        ...(settleMethod === 'cheque'
+          ? {
+              chequeDetails: {
+                sayadiId: chequeSayadiId.trim() || undefined,
+                bankName: chequeBankName.trim() || undefined,
+                dueDate: chequeDueDate.trim() || undefined,
+              },
+            }
+          : {}),
       });
       if (ok) {
         setShowSettleForm(false);
         setSettleNote('');
+        setChequeSayadiId('');
+        setChequeBankName('');
+        setChequeDueDate('');
       }
     } finally {
       setSettling(false);
@@ -520,7 +543,7 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
                         readOnly
                         value={
                           isReceiptDirection
-                            ? '10401 — اسناد دریافتنی (چک‌های نزد صندوق)'
+                            ? '10301 — اسناد دریافتنی (چک‌های نزد صندوق)'
                             : '30201 — اسناد پرداختنی (چک‌های صادره)'
                         }
                         className="w-full px-2.5 py-2 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300"
@@ -563,6 +586,47 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
                     />
                   </div>
                 </div>
+
+                {settleMethod === 'cheque' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <div>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
+                        شناسه صیادی ۱۶ رقمی (اختیاری)
+                      </label>
+                      <input
+                        dir="ltr"
+                        maxLength={16}
+                        value={chequeSayadiId}
+                        onChange={(e) => setChequeSayadiId(e.target.value)}
+                        placeholder="تولید خودکار ۱۶ رقمی"
+                        className="w-full px-2.5 py-1.5 font-code text-left rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
+                        بانک صادرکننده چک
+                      </label>
+                      <input
+                        value={chequeBankName}
+                        onChange={(e) => setChequeBankName(e.target.value)}
+                        placeholder="مثلاً بانک ملت"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">
+                        تاریخ سررسید چک
+                      </label>
+                      <input
+                        dir="ltr"
+                        value={chequeDueDate}
+                        onChange={(e) => setChequeDueDate(e.target.value)}
+                        placeholder={settleDate}
+                        className="w-full px-2.5 py-1.5 font-code text-left rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-end gap-2 pt-1">
                   <GlisseButton

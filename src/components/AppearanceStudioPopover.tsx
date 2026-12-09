@@ -34,6 +34,13 @@ import {
   DEFAULT_UI_THEME,
   resetUiThemeStorage,
 } from '../lib/uiThemeCustomizer';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_SPRING_TRANSITION,
+  MODAL_TOP_ANIMATE,
+  MODAL_TOP_EXIT,
+  MODAL_TOP_INITIAL,
+} from '../lib/modalMotion';
 
 export type AppearancePalette = 'indigo' | 'navy' | 'emerald' | 'oled';
 export type AppearanceTextScale = 'sm' | 'md' | 'lg';
@@ -451,12 +458,17 @@ export const AppearanceStudioPopover: React.FC<{
         className="!rounded-full"
       />
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label="تنظیمات ظاهر و خوانایی"
-          className={`fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4rem)] sm:top-full sm:inset-x-auto sm:left-0 sm:absolute sm:mt-2 sm:w-[376px] max-h-[calc(100dvh-10.5rem)] sm:max-h-[82dvh] overflow-y-auto rounded-3xl apex-glass-popover p-4 ${Z_LAYER.popoverSurface} text-right space-y-3.5`}
-        >
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={MODAL_TOP_INITIAL}
+            animate={MODAL_TOP_ANIMATE}
+            exit={MODAL_TOP_EXIT}
+            transition={MODAL_SPRING_TRANSITION}
+            role="dialog"
+            aria-label="تنظیمات ظاهر و خوانایی"
+            className={`fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4rem)] sm:top-full sm:inset-x-auto sm:left-0 sm:absolute sm:mt-2 sm:w-[376px] max-h-[calc(100dvh-10.5rem)] sm:max-h-[82dvh] overflow-y-auto rounded-3xl apex-glass-popover p-4 ${Z_LAYER.popoverSurface} text-right space-y-3.5`}
+          >
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/60 dark:border-white/[0.08]">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#3B66F5] dark:text-[#6087FF] shrink-0" />
@@ -914,8 +926,9 @@ export const AppearanceStudioPopover: React.FC<{
               </div>
             )}
           </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

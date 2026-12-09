@@ -90,6 +90,7 @@ export interface InventoryKardexEntry {
 export interface ProductInventoryState {
   productId: string;
   costingMethod: InventoryCostingMethod;
+  warehouse?: string;
   stockQty: number;
   totalValueIrr: number;
   weightedAvgUnitCostIrr: number;
@@ -223,11 +224,42 @@ export function normalizeProductCostState(
   return {
     productId: product.id,
     costingMethod: method,
+    warehouse: product.warehouse,
     stockQty,
     totalValueIrr,
     weightedAvgUnitCostIrr: stockQty > 0 ? mulDivRoundIrr(totalValueIrr, 1, stockQty) : buyPrice,
     layers,
   };
+}
+
+function resolveWarehouseIsolationContext(
+  layers: InventoryCostLayer[],
+  stateWarehouse: string | undefined,
+  movementWarehouse: string | undefined
+) {
+  const targetWh = String(movementWarehouse || '').trim();
+  const activeWhSet = new Set<string>();
+  let hasInTransit = false;
+  for (const l of layers) {
+    if (l.remainingQty <= 0.00005) continue;
+    const lw = String(l.warehouse || stateWarehouse || '').trim();
+    if (lw) activeWhSet.add(lw);
+    if (lw.startsWith('در راه → ')) hasInTransit = true;
+  }
+  const enforced = Boolean(targetWh) && (activeWhSet.size >= 2 || hasInTransit);
+  const matchesLayer = (l: InventoryCostLayer) => {
+    if (!enforced) return true;
+    const lw = String(l.warehouse || stateWarehouse || '').trim();
+    return lw === targetWh;
+  };
+  let whQty = 0;
+  let whValueIrr = 0;
+  for (const l of layers) {
+    if (l.remainingQty <= 0.00005 || !matchesLayer(l)) continue;
+    whQty = roundQty(whQty + l.remainingQty);
+    whValueIrr = addIrr(whValueIrr, l.totalCostIrr);
+  }
+  return { enforced, targetWh, whQty, whValueIrr, matchesLayer };
 }
 
 function cloneLayers(layers: InventoryCostLayer[]): InventoryCostLayer[] {
@@ -326,9 +358,13 @@ export function applyInventoryMovementStep(
 
   // ---------------- 2. SALE / WASTE / SHORTAGE ----------------
   if (movement.kind === 'sale' || movement.kind === 'waste' || movement.kind === 'shortage') {
-    if (!movement.allowNegativeStock && stockQty + 0.0001 < qty) {
+    const whCtx = resolveWarehouseIsolationContext(layers, state.warehouse, movement.warehouse);
+    const availableQty = whCtx.enforced ? whCtx.whQty : stockQty;
+    if (!movement.allowNegativeStock && availableQty + 0.0001 < qty) {
       throw new Error(
-        `موجودی انبار کافی نیست (موجودی فعلی: ${roundQty2(stockQty)}، درخواست خروج: ${roundQty2(qty)}). موجودی منفی بدون مجوز صریح مجاز نیست.`
+        whCtx.enforced
+          ? `موجودی انبار «${whCtx.targetWh}» کافی نیست (موجودی این انبار: ${roundQty2(availableQty)}، درخواست خروج: ${roundQty2(qty)}). موجودی منفی یا برداشت از انبار دیگر بدون حواله مجاز نیست.`
+          : `موجودی انبار کافی نیست (موجودی فعلی: ${roundQty2(stockQty)}، درخواست خروج: ${roundQty2(qty)}). موجودی منفی بدون مجوز صریح مجاز نیست.`
       );
     }
 
@@ -340,6 +376,7 @@ export function applyInventoryMovementStep(
       for (const layer of layers) {
         if (remainingToTake <= 0.00005) break;
         if (layer.remainingQty <= 0.00005) continue;
+        if (!whCtx.matchesLayer(layer)) continue;
 
         const take = roundQty(Math.min(layer.remainingQty, remainingToTake));
         const takeCost = allocateLayerCostIrr(layer, take);
@@ -393,20 +430,26 @@ export function applyInventoryMovementStep(
     }
 
     // Moving Weighted Average (and provisional step for Periodic before period-end reallocation)
-    // Exact integer pool depletion: if selling entire remaining stock, consume exact totalValueIrr (0 Rial residual!)
-    const totalIssuedIrr =
-      stockQty > 0 && qty >= stockQty - 0.00005 && !movement.allowNegativeStock
+    // Exact integer pool depletion: if selling entire remaining stock, consume exact pool/warehouse value (0 Rial residual!)
+    const totalIssuedIrr = whCtx.enforced
+      ? whCtx.whQty > 0 && qty >= whCtx.whQty - 0.00005 && !movement.allowNegativeStock
+        ? whCtx.whValueIrr
+        : whCtx.whQty > 0
+          ? mulDivRoundIrr(whCtx.whValueIrr, qty, whCtx.whQty)
+          : mulQtyByIrr(qty, state.weightedAvgUnitCostIrr)
+      : stockQty > 0 && qty >= stockQty - 0.00005 && !movement.allowNegativeStock
         ? totalValueIrr
         : stockQty > 0
           ? mulDivRoundIrr(totalValueIrr, qty, stockQty)
           : mulQtyByIrr(qty, state.weightedAvgUnitCostIrr);
     const effectiveUnitCostIrr = qty > 0 ? mulDivRoundIrr(totalIssuedIrr, 1, qty) : state.weightedAvgUnitCostIrr;
 
-    // Also deplete shadow layers proportionally so stockQty === sum(layers.remainingQty)
+    // Also deplete shadow layers proportionally (restricted to target warehouse when isolated) so stockQty === sum(layers.remainingQty)
     let rem = qty;
     for (const layer of layers) {
       if (rem <= 0.00005) break;
       if (layer.remainingQty <= 0.00005) continue;
+      if (!whCtx.matchesLayer(layer)) continue;
       const take = roundQty(Math.min(layer.remainingQty, rem));
       layer.remainingQty = roundQty(Math.max(0, layer.remainingQty - take));
       layer.totalCostIrr = mulQtyByIrr(layer.remainingQty, effectiveUnitCostIrr);
@@ -416,8 +459,31 @@ export function applyInventoryMovementStep(
     const nextStock = roundQty(stockQty - qty);
     const nextVal =
       nextStock < 0 ? subIrr(totalValueIrr, totalIssuedIrr) : Math.max(0, subIrr(totalValueIrr, totalIssuedIrr));
-    // Synchronize shadow layer values to exact pool value when single/remaining layers exist
-    if (activeLayers.length > 0) {
+
+    if (whCtx.enforced) {
+      // Preserve untouched warehouses' layer valuations exactly, and reconcile remaining value across matching warehouse layers
+      const matchingActive = activeLayers.filter((l) => whCtx.matchesLayer(l));
+      const targetRemainingWhVal = Math.max(0, subIrr(whCtx.whValueIrr, totalIssuedIrr));
+      const targetRemainingWhQty = roundQty(matchingActive.reduce((s, l) => s + l.remainingQty, 0));
+      if (matchingActive.length > 0) {
+        let runningWhVal = 0;
+        for (let i = 0; i < matchingActive.length; i++) {
+          const isLast = i === matchingActive.length - 1;
+          const val = isLast
+            ? Math.max(0, subIrr(targetRemainingWhVal, runningWhVal))
+            : targetRemainingWhQty > 0
+              ? mulDivRoundIrr(targetRemainingWhVal, matchingActive[i].remainingQty, targetRemainingWhQty)
+              : 0;
+          matchingActive[i].totalCostIrr = val;
+          matchingActive[i].unitCostIrr =
+            matchingActive[i].remainingQty > 0
+              ? mulDivRoundIrr(val, 1, matchingActive[i].remainingQty)
+              : effectiveUnitCostIrr;
+          runningWhVal = addIrr(runningWhVal, val);
+        }
+      }
+    } else if (activeLayers.length > 0) {
+      // Synchronize shadow layer values to exact pool value when single-warehouse layers exist
       let runningLayerVal = 0;
       for (let i = 0; i < activeLayers.length; i++) {
         const isLast = i === activeLayers.length - 1;
@@ -576,9 +642,13 @@ export function applyInventoryMovementStep(
 
   // ---------------- 4. PURCHASE RETURN (Adjust originating purchase layer!) ----------------
   if (movement.kind === 'purchase_return') {
-    if (!movement.allowNegativeStock && stockQty + 0.0001 < qty) {
+    const whCtx = resolveWarehouseIsolationContext(layers, state.warehouse, movement.warehouse);
+    const availableQty = whCtx.enforced ? whCtx.whQty : stockQty;
+    if (!movement.allowNegativeStock && availableQty + 0.0001 < qty) {
       throw new Error(
-        `موجودی انبار برای برگشت از خرید کافی نیست (موجودی فعلی: ${roundQty2(stockQty)}، مقدار برگشتی: ${roundQty2(qty)}).`
+        whCtx.enforced
+          ? `موجودی انبار «${whCtx.targetWh}» برای برگشت از خرید کافی نیست (موجودی این انبار: ${roundQty2(availableQty)}، مقدار برگشتی: ${roundQty2(qty)}).`
+          : `موجودی انبار برای برگشت از خرید کافی نیست (موجودی فعلی: ${roundQty2(stockQty)}، مقدار برگشتی: ${roundQty2(qty)}).`
       );
     }
 
@@ -594,7 +664,7 @@ export function applyInventoryMovementStep(
       // First target the exact originating purchase layer if sourceRefId is provided
       if (movement.sourceRefId) {
         const target = layers.find(
-          (l) => l.sourceRef === movement.sourceRefId && l.remainingQty > 0.00005
+          (l) => l.sourceRef === movement.sourceRefId && l.remainingQty > 0.00005 && whCtx.matchesLayer(l)
         );
         if (target) {
           const take = roundQty(Math.min(target.remainingQty, remainingToRemove));
@@ -606,10 +676,11 @@ export function applyInventoryMovementStep(
         }
       }
 
-      // If still remaining (or no explicit sourceRefId), adjust newest purchase layers first (LIFO layer reversal)
+      // If still remaining (or no explicit sourceRefId), adjust newest matching layers first (LIFO layer reversal)
       for (let i = layers.length - 1; i >= 0 && remainingToRemove > 0.00005; i--) {
         const layer = layers[i];
         if (layer.remainingQty <= 0.00005) continue;
+        if (!whCtx.matchesLayer(layer)) continue;
         const take = roundQty(Math.min(layer.remainingQty, remainingToRemove));
         const takeVal = allocateLayerCostIrr(layer, take);
         layer.remainingQty = roundQty(Math.max(0, layer.remainingQty - take));
@@ -638,18 +709,20 @@ export function applyInventoryMovementStep(
       };
     }
 
-    // Moving Weighted Average: deduct returned purchase cost safely capped at available pool value
-    if (qty >= stockQty - 0.00005 && !movement.allowNegativeStock) {
-      inventoryCostRemovedIrr = totalValueIrr;
+    // Moving Weighted Average: deduct returned purchase cost safely capped at available pool/warehouse value
+    const capValue = whCtx.enforced ? whCtx.whValueIrr : totalValueIrr;
+    if (qty >= availableQty - 0.00005 && !movement.allowNegativeStock) {
+      inventoryCostRemovedIrr = capValue;
     } else {
       // Standard moving-average purchase return reduces inventory by returned purchase cost (clamped so remaining value >= 0)
-      inventoryCostRemovedIrr = Math.min(totalValueIrr, invoiceReturnNetIrr);
+      inventoryCostRemovedIrr = Math.min(capValue, invoiceReturnNetIrr);
     }
 
-    // Also trim shadow layers from newest first so layer qty matches stockQty
+    // Also trim matching shadow layers from newest first so layer qty matches stockQty
     for (let i = layers.length - 1; i >= 0 && remainingToRemove > 0.00005; i--) {
       const layer = layers[i];
       if (layer.remainingQty <= 0.00005) continue;
+      if (!whCtx.matchesLayer(layer)) continue;
       const take = roundQty(Math.min(layer.remainingQty, remainingToRemove));
       layer.remainingQty = roundQty(Math.max(0, layer.remainingQty - take));
       remainingToRemove = roundQty(Math.max(0, remainingToRemove - take));
@@ -659,7 +732,24 @@ export function applyInventoryMovementStep(
     const nextVal = Math.max(0, subIrr(totalValueIrr, inventoryCostRemovedIrr));
     const nextAvg = nextStock > 0 ? mulDivRoundIrr(nextVal, 1, nextStock) : state.weightedAvgUnitCostIrr;
 
-    if (activeLayers.length > 0 && nextStock > 0) {
+    if (whCtx.enforced) {
+      const matchingActive = activeLayers.filter((l) => whCtx.matchesLayer(l));
+      const remWhVal = Math.max(0, subIrr(whCtx.whValueIrr, inventoryCostRemovedIrr));
+      if (matchingActive.length > 0 && matchingActive.reduce((s, l) => s + l.remainingQty, 0) > 0) {
+        const layerShares = allocateProportionalIrr(
+          remWhVal,
+          matchingActive.map((l) => l.remainingQty)
+        );
+        for (let i = 0; i < matchingActive.length; i++) {
+          const val = layerShares[i];
+          matchingActive[i].totalCostIrr = val;
+          matchingActive[i].unitCostIrr =
+            matchingActive[i].remainingQty > 0
+              ? mulDivRoundIrr(val, 1, matchingActive[i].remainingQty)
+              : nextAvg;
+        }
+      }
+    } else if (activeLayers.length > 0 && nextStock > 0) {
       const layerShares = allocateProportionalIrr(
         nextVal,
         activeLayers.map((l) => l.remainingQty)

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   Check,
@@ -16,6 +17,13 @@ import {
 } from 'lucide-react';
 import type { LocalFirstMeshController } from '../hooks/useLocalFirstMeshSync';
 import { MESH_DEVICES, type MeshDevicePeerId } from '../lib/localFolderDexieDb';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import {
   generateSecureMeshPassphrase,
   isWeakMeshPassphrase,
@@ -41,8 +49,6 @@ export const MeshInitialSetupModal: React.FC<{
       }
     }
   }, [localMesh.needsInitialSetup, localMesh.meshPassphrase, localMesh.selectedPeerId]);
-
-  if (!localMesh.needsInitialSetup) return null;
 
   const trimmedPass = passphraseInput.trim();
   const isPassWeak = isWeakMeshPassphrase(trimmedPass);
@@ -87,14 +93,28 @@ export const MeshInitialSetupModal: React.FC<{
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs no-print"
-      role="dialog"
-      aria-modal="true"
-      aria-label="راه‌اندازی همگام‌سازی مستقیم PeerJS بین ۳ دستگاه"
-    >
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl text-right">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+    <AnimatePresence>
+      {localMesh.needsInitialSetup && (
+        <motion.div
+          key="mesh-initial-setup-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-label="راه‌اندازی همگام‌سازی مستقیم PeerJS بین ۳ دستگاه"
+        >
+          <motion.div
+            key="mesh-initial-setup-dialog"
+            initial={MODAL_DIALOG_INITIAL}
+            animate={MODAL_DIALOG_ANIMATE}
+            exit={MODAL_DIALOG_EXIT}
+            transition={MODAL_SPRING_TRANSITION}
+            className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl text-right"
+          >
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-teal-600/12 dark:bg-teal-500/15 border border-teal-500/25 flex items-center justify-center shrink-0">
               <Network className="w-4 h-4 text-teal-700 dark:text-teal-300" />
@@ -270,7 +290,9 @@ export const MeshInitialSetupModal: React.FC<{
             )}
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

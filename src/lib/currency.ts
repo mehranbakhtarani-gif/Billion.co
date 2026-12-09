@@ -1,11 +1,10 @@
 import {
   CurrencyDefinition,
-  CurrencyUnit,
   ExchangeRateEntry,
   ExchangeRateType,
   VoucherLine,
 } from '../types/accounting';
-import { formatMoney, toPersianDigits } from './format';
+import { toPersianDigits } from './format';
 import {
   addIrr,
   assertSafeIrrNumber,
@@ -256,10 +255,6 @@ export function formatForeignMoney(
   const num = formatForeignNumber(amount, decimals);
   const label = def?.symbol ? `${def.symbol} ${code}` : code;
   return `${num} ${label}`;
-}
-
-export function formatExchangeRate(rateToIrr: number, displayUnit: CurrencyUnit): string {
-  return formatMoney(Math.round(rateToIrr), displayUnit);
 }
 
 /**

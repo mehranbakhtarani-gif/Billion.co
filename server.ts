@@ -156,7 +156,7 @@ export async function startServer() {
 
   // Live Tehran Free-Market FX Rate Proxy (synced with Chand / AlanChand & TGJU)
   interface LiveFxItem {
-    code: 'USD' | 'EUR' | 'AED' | 'CNY';
+    code: string;
     name: string;
     symbol: string;
     priceIrr: number;
@@ -176,8 +176,8 @@ export async function startServer() {
     items: LiveFxItem[];
   }
 
-  let liveFxCache: LiveFxCache | null = null;
-  let inFlightFxFetch: Promise<LiveFxCache> | null = null;
+  const liveFxCacheBySource = new Map<string, LiveFxCache>();
+  const inFlightFxBySource = new Map<string, Promise<LiveFxCache>>();
   const FX_CACHE_TTL_MS = 60_000;
 
   const parseNumericString = (raw: unknown): number => {
@@ -200,169 +200,202 @@ export async function startServer() {
     return Number.isFinite(n) ? n : 0;
   };
 
-  async function fetchLiveFxRates(): Promise<LiveFxCache> {
-    const items: LiveFxItem[] = [];
+  const FX_CURRENCY_SPECS: Array<{
+    code: string;
+    tgjuKey: string;
+    alanchandSlug: string;
+    name: string;
+    symbol: string;
+  }> = [
+    { code: 'USD', tgjuKey: 'price_dollar_rl', alanchandSlug: 'usd', name: 'دلار آمریکا', symbol: '$' },
+    { code: 'EUR', tgjuKey: 'price_eur', alanchandSlug: 'eur', name: 'یورو اروپا', symbol: '€' },
+    { code: 'AED', tgjuKey: 'price_aed', alanchandSlug: 'aed', name: 'درهم امارات', symbol: 'د.إ' },
+    { code: 'CNY', tgjuKey: 'price_cny', alanchandSlug: 'cny', name: 'یوان چین', symbol: '¥' },
+    { code: 'GBP', tgjuKey: 'price_gbp', alanchandSlug: 'gbp', name: 'پوند انگلیس', symbol: '£' },
+    { code: 'TRY', tgjuKey: 'price_try', alanchandSlug: 'try', name: 'لیر ترکیه', symbol: '₺' },
+    { code: 'CHF', tgjuKey: 'price_chf', alanchandSlug: 'chf', name: 'فرانک سوئیس', symbol: 'Fr' },
+    { code: 'CAD', tgjuKey: 'price_cad', alanchandSlug: 'cad', name: 'دلار کانادا', symbol: 'C$' },
+    { code: 'AUD', tgjuKey: 'price_aud', alanchandSlug: 'aud', name: 'دلار استرالیا', symbol: 'A$' },
+    { code: 'JPY', tgjuKey: 'price_jpy', alanchandSlug: 'jpy', name: 'ین ژاپن', symbol: '¥' },
+    { code: 'IQD', tgjuKey: 'price_iqd', alanchandSlug: 'iqd', name: 'دینار عراق', symbol: 'ع.د' },
+    { code: 'KWD', tgjuKey: 'price_kwd', alanchandSlug: 'kwd', name: 'دینار کویت', symbol: 'د.ك' },
+    { code: 'QAR', tgjuKey: 'price_qar', alanchandSlug: 'qar', name: 'ریال قطر', symbol: 'ق.ر' },
+    { code: 'SAR', tgjuKey: 'price_sar', alanchandSlug: 'sar', name: 'ریال عربستان', symbol: 'ر.س' },
+    { code: 'OMR', tgjuKey: 'price_omr', alanchandSlug: 'omr', name: 'ریال عمان', symbol: 'ر.ع' },
+    { code: 'RUB', tgjuKey: 'price_rub', alanchandSlug: 'rub', name: 'روبل روسیه', symbol: '₽' },
+    { code: 'USDT', tgjuKey: 'crypto-tether-irr', alanchandSlug: 'usdt', name: 'تتر (USD Tether)', symbol: '₮' },
+  ];
 
-    // Primary structured JSON source (Tehran Free Market — aligned with chand.app / TGJU)
+  const FX_SOURCE_META: Record<string, { label: string; url: string; engine: 'tgju' | 'alanchand' }> = {
+    chand_app: { label: 'بازار آزاد تهران (همگام با chand.app)', url: 'https://chand.app/', engine: 'tgju' },
+    tgju: { label: 'TGJU (شبکه اطلاع‌رسانی طلا و ارز)', url: 'https://www.tgju.org/', engine: 'tgju' },
+    alanchand: { label: 'AlanChand (آلان چند)', url: 'https://alanchand.com/currencies-price', engine: 'alanchand' },
+    nerkhara: { label: 'Nerkhara (نرخ آزاد)', url: 'https://chand.app/', engine: 'tgju' },
+    chand: { label: 'Chand', url: 'https://chand.app/', engine: 'tgju' },
+    netarz: { label: 'نِت‌اَرز (Netarz)', url: 'https://alanchand.com/currencies-price', engine: 'alanchand' },
+  };
+
+  async function fetchFromTgju(items: LiveFxItem[]): Promise<void> {
+    const existing = new Set(items.map((i) => i.code));
     try {
       const tgjuResp = await fetch('https://call1.tgju.org/ajax.json', {
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HolooApexERP/1.0)' },
         signal: AbortSignal.timeout(6000),
       });
-      if (tgjuResp.ok) {
-        const json = (await tgjuResp.json()) as {
-          current?: Record<
-            string,
-            {
-              p?: string;
-              h?: string;
-              l?: string;
-              d?: string;
-              dp?: number | string;
-              dt?: string;
-              t?: string;
-              ts?: string;
-            }
-          >;
-        };
-        const cur = json?.current || {};
-        const spec: {
-          code: 'USD' | 'EUR' | 'AED' | 'CNY';
-          key: string;
-          name: string;
-          symbol: string;
-        }[] = [
-          { code: 'USD', key: 'price_dollar_rl', name: 'دلار آمریکا', symbol: '$' },
-          { code: 'EUR', key: 'price_eur', name: 'یورو اروپا', symbol: '€' },
-          { code: 'AED', key: 'price_aed', name: 'درهم امارات', symbol: 'د.إ' },
-          { code: 'CNY', key: 'price_cny', name: 'یوان چین', symbol: '¥' },
-        ];
+      if (!tgjuResp.ok) return;
+      const json = (await tgjuResp.json()) as {
+        current?: Record<
+          string,
+          {
+            p?: string;
+            h?: string;
+            l?: string;
+            d?: string;
+            dp?: number | string;
+            dt?: string;
+            t?: string;
+            ts?: string;
+          }
+        >;
+      };
+      const cur = json?.current || {};
+      for (const s of FX_CURRENCY_SPECS) {
+        if (existing.has(s.code)) continue;
+        const row = cur[s.tgjuKey];
+        if (!row) continue;
+        const priceIrr = Math.round(parseNumericString(row.p));
+        if (priceIrr <= 0) continue;
+        const highIrr = Math.round(parseNumericString(row.h)) || undefined;
+        const lowIrr = Math.round(parseNumericString(row.l)) || undefined;
+        const rawDelta = Math.round(parseNumericString(row.d));
+        const dp = Math.abs(parseNumericString(row.dp));
+        const dt = String(row.dt || '').toLowerCase();
+        const direction: 'up' | 'down' | 'flat' =
+          dt === 'high' ? 'up' : dt === 'low' ? 'down' : 'flat';
+        const changeIrr = direction === 'down' ? -Math.abs(rawDelta) : Math.abs(rawDelta);
 
-        for (const s of spec) {
-          const row = cur[s.key];
-          if (!row) continue;
-          const priceIrr = Math.round(parseNumericString(row.p));
-          if (priceIrr <= 0) continue;
-          const highIrr = Math.round(parseNumericString(row.h)) || undefined;
-          const lowIrr = Math.round(parseNumericString(row.l)) || undefined;
-          const rawDelta = Math.round(parseNumericString(row.d));
-          const dp = Math.abs(parseNumericString(row.dp));
-          const dt = String(row.dt || '').toLowerCase();
-          const direction: 'up' | 'down' | 'flat' =
-            dt === 'high' ? 'up' : dt === 'low' ? 'down' : 'flat';
-          const changeIrr = direction === 'down' ? -Math.abs(rawDelta) : Math.abs(rawDelta);
+        items.push({
+          code: s.code,
+          name: s.name,
+          symbol: s.symbol,
+          priceIrr,
+          highIrr,
+          lowIrr,
+          changeIrr,
+          changePercent: direction === 'down' ? -dp : dp,
+          direction,
+          updatedTime: String(row.t || row.ts || ''),
+        });
+        existing.add(s.code);
+      }
+    } catch {
+      // Ignore upstream failure so secondary provider can satisfy request
+    }
+  }
 
+  async function fetchFromAlanChand(items: LiveFxItem[]): Promise<void> {
+    const existing = new Set(items.map((i) => i.code));
+    try {
+      const acResp = await fetch('https://alanchand.com/currencies-price', {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HolooApexERP/1.0)' },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!acResp.ok) return;
+      const html = await acResp.text();
+      for (const s of FX_CURRENCY_SPECS) {
+        if (existing.has(s.code)) continue;
+        const idx = html.indexOf(`currencies-price/${s.alanchandSlug}`);
+        if (idx === -1) continue;
+        const textChunk = html
+          .slice(idx, idx + 700)
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ');
+        const numMatch = textChunk.match(/([۰-۹0-9]{1,3}[,،][۰-۹0-9]{3})/);
+        if (!numMatch) continue;
+        const toman = parseNumericString(numMatch[1]);
+        if (toman > 500) {
           items.push({
             code: s.code,
             name: s.name,
             symbol: s.symbol,
-            priceIrr,
-            highIrr,
-            lowIrr,
-            changeIrr,
-            changePercent: direction === 'down' ? -dp : dp,
-            direction,
-            updatedTime: String(row.t || row.ts || ''),
+            priceIrr: Math.round(toman * 10),
+            changeIrr: 0,
+            changePercent: 0,
+            direction: 'flat',
+            updatedTime: new Date().toLocaleTimeString('fa-IR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
           });
+          existing.add(s.code);
         }
       }
     } catch {
-      // Fallback below
+      // Ignore fallback failure
     }
+  }
 
-    // Secondary fallback from AlanChand public currencies page if primary had fewer than 4 items
-    if (items.length < 4) {
-      try {
-        const acResp = await fetch('https://alanchand.com/currencies-price', {
-          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; HolooApexERP/1.0)' },
-          signal: AbortSignal.timeout(6000),
-        });
-        if (acResp.ok) {
-          const html = await acResp.text();
-          const existingCodes = new Set(items.map((i) => i.code));
-          const fallbackSpecs: {
-            code: 'USD' | 'EUR' | 'AED' | 'CNY';
-            slug: string;
-            name: string;
-            symbol: string;
-          }[] = [
-            { code: 'USD', slug: 'usd', name: 'دلار آمریکا', symbol: '$' },
-            { code: 'EUR', slug: 'eur', name: 'یورو اروپا', symbol: '€' },
-            { code: 'AED', slug: 'aed', name: 'درهم امارات', symbol: 'د.إ' },
-            { code: 'CNY', slug: 'cny', name: 'یوان چین', symbol: '¥' },
-          ];
-          for (const fsSpec of fallbackSpecs) {
-            if (existingCodes.has(fsSpec.code)) continue;
-            const idx = html.indexOf(`currencies-price/${fsSpec.slug}`);
-            if (idx === -1) continue;
-            const textChunk = html
-              .slice(idx, idx + 700)
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\s+/g, ' ');
-            const numMatch = textChunk.match(/([۰-۹0-9]{2,3}[,،][۰-۹0-9]{3})/);
-            if (numMatch) {
-              const toman = parseNumericString(numMatch[1]);
-              if (toman > 1000) {
-                items.push({
-                  code: fsSpec.code,
-                  name: fsSpec.name,
-                  symbol: fsSpec.symbol,
-                  priceIrr: Math.round(toman * 10),
-                  changeIrr: 0,
-                  changePercent: 0,
-                  direction: 'flat',
-                  updatedTime: new Date().toLocaleTimeString('fa-IR', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  }),
-                });
-              }
-            }
-          }
-        }
-      } catch {
-        // Ignore fallback failure
+  async function fetchLiveFxRates(sourceId = 'chand_app'): Promise<LiveFxCache> {
+    const meta = FX_SOURCE_META[sourceId] || FX_SOURCE_META.chand_app;
+    const items: LiveFxItem[] = [];
+
+    if (meta.engine === 'alanchand') {
+      await fetchFromAlanChand(items);
+      if (items.length < FX_CURRENCY_SPECS.length) {
+        await fetchFromTgju(items);
+      }
+    } else {
+      await fetchFromTgju(items);
+      if (items.length < FX_CURRENCY_SPECS.length) {
+        await fetchFromAlanChand(items);
       }
     }
 
     return {
       fetchedAt: Date.now(),
-      source: 'بازار آزاد تهران (همگام با chand.app)',
-      sourceUrl: 'https://chand.app/',
+      source: meta.label,
+      sourceUrl: meta.url,
       items,
     };
   }
 
   app.get('/api/live-fx', async (req: Request, res: Response) => {
     try {
+      const rawSource = typeof req.query.source === 'string' ? req.query.source.trim().toLowerCase() : 'chand_app';
+      const sourceKey = Object.prototype.hasOwnProperty.call(FX_SOURCE_META, rawSource)
+        ? rawSource
+        : 'chand_app';
       const forceRefresh = req.query.refresh === '1';
+      const cached = liveFxCacheBySource.get(sourceKey);
       if (
         !forceRefresh &&
-        liveFxCache &&
-        liveFxCache.items.length > 0 &&
-        Date.now() - liveFxCache.fetchedAt < FX_CACHE_TTL_MS
+        cached &&
+        cached.items.length > 0 &&
+        Date.now() - cached.fetchedAt < FX_CACHE_TTL_MS
       ) {
         res.json({
-          ...liveFxCache,
+          ...cached,
           cached: true,
         });
         return;
       }
 
-      if (!inFlightFxFetch) {
-        inFlightFxFetch = fetchLiveFxRates().finally(() => {
-          inFlightFxFetch = null;
+      let pending = inFlightFxBySource.get(sourceKey);
+      if (!pending) {
+        pending = fetchLiveFxRates(sourceKey).finally(() => {
+          inFlightFxBySource.delete(sourceKey);
         });
+        inFlightFxBySource.set(sourceKey, pending);
       }
-      const fresh = await inFlightFxFetch;
+      const fresh = await pending;
       if (fresh.items.length > 0) {
-        liveFxCache = fresh;
+        liveFxCacheBySource.set(sourceKey, fresh);
         res.json({ ...fresh, cached: false });
         return;
       }
 
-      if (liveFxCache && liveFxCache.items.length > 0) {
-        res.json({ ...liveFxCache, cached: true, stale: true });
+      if (cached && cached.items.length > 0) {
+        res.json({ ...cached, cached: true, stale: true });
         return;
       }
 

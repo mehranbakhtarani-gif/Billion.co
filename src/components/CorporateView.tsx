@@ -32,6 +32,14 @@ import {
 } from 'glisse';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
 import { AnimatedTabPanel } from './ui/AnimatedTabPanel';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 interface CorporateViewProps {
   initialIntent?: string;
@@ -120,6 +128,18 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
     }
     clearIntent?.();
   }, [initialIntent, clearIntent]);
+
+  useEffect(() => {
+    if (!payslipEmployeeId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setPayslipEmployeeId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [payslipEmployeeId]);
 
   const activeStatutory = useMemo(
     () => getStatutoryParamsForYear(profile.fiscalYear, profile.statutoryParamsByYear),
@@ -1031,9 +1051,27 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
       </Modal>
 
       {/* Printable Official Payslip Modal */}
-      {selectedPayslip && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 print-container text-xs">
+      <AnimatePresence>
+        {selectedPayslip && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setPayslipEmployeeId(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="فیش حقوقی رسمی"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 print-container text-xs"
+            >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -1043,15 +1081,18 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
               </div>
               <div className="flex items-center gap-1 no-print">
                 <button
+                  type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>چاپ فیش</span>
                 </button>
                 <button
+                  type="button"
+                  aria-label="بستن فیش حقوقی"
                   onClick={() => setPayslipEmployeeId(null)}
-                  className="p-1.5 rounded-lg text-slate-500"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1153,9 +1194,10 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
                 {formatMoney(selectedPayslip.netPay, unit)}
               </span>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Edit Employee Modal */}
       <Modal

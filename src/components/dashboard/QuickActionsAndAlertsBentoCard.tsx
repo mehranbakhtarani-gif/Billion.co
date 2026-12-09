@@ -26,6 +26,7 @@ interface QuickActionsAndAlertsBentoCardProps {
   onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
   dragControls?: React.ReactNode;
   balanceGlowClass?: string;
+  customTitle?: string;
 }
 
 export const QuickActionsAndAlertsBentoCard: React.FC<QuickActionsAndAlertsBentoCardProps> = ({
@@ -35,6 +36,7 @@ export const QuickActionsAndAlertsBentoCard: React.FC<QuickActionsAndAlertsBento
   onNavigate,
   dragControls,
   balanceGlowClass: _balanceGlowClass = 'apex-bento-glow-neutral',
+  customTitle,
 }) => {
   return (
     <Glass
@@ -47,7 +49,7 @@ export const QuickActionsAndAlertsBentoCard: React.FC<QuickActionsAndAlertsBento
           {dragControls}
           <div className="min-w-0">
             <h2 className="font-bold text-base text-slate-900 dark:text-white leading-snug">
-              دسترسی سریع
+              {customTitle || 'دسترسی سریع'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               عملیات پرتکرار خزانه، انبار و تراز مالی

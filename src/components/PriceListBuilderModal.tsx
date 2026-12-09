@@ -1,7 +1,15 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { CheckSquare, Copy, FileSpreadsheet, Printer, Square, X } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
 import { formatMoney, formatWeight, getTodayShamsi, toPersianDigits } from '../lib/format';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { Product } from '../types/accounting';
 import { SmoothSlider } from './ui/SmoothSlider';
 
@@ -218,14 +226,22 @@ export const PriceListBuilderModal: React.FC<PriceListBuilderModalProps> = ({ op
   };
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={MODAL_BACKDROP_TRANSITION}
       className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print"
       onClick={onClose}
     >
-      <div
+      <motion.div
         role="dialog"
         aria-modal="true"
         aria-label="ساخت لیست قیمت رسمی قابل ارسال"
+        initial={MODAL_DIALOG_INITIAL}
+        animate={MODAL_DIALOG_ANIMATE}
+        exit={MODAL_DIALOG_EXIT}
+        transition={MODAL_SPRING_TRANSITION}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-5xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
       >
@@ -412,7 +428,7 @@ export const PriceListBuilderModal: React.FC<PriceListBuilderModalProps> = ({ op
               </div>
             </div>
 
-            <div className="overflow-y-auto max-h-[430px]">
+            <div className="overflow-auto max-h-[430px]">
               <table className="w-full text-right border-collapse">
                 <thead className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500">
                   <tr>
@@ -476,7 +492,7 @@ export const PriceListBuilderModal: React.FC<PriceListBuilderModalProps> = ({ op
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

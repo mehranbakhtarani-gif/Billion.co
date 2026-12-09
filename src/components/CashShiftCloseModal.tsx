@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Calculator, CheckCircle2, Printer, Wallet } from 'lucide-react';
 import { Button as GlisseButton, Checkbox, Input, Modal } from 'glisse';
 import { useAccounting } from '../context/AccountingContext';
-import { formatMoney, getTodayShamsi, toPersianDigits } from '../lib/format';
+import { formatMoney, getTodayShamsi, normalizeDigitsToAscii, toPersianDigits } from '../lib/format';
 import { MoneyInput } from './ui/MoneyInput';
 
 interface CashShiftCloseModalProps {
@@ -328,7 +328,7 @@ export const CashShiftCloseModal: React.FC<CashShiftCloseModalProps> = ({ open, 
               </button>
             </div>
 
-            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
               <table className="w-full text-right border-collapse">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500">
@@ -347,14 +347,15 @@ export const CashShiftCloseModal: React.FC<CashShiftCloseModalProps> = ({ open, 
                         </td>
                         <td className="py-1.5 px-3 text-center">
                           <input
-                            type="number"
-                            min={0}
+                            type="text"
+                            inputMode="numeric"
+                            dir="ltr"
                             value={qty === 0 ? '' : qty}
                             placeholder="0"
                             onChange={(e) =>
                               setCounts((prev) => ({
                                 ...prev,
-                                [d.valueIrr]: Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                                [d.valueIrr]: Math.max(0, Math.floor(Number(normalizeDigitsToAscii(e.target.value)) || 0)),
                               }))
                             }
                             className="w-24 px-2.5 py-1 text-center font-code tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"

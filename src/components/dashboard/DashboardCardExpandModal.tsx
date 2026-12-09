@@ -355,13 +355,14 @@ export const DashboardCardExpandModal: React.FC<DashboardCardExpandModalProps> =
 
   const tooltipStyle = useMemo(
     () => ({
-      borderRadius: '10px',
-      border: '1px solid #cbd5e1',
-      backgroundColor: '#ffffff',
-      color: '#0f172a',
+      borderRadius: '14px',
+      border: '1px solid rgba(255,255,255,0.16)',
+      backgroundColor: 'rgba(11,18,38,0.95)',
+      color: '#f8fafc',
       fontSize: '12px',
       direction: 'rtl' as const,
       textAlign: 'right' as const,
+      boxShadow: '0 20px 40px -12px rgba(0, 0, 0, 0.55)',
     }),
     []
   );
@@ -1619,7 +1620,7 @@ export const DashboardCardExpandModal: React.FC<DashboardCardExpandModalProps> =
                       </ResponsiveContainer>
                     </div>
                   </div>
-                  <div className="lg:col-span-7 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden bg-white dark:bg-[#151A24]">
+                  <div className="lg:col-span-7 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-x-auto bg-white dark:bg-[#151A24]">
                     <table className="w-full text-right border-collapse text-xs sm:text-sm">
                       <thead>
                         <tr className="bg-slate-50 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">

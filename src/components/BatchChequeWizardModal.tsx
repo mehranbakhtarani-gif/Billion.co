@@ -342,7 +342,7 @@ export const BatchChequeWizardModal: React.FC<BatchChequeWizardModalProps> = ({
                 </div>
 
                 {/* Cheque Preview List */}
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead className="bg-slate-50 dark:bg-slate-950/70 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                       <tr>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
   KeyRound,
@@ -11,6 +12,13 @@ import {
 import { Button as GlisseButton } from 'glisse';
 import { useAccounting } from '../context/AccountingContext';
 import { RBAC_ROLE_LABELS } from '../lib/enterpriseAccounting';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import {
   configureSessionLockPin,
   hasConfiguredSessionPin,
@@ -65,8 +73,6 @@ export const SessionLockModal: React.FC<SessionLockModalProps> = ({
     setRbacPinInput('');
     setRbacError(null);
   }, [open]);
-
-  if (!open) return null;
 
   const activeOps = rbacOperators.filter((op) => op.active);
 
@@ -141,15 +147,29 @@ export const SessionLockModal: React.FC<SessionLockModalProps> = ({
   };
 
   return (
-    <div
-      dir="rtl"
-      role="dialog"
-      aria-modal="true"
-      aria-label="قفل امنیتی نشست مالی"
-      className="fixed inset-0 z-[88] bg-slate-950/75 backdrop-blur-2xl flex items-center justify-center p-4 no-print"
-    >
-      <div className="w-full max-w-md rounded-3xl apex-glass-popover border border-white/25 dark:border-white/10 p-5 sm:p-6 shadow-2xl space-y-4 text-right">
-        {/* Header */}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="session-lock-backdrop"
+          dir="rtl"
+          role="dialog"
+          aria-modal="true"
+          aria-label="قفل امنیتی نشست مالی"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[88] bg-slate-950/75 backdrop-blur-2xl flex items-center justify-center p-4 no-print"
+        >
+          <motion.div
+            key="session-lock-dialog"
+            initial={MODAL_DIALOG_INITIAL}
+            animate={MODAL_DIALOG_ANIMATE}
+            exit={MODAL_DIALOG_EXIT}
+            transition={MODAL_SPRING_TRANSITION}
+            className="w-full max-w-md rounded-3xl apex-glass-popover border border-white/25 dark:border-white/10 p-5 sm:p-6 shadow-2xl space-y-4 text-right"
+          >
+            {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30 shrink-0">
@@ -406,7 +426,9 @@ export const SessionLockModal: React.FC<SessionLockModalProps> = ({
             )}
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

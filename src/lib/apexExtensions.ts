@@ -298,21 +298,6 @@ export function buildInstallmentSchedule(params: {
 
 // ---------------- WHATSAPP / TELEGRAM / SMS SHARING HELPERS ----------------
 
-export function normalizeIranPhoneForWhatsApp(phone?: string): string {
-  if (!phone) return '';
-  const persian = '۰۱۲۳۴۵۶۷۸۹';
-  let digits = '';
-  for (const ch of phone) {
-    const idx = persian.indexOf(ch);
-    if (idx !== -1) digits += String(idx);
-    else if (ch >= '0' && ch <= '9') digits += ch;
-  }
-  if (digits.startsWith('0098')) return digits.slice(2);
-  if (digits.startsWith('98')) return digits;
-  if (digits.startsWith('0') && digits.length >= 10) return `98${digits.slice(1)}`;
-  return digits;
-}
-
 export function buildTelegramShareUrl(message: string): string {
   return `https://t.me/share/url?url=&text=${encodeURIComponent(message)}`;
 }

@@ -2747,10 +2747,16 @@ export function planAtomicInvoiceCommit(input: AtomicInvoicePlanInput): AtomicIn
         payload.invoiceType === 'sale' || payload.invoiceType === 'purchase_return'
           ? 'receivable'
           : 'payable';
+      const generatedSayadi = (() => {
+        const tsPart = String(Date.now()).slice(-10).padStart(10, '0');
+        const seqPart = String(Math.floor(Math.random() * 100)).padStart(2, '0');
+        const rndPart = String(Math.floor(1000 + Math.random() * 9000));
+        return `${tsPart}${seqPart}${rndPart}`;
+      })();
       cheque = {
         id: cId,
         ownerId,
-        sayadiId: `SYD${String(Date.now()).slice(-10)}${Math.floor(100 + Math.random() * 899)}`,
+        sayadiId: generatedSayadi,
         serial: `INV-${payload.invoiceNumber.slice(-3)}`,
         direction,
         partyId: payload.partyId,
@@ -4297,11 +4303,15 @@ export function planInvoiceCancellation(input: {
     throw new Error(`سال مالی ${cancelFy} بسته شده است و ثبت سند ابطال در آن مجاز نیست.`);
   }
 
+  const escapedInvNum = (invoice.invoiceNumber || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const exactInvNoteRe = escapedInvNum
+    ? new RegExp(`(^|[^\\w\\u0600-\\u06FF-])${escapedInvNum}([^\\w\\u0600-\\u06FF-]|$)`)
+    : null;
   const linkedCheques = cheques.filter(
     (c) =>
       c.status !== 'cancelled' &&
       (c.id === `chq_inv_${invoice.id}` ||
-        (Boolean(c.notes) && c.notes!.includes(invoice.invoiceNumber)))
+        (Boolean(exactInvNoteRe) && Boolean(c.notes) && exactInvNoteRe!.test(c.notes!)))
   );
   const progressedCheque = linkedCheques.find(
     (c) => c.status === 'deposited' || c.status === 'endorsed' || c.status === 'cleared'
@@ -4403,13 +4413,15 @@ export function planInvoiceCancellation(input: {
     let nextTotalValueIrr = currentState.totalValueIrr;
     let nextWeightedAvg = currentState.weightedAvgUnitCostIrr;
 
+    const targetWarehouse = invoice.warehouse || prod.warehouse;
+
     if (invoice.invoiceType === 'sale' || invoice.invoiceType === 'waste') {
       const step = applyInventoryMovementStep(currentState, {
         id: `cancel_${invoice.id}_${pid}`,
         date: cancellationDate,
         kind: 'sale_return',
         productId: prod.id,
-        warehouse: prod.warehouse,
+        warehouse: targetWarehouse,
         qty: agg.qty,
         totalCostIrr: agg.recordedCostIrr,
         unitCostIrr: agg.weightedUnitCostIrr || prod.buyPrice,
@@ -4487,7 +4499,7 @@ export function planInvoiceCancellation(input: {
                   layerId: `lyr_cancel_${invoice.id}_${pid}`,
                   date: cancellationDate,
                   sourceRef: `cancel_${invoice.id}`,
-                  warehouse: prod.warehouse,
+                  warehouse: targetWarehouse,
                   originalQty: nextQty,
                   remainingQty: nextQty,
                   unitCostIrr: nextWeightedAvg,
@@ -4503,7 +4515,7 @@ export function planInvoiceCancellation(input: {
         date: cancellationDate,
         kind: 'surplus',
         productId: prod.id,
-        warehouse: prod.warehouse,
+        warehouse: targetWarehouse,
         qty: agg.qty,
         totalCostIrr: restoreCost,
         unitCostIrr: agg.qty > 0 ? mulDivRoundIrr(restoreCost, 1, agg.qty) : prod.buyPrice,

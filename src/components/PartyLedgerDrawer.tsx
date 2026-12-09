@@ -310,7 +310,7 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
         </div>
 
         {/* Sub-tabs Bar */}
-        <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/40 dark:bg-slate-950/30">
+        <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full bg-slate-50/40 dark:bg-slate-950/30">
           <ScrollableSegmentedStrip
             size="sm"
             tabWidth="165px"
@@ -485,7 +485,7 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
                 سابقه خرید یا فروشی با این طرف‌حساب ثبت نشده است.
               </div>
             ) : (
-              <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
                 <table className="w-full text-xs text-right">
                   <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
                     <tr>

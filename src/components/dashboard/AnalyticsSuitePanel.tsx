@@ -100,13 +100,14 @@ export const AnalyticsSuitePanel: React.FC<AnalyticsSuitePanelProps> = ({
       </button>
     ) : null;
   const tooltipStyle = {
-    borderRadius: '10px',
-    border: '1px solid #cbd5e1',
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
+    borderRadius: '14px',
+    border: '1px solid rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(11,18,38,0.95)',
+    color: '#f8fafc',
     fontSize: '12px',
     direction: 'rtl' as const,
     textAlign: 'right' as const,
+    boxShadow: '0 20px 40px -12px rgba(0, 0, 0, 0.55)',
   };
 
   return (

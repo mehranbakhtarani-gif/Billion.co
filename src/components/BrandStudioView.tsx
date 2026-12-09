@@ -936,7 +936,7 @@ export const BrandStudioView: React.FC = () => {
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               نسبت ابعاد تصویر (Aspect Ratio)
             </label>
-            <div className="grid grid-cols-4 gap-2" dir="ltr">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" dir="ltr">
               {ASPECT_RATIOS.map((ar) => (
                 <button
                   key={ar}

@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { requestFinancialConfirm } from '../context/FinancialConfirmContext';
 import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
+import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
@@ -481,6 +488,18 @@ export const VouchersView: React.FC<{
     () => currencies.filter((c) => c.active || c.isBase),
     [currencies]
   );
+
+  useEffect(() => {
+    if (!showBulkDeleteConfirm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !bulkDeleting) {
+        e.preventDefault();
+        setShowBulkDeleteConfirm(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showBulkDeleteConfirm, bulkDeleting]);
 
   const activeCurrencyDef = useMemo(
     () => currencies.find((c) => normalizeCurrencyCode(c.code) === normalizeCurrencyCode(currencyCode)),
@@ -1608,7 +1627,7 @@ export const VouchersView: React.FC<{
           onKeyDown={handleFormKeyDown}
           className={
             zenMode
-              ? 'fixed inset-0 z-40 overflow-y-auto bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 no-print'
+              ? 'fixed inset-0 z-[72] overflow-y-auto bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 no-print'
               : 'bg-white dark:bg-slate-900 border-2 border-teal-700/25 dark:border-teal-800/70 rounded-xl overflow-hidden shadow-sm no-print'
           }
         >
@@ -3948,17 +3967,18 @@ export const VouchersView: React.FC<{
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print"
+            transition={MODAL_BACKDROP_TRANSITION}
+            className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print"
             onClick={() => !bulkDeleting && setShowBulkDeleteConfirm(false)}
           >
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-labelledby="bulk-delete-vouchers-title"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.16, ease: 'easeOut' }}
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 text-right"
             >

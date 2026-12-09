@@ -116,13 +116,6 @@ export const CATEGORY_TO_DOC_TYPE: Record<PendingApprovalCategoryKey, PendingApp
   pending_operations: 'operation',
 };
 
-export const DOC_TYPE_TO_CATEGORY: Record<PendingApprovalDocType, PendingApprovalCategoryKey> = {
-  voucher: 'draft_vouchers',
-  invoice: 'pending_invoices',
-  import: 'pending_imports',
-  operation: 'pending_operations',
-};
-
 function estimateSalesOrderValueIrr(order: SalesOrder): number {
   return order.items.reduce((sum, item) => {
     const qty = item.actualWeighedKg > 0 ? item.actualWeighedKg : item.orderedWeightKg;

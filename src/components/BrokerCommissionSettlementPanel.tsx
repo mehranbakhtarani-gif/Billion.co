@@ -22,6 +22,14 @@ import {
   toPersianDigits,
 } from '../lib/format';
 import { MoneyInput } from './ui/MoneyInput';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 type CommissionBasis = 'collected' | 'accrual';
 type SettlementMode = 'accrue_payable' | 'direct_payout';
@@ -588,16 +596,25 @@ export const BrokerCommissionSettlementPanel: React.FC<BrokerCommissionSettlemen
       </div>
 
       {/* One-Click Commission Settlement Modal */}
-      {settlingBroker && (
-        <div
-          className="fixed inset-0 z-[85] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print"
-          onClick={() => setSettlingBroker(null)}
-        >
-          <form
-            onSubmit={handleConfirmSettlement}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+      <AnimatePresence>
+        {settlingBroker && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            className="fixed inset-0 z-[85] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print"
+            onClick={() => setSettlingBroker(null)}
           >
+            <motion.form
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onSubmit={handleConfirmSettlement}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+            >
             <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -727,9 +744,10 @@ export const BrokerCommissionSettlementPanel: React.FC<BrokerCommissionSettlemen
                 {isPosting ? 'در حال ثبت سند...' : 'تأیید و صدور سند تسویه'}
               </button>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

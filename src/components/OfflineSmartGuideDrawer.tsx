@@ -32,6 +32,14 @@ import { toPersianDigits } from '../lib/format';
 import { SearchField } from 'glisse';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
 import { AnimatedTabPanel } from './ui/AnimatedTabPanel';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DRAWER_ANIMATE,
+  MODAL_DRAWER_RIGHT_EXIT,
+  MODAL_DRAWER_RIGHT_INITIAL,
+  MODAL_SHEET_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 type GuideTab = 'smart' | 'menus' | 'sync' | 'faq';
 const GUIDE_TAB_ORDER: readonly GuideTab[] = ['smart', 'menus', 'sync', 'faq'];
@@ -69,8 +77,6 @@ export const OfflineSmartGuideDrawer: React.FC<{
     searchResults.modules.length +
     searchResults.syncMethods.length +
     searchResults.scenarios.length;
-
-  if (!open) return null;
 
   const runSyncAction = (actionId: SyncGuideActionId) => {
     onClose();
@@ -152,14 +158,28 @@ export const OfflineSmartGuideDrawer: React.FC<{
   };
 
   return (
-    <div
-      dir="ltr" className="fixed inset-0 z-[80] flex justify-end overflow-hidden bg-slate-950/55 backdrop-blur-xs no-print"
-      role="dialog"
-      aria-modal="true"
-      aria-label="منوی راهنمای هوشمند آفلاین"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div dir="rtl" className="relative z-10 w-full max-w-[min(48rem,100vw)] min-w-0 h-[100dvh] max-h-[100dvh] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col text-right">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          dir="ltr"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[80] flex justify-end overflow-hidden bg-slate-950/55 backdrop-blur-xs no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-label="منوی راهنمای هوشمند آفلاین"
+        >
+          <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+          <motion.div
+            dir="rtl"
+            initial={MODAL_DRAWER_RIGHT_INITIAL}
+            animate={MODAL_DRAWER_ANIMATE}
+            exit={MODAL_DRAWER_RIGHT_EXIT}
+            transition={MODAL_SHEET_SPRING_TRANSITION}
+            className="relative z-10 w-full max-w-[min(48rem,100vw)] min-w-0 h-[100dvh] max-h-[100dvh] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col text-right"
+          >
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-l from-teal-700/8 via-transparent to-transparent">
           <div className="flex items-center gap-3 min-w-0">
@@ -271,7 +291,7 @@ export const OfflineSmartGuideDrawer: React.FC<{
 
               {totalSearchHits === 0 && (
                 <div className="py-12 text-center space-y-2">
-                  <Search className="w-9 h-9 text-slate-300 mx-auto" />
+                  <Search className="w-9 h-9 text-slate-300 dark:text-slate-600 mx-auto" />
                   <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                     نتیجه‌ای با این عبارت یافت نشد
                   </div>
@@ -774,7 +794,9 @@ export const OfflineSmartGuideDrawer: React.FC<{
           )}
           </AnimatedTabPanel>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

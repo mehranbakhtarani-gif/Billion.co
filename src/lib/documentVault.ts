@@ -279,11 +279,3 @@ export async function deleteDocumentAttachment(
   }
   return { ok: true };
 }
-
-/** Test/diagnostics helper to verify tampering detection without altering production DB */
-export async function verifyAttachmentRecordIntegrity(
-  record: DocumentAttachmentRecord
-): Promise<boolean> {
-  const hash = await computeSha256Hex(record.dataUrl);
-  return hash === record.sha256;
-}

@@ -18,6 +18,8 @@ import {
   FixedAsset,
   ImportDossier,
   Invoice,
+  MeshTombstoneEntry,
+  MeshTombstonesMap,
   Party,
   Product,
   RbacOperator,
@@ -250,6 +252,14 @@ interface AccountingContextValue {
     amount: number;
     date: string;
     description?: string;
+    chequeDetails?: {
+      sayadiId?: string;
+      serial?: string;
+      bankName?: string;
+      branch?: string;
+      dueDate?: string;
+      notes?: string;
+    };
   }) => Promise<boolean>;
   // Treasury & Cheques
   addCheque: (payload: Omit<Cheque, 'id' | 'ownerId'>, skipVoucher?: boolean) => Promise<void>;
@@ -390,6 +400,99 @@ const DEMO_PROFILE: CompanyProfile = {
 
 const DEFAULT_PROFILE: CompanyProfile = BLANK_DEFAULT_PROFILE;
 
+export const MESH_TOMBSTONES_STORAGE_KEY = 'holoo_apex_mesh_tombstones_v1';
+
+const ALLOWED_TOMBSTONE_COLLECTIONS = new Set<string>([
+  'accounts',
+  'parties',
+  'products',
+  'vouchers',
+  'invoices',
+  'cheques',
+  'employees',
+  'assets',
+  'costCenters',
+  'currencies',
+  'exchangeRates',
+  'importDossiers',
+  'salesOrders',
+  'subcontractJobs',
+  'rbacOperators',
+  'auditLogs',
+]);
+
+function normalizeSayadiDigitsRaw(value: string | undefined | null): string {
+  return String(value || '')
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/\D/g, '');
+}
+
+function generateUniqueSayadiId16(existingCheques: Cheque[]): string {
+  const used = new Set(existingCheques.map((c) => normalizeSayadiDigitsRaw(c.sayadiId)));
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const timeDigits = String(Date.now()).slice(-11).padStart(11, '0');
+    const randDigits = String(Math.floor(10000 + Math.random() * 89999)).slice(0, 5);
+    const candidate = `${timeDigits}${randDigits}`;
+    if (/^\d{16}$/.test(candidate) && !used.has(candidate)) {
+      return candidate;
+    }
+  }
+  let counter = 1000000000000000 + existingCheques.length + 1;
+  while (used.has(String(counter))) {
+    counter += 1;
+  }
+  return String(counter).slice(0, 16).padStart(16, '9');
+}
+
+function sanitizeMeshTombstonesMap(raw: unknown): MeshTombstonesMap {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const result: MeshTombstonesMap = {};
+  for (const [col, entries] of Object.entries(raw as Record<string, unknown>)) {
+    if (!ALLOWED_TOMBSTONE_COLLECTIONS.has(col)) continue;
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) continue;
+    const cleanCol: Record<string, MeshTombstoneEntry> = {};
+    for (const [recordId, rawEntry] of Object.entries(entries as Record<string, unknown>)) {
+      if (!recordId || !rawEntry || typeof rawEntry !== 'object' || Array.isArray(rawEntry)) continue;
+      const entry = rawEntry as Record<string, unknown>;
+      if (typeof entry.deletedAt !== 'string' || Number.isNaN(Date.parse(entry.deletedAt))) continue;
+      cleanCol[recordId] = {
+        deletedAt: entry.deletedAt,
+        deviceId: typeof entry.deviceId === 'string' && entry.deviceId.trim() ? entry.deviceId.slice(0, 64) : 'local',
+      };
+    }
+    if (Object.keys(cleanCol).length > 0) {
+      result[col] = cleanCol;
+    }
+  }
+  return result;
+}
+
+function loadStoredMeshTombstones(): MeshTombstonesMap {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(MESH_TOMBSTONES_STORAGE_KEY);
+    if (!raw) return {};
+    return sanitizeMeshTombstonesMap(safeParseJsonObject(raw));
+  } catch {
+    return {};
+  }
+}
+
+function persistStoredMeshTombstones(map: MeshTombstonesMap): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const hasEntries = Object.values(map).some((col) => Object.keys(col).length > 0);
+    if (hasEntries) {
+      window.localStorage.setItem(MESH_TOMBSTONES_STORAGE_KEY, JSON.stringify(map));
+    } else {
+      window.localStorage.removeItem(MESH_TOMBSTONES_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage quota
+  }
+}
+
 export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Build only structural defaults (Iranian chart of accounts, base IRR currency, admin operator).
   // Never populate sample/demo operational records automatically on fresh boot or GitHub PWA install.
@@ -497,6 +600,38 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   });
   const [auditLogs, setAuditLogs] = useState<AuditActivityLog[]>([]);
+  const [meshTombstones, setMeshTombstones] = useState<MeshTombstonesMap>(() => loadStoredMeshTombstones());
+  const meshTombstonesRef = useRef<MeshTombstonesMap>(meshTombstones);
+  meshTombstonesRef.current = meshTombstones;
+
+  const recordMeshTombstone = useCallback(
+    (collection: string, recordId: string) => {
+      if (!ALLOWED_TOMBSTONE_COLLECTIONS.has(collection) || !recordId) return;
+      const entry: MeshTombstoneEntry = {
+        deletedAt: new Date().toISOString(),
+        deviceId: deviceId.slice(0, 64),
+      };
+      const prev = meshTombstonesRef.current;
+      const next: MeshTombstonesMap = {
+        ...prev,
+        [collection]: {
+          ...(prev[collection] || {}),
+          [recordId]: entry,
+        },
+      };
+      meshTombstonesRef.current = next;
+      persistStoredMeshTombstones(next);
+      setMeshTombstones(next);
+    },
+    [deviceId]
+  );
+
+  const applyRestoredMeshTombstones = useCallback((rawTombstones: unknown) => {
+    const clean = sanitizeMeshTombstonesMap(rawTombstones);
+    meshTombstonesRef.current = clean;
+    persistStoredMeshTombstones(clean);
+    setMeshTombstones(clean);
+  }, []);
 
   const activeOperator = useMemo(
     () =>
@@ -728,6 +863,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
               setRbacOperators(parsed.rbacOperators);
             }
             if (Array.isArray(parsed.auditLogs)) setAuditLogs(parsed.auditLogs);
+            if (parsed._meshTombstones && typeof parsed._meshTombstones === 'object') {
+              applyRestoredMeshTombstones(parsed._meshTombstones);
+            }
             return;
           }
         } catch {
@@ -921,11 +1059,19 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const isDisplayCurrencyToggleOnly =
         patchKeys.length === 1 && patchKeys[0] === 'currencyUnit';
       if (!isDisplayCurrencyToggleOnly && !assertPermission('canManageSettings')) return;
-      const next = { ...profile, ...patch };
+      const nowIso = new Date().toISOString();
+      const next: CompanyProfile = {
+        ...profile,
+        ...patch,
+        _version: (profile._version ?? 1) + 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setProfile(next);
       showToast('مشخصات شرکتی و سال مالی ذخیره شد.');
     },
-    [profile, showToast, assertPermission]
+    [profile, deviceId, showToast, assertPermission]
   );
 
 
@@ -936,8 +1082,15 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       // Persist validated profile photo locally and include in workspace snapshots.
-
-      const next = { ...profile, profilePhotoData: photoData || undefined };
+      const nowIso = new Date().toISOString();
+      const next: CompanyProfile = {
+        ...profile,
+        profilePhotoData: photoData || undefined,
+        _version: (profile._version ?? 1) + 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setProfile(next);
       try {
         if (typeof window !== 'undefined') {
@@ -950,7 +1103,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
       showToast(photoData ? 'عکس پروفایل ذخیره شد.' : 'عکس پروفایل حذف شد.');
     },
-    [profile, showToast]
+    [profile, deviceId, showToast]
   );
 
   const setCurrencyUnit = useCallback(
@@ -976,11 +1129,21 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
       const id = generateSafeId('acc');
-      const full: Account = { ...acc, code: cleanCode, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: Account = {
+        ...acc,
+        code: cleanCode,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setAccounts((prev) => [...prev, full]);
       showToast(`حساب «${acc.title}» با کد ${acc.code} در کدینگ ثبت شد.`);
     },
-    [accounts, ownerId, showToast, assertPermission]
+    [accounts, ownerId, deviceId, showToast, assertPermission]
   );
 
   const updateAccount = useCallback(
@@ -1000,12 +1163,24 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
       }
 
+      const nowIso = new Date().toISOString();
       setAccounts((prev) =>
-        prev.map((a) => (a.id === accountId ? { ...a, ...patch } : a))
+        prev.map((a) =>
+          a.id === accountId
+            ? {
+                ...a,
+                ...patch,
+                _version: (a._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : a
+        )
       );
       showToast(`حساب «${patch.title ?? existing.title}» ویرایش شد.`);
     },
-    [accounts, showToast, assertPermission]
+    [accounts, deviceId, showToast, assertPermission]
   );
 
   const deleteAccount = useCallback(
@@ -1026,10 +1201,11 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
       setAccounts((prev) => prev.filter((a) => a.id !== accountId));
+      recordMeshTombstone('accounts', accountId);
       showToast(`حساب «${acc.title}» از کدینگ حذف شد.`);
       return true;
     },
-    [accounts, vouchers, parties, importDossiers, showToast, assertPermission]
+    [accounts, vouchers, parties, importDossiers, recordMeshTombstone, showToast, assertPermission]
   );
 
   // ---------------- PARTIES CRUD ----------------
@@ -1045,11 +1221,20 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
       const id = generateSafeId('pty');
-      const full: Party = { ...party, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: Party = {
+        ...party,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setParties((prev) => [full, ...prev]);
       showToast(`طرف‌حساب «${party.name}» با موفقیت تعریف شد.`);
     },
-    [accounts, parties, ownerId, showToast, assertAnyPermission]
+    [accounts, parties, ownerId, deviceId, showToast, assertAnyPermission]
   );
 
   const updateParty = useCallback(
@@ -1062,10 +1247,18 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
       const expectedVersion = existing._version ?? 1;
+      const nowIso = new Date().toISOString();
       setParties((prev) =>
         prev.map((p) =>
           p.id === partyId
-            ? { ...p, ...patch, _version: expectedVersion + 1, updatedByDevice: deviceId }
+            ? {
+                ...p,
+                ...patch,
+                _version: expectedVersion + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
             : p
         )
       );
@@ -1092,10 +1285,11 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
       setParties((prev) => prev.filter((p) => p.id !== partyId));
+      recordMeshTombstone('parties', partyId);
       showToast(`طرف‌حساب «${party.name}» حذف شد.`);
       return true;
     },
-    [parties, vouchers, invoices, cheques, salesOrders, subcontractJobs, importDossiers, showToast, assertPermission]
+    [parties, vouchers, invoices, cheques, salesOrders, subcontractJobs, importDossiers, recordMeshTombstone, showToast, assertPermission]
   );
 
   // ---------------- VOUCHERS CRUD & AUDIT OPS ----------------
@@ -1161,6 +1355,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           )
         : undefined;
 
+      const nowIso = new Date().toISOString();
       const baseFull: Voucher = {
         id,
         ownerId,
@@ -1184,7 +1379,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ...(payload.reversalOfVoucherId ? { reversalOfVoucherId: payload.reversalOfVoucherId } : {}),
         lines: cleanLines,
         _version: 1,
-        updatedByDevice: deviceId,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
       const full: Voucher =
         baseFull.status === 'permanent'
@@ -1291,6 +1488,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             })
           : undefined;
 
+      const nowIso = new Date().toISOString();
       setVouchers((prev) =>
         prev.map((v) =>
           v.id === voucherId
@@ -1310,7 +1508,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                 foreignTotalCredit: isFx ? foreignTotalCredit : undefined,
                 ...(nextHash ? { integrityHash: nextHash } : {}),
                 _version: expectedVersion + 1,
-                updatedByDevice: deviceId,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
               }
             : v
         )
@@ -1335,10 +1535,11 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
       setVouchers((prev) => prev.filter((v) => v.id !== voucherId));
+      recordMeshTombstone('vouchers', voucherId);
       showToast(`سند موقت شماره ${existing.voucherNumber} حذف شد.`);
       return true;
     },
-    [vouchers, profile.closedFiscalYears, showToast, assertPermission]
+    [vouchers, profile.closedFiscalYears, recordMeshTombstone, showToast, assertPermission]
   );
 
   const finalizeVoucher = useCallback(
@@ -1352,10 +1553,19 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           return;
         }
       }
+      const nowIso = new Date().toISOString();
       setVouchers((prev) =>
         prev.map((v) =>
           v.id === voucherId
-            ? { ...v, status: 'permanent', integrityHash: computeVoucherIntegrityHash(v) }
+            ? {
+                ...v,
+                status: 'permanent',
+                integrityHash: computeVoucherIntegrityHash(v),
+                _version: (v._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
             : v
         )
       );
@@ -1368,7 +1578,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
       showToast('سند حسابداری به وضعیت «دائم و قطعی» تبدیل و مُهر اصالت ثبت شد.');
     },
-    [vouchers, profile.closedFiscalYears, profile.currencyUnit, showToast, assertPermission]
+    [vouchers, profile.closedFiscalYears, profile.currencyUnit, deviceId, showToast, assertPermission]
   );
 
   const createReversingVoucher = useCallback(
@@ -1429,11 +1639,19 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       ordered.forEach((v, idx) => numMap.set(v.id, idx + 1));
     }
 
+    const nowIso = new Date().toISOString();
     setVouchers((prev) =>
       prev.map((v) => {
         const nextNum = numMap.get(v.id) ?? v.voucherNumber;
         if (nextNum === v.voucherNumber) return v;
-        const updated = { ...v, voucherNumber: nextNum };
+        const updated: Voucher = {
+          ...v,
+          voucherNumber: nextNum,
+          _version: (v._version ?? 1) + 1,
+          updatedAt: nowIso,
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
+        };
         // Legacy vseal_ seals hashed voucherNumber; upgrade/preserve seal consistently
         if (updated.status === 'permanent' && updated.integrityHash?.startsWith('vseal_')) {
           return { ...updated, integrityHash: computeVoucherIntegrityHash(updated) };
@@ -1442,18 +1660,27 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       })
     );
     showToast('تمامی اسناد سال‌های مالی باز بر اساس تاریخ شمسی و به تفکیک سال مالی شماره‌گذاری مجدد شدند.');
-  }, [vouchers, profile.closedFiscalYears, profile.fiscalYear, showToast, assertPermission]);
+  }, [vouchers, profile.closedFiscalYears, profile.fiscalYear, deviceId, showToast, assertPermission]);
 
   // ---------------- PRODUCTS & WAREHOUSE CRUD ----------------
   const addProduct = useCallback(
     async (product: Omit<Product, 'id' | 'ownerId'>) => {
       if (!assertPermission('canEditInventory')) return;
       const id = generateSafeId('prd');
-      const full: Product = { ...product, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: Product = {
+        ...product,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setProducts((prev) => [full, ...prev]);
       showToast(`نخ/کالای «${product.name}» با موفقیت در انبار ثبت شد.`);
     },
-    [ownerId, showToast, assertPermission]
+    [ownerId, deviceId, showToast, assertPermission]
   );
 
   const updateProduct = useCallback(
@@ -1473,10 +1700,24 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         showToast('بهای خرید کالای دارای موجودی را مستقیم تغییر ندهید؛ بهای واقعی باید از اسناد خرید و لایه‌های بهای تمام‌شده به‌روزرسانی شود.', 'error');
         return;
       }
-      setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, ...patch } : p)));
+      const nowIso = new Date().toISOString();
+      setProducts((prev) =>
+        prev.map((p) =>
+          p.id === productId
+            ? {
+                ...p,
+                ...patch,
+                _version: (p._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : p
+        )
+      );
       showToast(`مشخصات نخ/کالا «${patch.name ?? existing.name}» ویرایش شد.`);
     },
-    [products, showToast, assertPermission]
+    [products, deviceId, showToast, assertPermission]
   );
 
   const deleteProduct = useCallback(
@@ -1504,10 +1745,11 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
       setProducts((prev) => prev.filter((p) => p.id !== productId));
+      recordMeshTombstone('products', productId);
       showToast(`کالا «${prod.name}» از انبار حذف شد.`);
       return true;
     },
-    [products, invoices, salesOrders, importDossiers, subcontractJobs, showToast, assertPermission]
+    [products, invoices, salesOrders, importDossiers, subcontractJobs, recordMeshTombstone, showToast, assertPermission]
   );
 
   const adjustProductStockWithVoucher = useCallback(
@@ -1548,6 +1790,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
 
+      const nowIso = new Date().toISOString();
       const updatedProd: Product = {
         ...prod,
         stock: plan.productDelta.stock,
@@ -1555,11 +1798,16 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         costLayers: plan.productDelta.costLayers,
         inventoryValueIrr: plan.productDelta.inventoryValueIrr,
         _version: (prod._version ?? 1) + 1,
-        updatedByDevice: deviceId,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
       const sealedVoucher: Voucher | undefined = plan.voucher
         ? {
             ...plan.voucher,
+            updatedAt: nowIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
             integrityHash: plan.voucher.integrityHash || computeVoucherIntegrityHash(plan.voucher),
           }
         : undefined;
@@ -1650,7 +1898,15 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
 
-      const plannedVoucher = bulkPlan.voucher;
+      const nowIso = new Date().toISOString();
+      const plannedVoucher = bulkPlan.voucher
+        ? {
+            ...bulkPlan.voucher,
+            updatedAt: nowIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
+          }
+        : null;
       const updatedProducts: Product[] = [];
       for (const p of products) {
         const d = bulkPlan.productDeltas.get(p.id);
@@ -1662,7 +1918,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           costLayers: d.costLayers,
           inventoryValueIrr: d.inventoryValueIrr,
           _version: (p._version ?? 1) + 1,
-          updatedByDevice: deviceId,
+          updatedAt: nowIso,
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
         });
       }
 
@@ -1812,6 +2070,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
 
+      const nowIso = new Date().toISOString();
       const updatedProd: Product = {
         ...prod,
         warehouse: transferPlan.productDelta.warehouse,
@@ -1820,8 +2079,18 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         costLayers: transferPlan.productDelta.costLayers,
         inventoryValueIrr: transferPlan.productDelta.inventoryValueIrr,
         _version: (prod._version ?? 1) + 1,
-        updatedByDevice: deviceId,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
+      if (transferPlan.voucher) {
+        transferPlan.voucher = {
+          ...transferPlan.voucher,
+          updatedAt: nowIso,
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
+        };
+      }
 
       try {
         await commitStockAdjustmentOperationalTx({
@@ -1892,7 +2161,17 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         throw new Error('مبلغ چک باید عدد صحیح و بزرگ‌تر از صفر باشد.');
       }
       const id = generateSafeId('chq');
-      const full: Cheque = { ...payload, sayadiId: cleanSayadiId, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: Cheque = {
+        ...payload,
+        sayadiId: cleanSayadiId,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
 
       if (!skipVoucher) {
         const lines: VoucherLine[] =
@@ -1953,7 +2232,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       // A rejected/closed-period voucher must never leave an unposted cheque in treasury.
       setCheques((prev) => [full, ...prev]);
     },
-    [cheques, ownerId, createVoucher, assertPermission]
+    [cheques, ownerId, deviceId, createVoucher, assertPermission]
   );
 
   const updateCheque = useCallback(
@@ -1962,10 +2241,24 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       patch: Partial<Pick<Cheque, 'bankName' | 'branch' | 'dueDate' | 'notes'>>
     ) => {
       if (!assertPermission('canManageTreasury')) return;
-      setCheques((prev) => prev.map((c) => (c.id === chequeId ? { ...c, ...patch } : c)));
+      const nowIso = new Date().toISOString();
+      setCheques((prev) =>
+        prev.map((c) =>
+          c.id === chequeId
+            ? {
+                ...c,
+                ...patch,
+                _version: (c._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : c
+        )
+      );
       showToast('مشخصات چک صیادی ویرایش شد.');
     },
-    [showToast, assertPermission]
+    [deviceId, showToast, assertPermission]
   );
 
   const updateChequeStatus = useCallback(
@@ -2006,8 +2299,20 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         });
       }
 
+      const nowIso = new Date().toISOString();
       setCheques((prev) =>
-        prev.map((c) => (c.id === chequeId ? { ...c, status: newStatus } : c))
+        prev.map((c) =>
+          c.id === chequeId
+            ? {
+                ...c,
+                status: newStatus,
+                _version: (c._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : c
+        )
       );
 
       if (plan.lines.length < 2) {
@@ -2015,7 +2320,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
       return true;
     },
-    [cheques, accounts, parties, createVoucher, showToast, assertPermission]
+    [cheques, accounts, parties, deviceId, createVoucher, showToast, assertPermission]
   );
 
   const recordQuickTreasury = useCallback(
@@ -2102,6 +2407,14 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       amount: number;
       date: string;
       description?: string;
+      chequeDetails?: {
+        sayadiId?: string;
+        serial?: string;
+        bankName?: string;
+        branch?: string;
+        dueDate?: string;
+        notes?: string;
+      };
     }): Promise<boolean> => {
       if (!assertPermission('canManageTreasury')) return false;
       const inv = invoices.find((i) => i.id === payload.invoiceId);
@@ -2136,6 +2449,37 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
       const safeAmount = payload.amount;
       const isReceipt = inv.invoiceType === 'sale' || inv.invoiceType === 'purchase_return';
+
+      // Validate cheque details BEFORE posting GL voucher so a validation failure never leaves an orphan voucher
+      let resolvedSayadiId = '';
+      let resolvedDueDate = payload.date;
+      if (payload.method === 'cheque') {
+        const providedSayadi = payload.chequeDetails?.sayadiId?.trim();
+        if (providedSayadi) {
+          const cleanSayadi = normalizeSayadiDigitsRaw(providedSayadi);
+          if (!/^\d{16}$/.test(cleanSayadi)) {
+            showToast('شناسه صیادی چک تسویه باید دقیقاً ۱۶ رقم عددی باشد.', 'error');
+            return false;
+          }
+          if (cheques.some((c) => normalizeSayadiDigitsRaw(c.sayadiId) === cleanSayadi)) {
+            showToast('این شناسه صیادی قبلاً در خزانه‌داری ثبت شده است.', 'error');
+            return false;
+          }
+          resolvedSayadiId = cleanSayadi;
+        } else {
+          resolvedSayadiId = generateUniqueSayadiId16(cheques);
+        }
+
+        const candidateDue = payload.chequeDetails?.dueDate?.trim();
+        if (candidateDue) {
+          if (!isValidJalaliDate(candidateDue)) {
+            showToast('تاریخ سررسید چک صیادی معتبر نیست.', 'error');
+            return false;
+          }
+          resolvedDueDate = candidateDue;
+        }
+      }
+
       const cashCode = payload.method === 'cheque'
         ? isReceipt ? '10301' : '30201'
         : payload.accountCode;
@@ -2167,13 +2511,16 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         payload.method === 'cash' ? 'نقدی صندوق' : payload.method === 'cheque' ? 'چک صیادی' : 'واریز بانکی / POS';
       const voucherDesc =
         payload.description?.trim() ||
-        `${isReceipt ? 'دریافت' : 'پرداخت'} تسویه (${methodLabel}) بابت فاکتور ${inv.invoiceNumber} — ${inv.partyName}`;
+        `${isReceipt ? 'دریافت' : 'پرداخت'} تسویه (${methodLabel}) بابت فاکتور ${inv.invoiceNumber} — ${inv.partyName}${
+          resolvedSayadiId ? ` (صیادی ${resolvedSayadiId})` : ''
+        }`;
 
       const lines: VoucherLine[] = isReceipt
         ? [
             {
               accountCode: cashCode,
               accountTitle: cashTitle,
+              ...(payload.method === 'cheque' ? { partyId: inv.partyId, partyName: inv.partyName } : {}),
               description: voucherDesc,
               debit: safeAmount,
               credit: 0,
@@ -2201,6 +2548,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             {
               accountCode: cashCode,
               accountTitle: cashTitle,
+              ...(payload.method === 'cheque' ? { partyId: inv.partyId, partyName: inv.partyName } : {}),
               description: voucherDesc,
               debit: 0,
               credit: safeAmount,
@@ -2217,35 +2565,77 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         lines,
       });
 
+      const nowIso = new Date().toISOString();
       const nextPaidCash = inv.paidCash + (payload.method === 'cash' ? safeAmount : 0);
       const nextPaidBank = inv.paidBank + (payload.method === 'bank' ? safeAmount : 0);
       const nextPaidCheque = inv.paidCheque + (payload.method === 'cheque' ? safeAmount : 0);
       const nextCreditAmount = Math.max(0, inv.creditAmount - safeAmount);
       const nextStatus: Invoice['status'] = nextCreditAmount === 0 ? 'settled' : 'issued';
       const nextVersion = (inv._version ?? 1) + 1;
+      const updatedInvoice: Invoice = {
+        ...inv,
+        paidCash: nextPaidCash,
+        paidBank: nextPaidBank,
+        paidCheque: nextPaidCheque,
+        creditAmount: nextCreditAmount,
+        status: nextStatus,
+        _version: nextVersion,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
 
+      const settlementCheque: Cheque | undefined =
+        payload.method === 'cheque'
+          ? {
+              id: generateSafeId('chq'),
+              ownerId,
+              sayadiId: resolvedSayadiId,
+              serial: (payload.chequeDetails?.serial?.trim() || `CHQ-${inv.invoiceNumber}`).slice(0, 40),
+              direction: isReceipt ? 'receivable' : 'payable',
+              partyId: party.id,
+              partyName: party.name,
+              bankName: (payload.chequeDetails?.bankName?.trim() || 'بانک ملت').slice(0, 64),
+              branch: (payload.chequeDetails?.branch?.trim() || 'مرکزی').slice(0, 64),
+              amount: safeAmount,
+              issueDate: payload.date,
+              dueDate: resolvedDueDate,
+              status: 'in_box',
+              notes: (
+                payload.chequeDetails?.notes?.trim() ||
+                payload.description?.trim() ||
+                `بابت تسویه فاکتور ${inv.invoiceNumber}`
+              ).slice(0, 240),
+              _version: 1,
+              updatedAt: nowIso,
+              deviceId: deviceId.slice(0, 64),
+              updatedByDevice: deviceId.slice(0, 64),
+            }
+          : undefined;
+
+      try {
+        await commitInvoiceOperationalTx({
+          updatedProducts: [],
+          voucher: createdVoucher,
+          cheque: settlementCheque,
+          invoice: updatedInvoice,
+        });
+      } catch {
+        // Keep in-memory state synced; debounced IndexedDB persistence will mirror
+      }
+
+      if (settlementCheque) {
+        setCheques((prev) => [settlementCheque, ...prev]);
+      }
 
       setInvoices((prev) =>
-        prev.map((item) =>
-          item.id === inv.id
-            ? {
-                ...item,
-                paidCash: nextPaidCash,
-                paidBank: nextPaidBank,
-                paidCheque: nextPaidCheque,
-                creditAmount: nextCreditAmount,
-                status: nextStatus,
-                _version: nextVersion,
-                updatedByDevice: deviceId.slice(0, 64),
-              }
-            : item
-        )
+        prev.map((item) => (item.id === inv.id ? updatedInvoice : item))
       );
 
       showToast(
         nextCreditAmount === 0
-          ? `فاکتور ${inv.invoiceNumber} به طور کامل تسویه شد و سند خزانه #${createdVoucher.voucherNumber} ثبت گردید.`
-          : `تسویه جزئی فاکتور ${inv.invoiceNumber} با سند خزانه #${createdVoucher.voucherNumber} ثبت شد.`,
+          ? `فاکتور ${inv.invoiceNumber} به طور کامل تسویه شد و سند خزانه #${createdVoucher.voucherNumber}${settlementCheque ? ` به همراه چک صیادی ${settlementCheque.sayadiId}` : ''} ثبت گردید.`
+          : `تسویه جزئی فاکتور ${inv.invoiceNumber} با سند خزانه #${createdVoucher.voucherNumber}${settlementCheque ? ` و چک صیادی ${settlementCheque.sayadiId}` : ''} ثبت شد.`,
         'success'
       );
       return true;
@@ -2253,9 +2643,11 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [
       assertPermission,
       invoices,
+      cheques,
       profile.closedFiscalYears,
       accounts,
       parties,
+      ownerId,
       createVoucher,
       deviceId,
       showToast,
@@ -2371,14 +2763,41 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         throw err;
       }
 
-      // Annotate foreign currency lines if multi-currency
-      if (plan.voucher && isFxInv && fxRate) {
+      const commitIso = new Date().toISOString();
+      const shortDeviceId = deviceId.slice(0, 64);
+
+      // Annotate foreign currency lines if multi-currency & stamp sync metadata
+      if (plan.voucher) {
         plan.voucher = {
           ...plan.voucher,
-          lines: annotateVoucherLinesWithCurrency(plan.voucher.lines, fxRate, fxDecimals),
+          ...(isFxInv && fxRate
+            ? { lines: annotateVoucherLinesWithCurrency(plan.voucher.lines, fxRate, fxDecimals) }
+            : {}),
+          updatedAt: commitIso,
+          deviceId: shortDeviceId,
+          updatedByDevice: shortDeviceId,
         };
       }
-
+      if (plan.cheque) {
+        plan.cheque = {
+          ...plan.cheque,
+          updatedAt: commitIso,
+          deviceId: shortDeviceId,
+          updatedByDevice: shortDeviceId,
+        };
+      }
+      plan.updatedProducts = plan.updatedProducts.map((p) => ({
+        ...p,
+        updatedAt: commitIso,
+        deviceId: shortDeviceId,
+        updatedByDevice: shortDeviceId,
+      }));
+      plan.invoice = {
+        ...plan.invoice,
+        updatedAt: commitIso,
+        deviceId: shortDeviceId,
+        updatedByDevice: shortDeviceId,
+      };
 
       let committedInvoice = plan.invoice;
 
@@ -2500,6 +2919,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             : revV.lines;
           const totalDebit = fxLines.reduce((s, l) => s + Math.round(Number(l.debit) || 0), 0);
           const totalCredit = fxLines.reduce((s, l) => s + Math.round(Number(l.credit) || 0), 0);
+          const cancelNowIso = new Date().toISOString();
           const base: Voucher = {
             ...revV,
             voucherNumber: vNum,
@@ -2509,11 +2929,14 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             totalCredit,
             lines: fxLines.slice(0, MAX_VOUCHER_LINES),
             _version: 1,
-            updatedByDevice: deviceId,
+            updatedAt: cancelNowIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
           };
           return { ...base, integrityHash: computeVoucherIntegrityHash(base) };
         };
 
+        const cancelIso = new Date().toISOString();
         const preparedReversalVoucher = buildReversalVoucher(nextNum);
 
         // Local atomic commit in Operational IndexedDB:
@@ -2530,13 +2953,18 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             costLayers: delta.costLayers,
             inventoryValueIrr: delta.inventoryValueIrr,
             _version: delta.prevVersion + 1,
-            updatedByDevice: deviceId,
+            updatedAt: cancelIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
           });
         }
         const cancelledInvoice: Invoice = {
           ...inv,
           status: 'cancelled',
           _version: (inv._version ?? 1) + 1,
+          updatedAt: cancelIso,
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
         };
         const cancelSet = new Set(plan.chequeIdsToCancel);
         const cancelledCheques: Cheque[] =
@@ -2547,6 +2975,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                   ...c,
                   status: 'cancelled' as const,
                   notes: `${c.notes || ''} (ابطال همراه فاکتور ${inv.invoiceNumber})`.slice(0, 300),
+                  _version: (c._version ?? 1) + 1,
+                  updatedAt: cancelIso,
+                  deviceId: deviceId.slice(0, 64),
+                  updatedByDevice: deviceId.slice(0, 64),
                 }))
             : [];
 
@@ -2583,10 +3015,14 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           setCheques((prev) => prev.map((c) => cancelledChequeMap.get(c.id) ?? c));
         }
       } else {
+        const cancelProformaIso = new Date().toISOString();
         const cancelledProforma: Invoice = {
           ...inv,
           status: 'cancelled',
           _version: (inv._version ?? 1) + 1,
+          updatedAt: cancelProformaIso,
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
         };
         try {
           await commitInvoiceOperationalTx({
@@ -2679,17 +3115,33 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             : {}),
           lines: vLines.slice(0, MAX_VOUCHER_LINES),
           _version: 1,
-          updatedByDevice: deviceId,
+          updatedAt: new Date().toISOString(),
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
         };
         return { ...base, integrityHash: computeVoucherIntegrityHash(base) };
       };
 
 
+      const convIso = new Date().toISOString();
       const preparedVoucher = buildConversionVoucher(nextNum);
       const finalInvoice: Invoice = {
         ...plan.invoice,
         voucherId: preparedVoucher?.id,
+        _version: (inv._version ?? 1) + 1,
+        updatedAt: convIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
+      const convertedCheque: Cheque | undefined = plan.cheque
+        ? {
+            ...plan.cheque,
+            _version: 1,
+            updatedAt: convIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
+          }
+        : undefined;
 
       const updatedProductList: Product[] = products
         .filter((p) => plan.productDeltas.has(p.id))
@@ -2702,7 +3154,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             costLayers: delta.costLayers,
             inventoryValueIrr: delta.inventoryValueIrr,
             _version: (p._version ?? 1) + 1,
-            updatedByDevice: deviceId,
+            updatedAt: convIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
           };
         });
 
@@ -2712,7 +3166,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         await commitInvoiceOperationalTx({
           updatedProducts: updatedProductList,
           voucher: preparedVoucher ?? undefined,
-          cheque: plan.cheque ?? undefined,
+          cheque: convertedCheque,
           invoice: finalInvoice,
         });
       } catch (err) {
@@ -2771,29 +3225,53 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async (emp: Omit<Employee, 'id' | 'ownerId'>) => {
       if (!assertPermission('canManageSettings')) return;
       const id = generateSafeId('emp');
-      const full: Employee = { ...emp, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: Employee = {
+        ...emp,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setEmployees((prev) => [...prev, full]);
       showToast(`پرسنل «${emp.fullName}» به لیست حقوق و دستمزد افزوده شد.`);
     },
-    [ownerId, showToast, assertPermission]
+    [ownerId, deviceId, showToast, assertPermission]
   );
 
   const updateEmployee = useCallback(
     async (empId: string, patch: Partial<Omit<Employee, 'id' | 'ownerId' | 'personnelCode'>>) => {
       if (!assertPermission('canManageSettings')) return;
-      setEmployees((prev) => prev.map((e) => (e.id === empId ? { ...e, ...patch } : e)));
+      const nowIso = new Date().toISOString();
+      setEmployees((prev) =>
+        prev.map((e) =>
+          e.id === empId
+            ? {
+                ...e,
+                ...patch,
+                _version: (e._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : e
+        )
+      );
       showToast('مشخصات و حکم کارگزینی پرسنل ویرایش شد.');
     },
-    [showToast, assertPermission]
+    [deviceId, showToast, assertPermission]
   );
 
   const deleteEmployee = useCallback(
     async (empId: string) => {
       if (!assertPermission('canDeleteRecords')) return;
       setEmployees((prev) => prev.filter((e) => e.id !== empId));
+      recordMeshTombstone('employees', empId);
       showToast('پرسنل از لیست فعال حذف شد.');
     },
-    [showToast, assertPermission]
+    [recordMeshTombstone, showToast, assertPermission]
   );
 
   const postMonthlyPayrollVoucher = useCallback(
@@ -2893,20 +3371,43 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async (asset: Omit<FixedAsset, 'id' | 'ownerId'>) => {
       if (!assertPermission('canManageSettings')) return;
       const id = generateSafeId('ast');
-      const full: FixedAsset = { ...asset, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: FixedAsset = {
+        ...asset,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setAssets((prev) => [...prev, full]);
       showToast(`دارایی ثابت «${asset.title}» ثبت شد.`);
     },
-    [ownerId, showToast, assertPermission]
+    [ownerId, deviceId, showToast, assertPermission]
   );
 
   const updateFixedAsset = useCallback(
     async (assetId: string, patch: Partial<Omit<FixedAsset, 'id' | 'ownerId' | 'assetCode'>>) => {
       if (!assertPermission('canManageSettings')) return;
-      setAssets((prev) => prev.map((a) => (a.id === assetId ? { ...a, ...patch } : a)));
+      const nowIso = new Date().toISOString();
+      setAssets((prev) =>
+        prev.map((a) =>
+          a.id === assetId
+            ? {
+                ...a,
+                ...patch,
+                _version: (a._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : a
+        )
+      );
       showToast('مشخصات دارایی ثابت ویرایش شد.');
     },
-    [showToast, assertPermission]
+    [deviceId, showToast, assertPermission]
   );
 
   const deleteFixedAsset = useCallback(
@@ -2919,9 +3420,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
       setAssets((prev) => prev.filter((a) => a.id !== assetId));
+      recordMeshTombstone('assets', assetId);
       showToast('دارایی ثابت حذف شد.');
     },
-    [assets, showToast, assertPermission]
+    [assets, recordMeshTombstone, showToast, assertPermission]
   );
 
   const postDepreciationVoucher = useCallback(
@@ -2964,35 +3466,66 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           },
         ],
       });
+      const nowIso = new Date().toISOString();
       setAssets((prev) =>
         prev.map((x) =>
           depUpdates.has(x.id)
-            ? { ...x, accumulatedDepreciation: depUpdates.get(x.id)! }
+            ? {
+                ...x,
+                accumulatedDepreciation: depUpdates.get(x.id)!,
+                _version: (x._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
             : x
         )
       );
     },
-    [assets, createVoucher, showToast, assertPermission]
+    [assets, deviceId, createVoucher, showToast, assertPermission]
   );
 
   const addCostCenter = useCallback(
     async (cc: Omit<CostCenter, 'id' | 'ownerId'>) => {
       if (!assertPermission('canManageSettings')) return;
       const id = generateSafeId('cc');
-      const full: CostCenter = { ...cc, id, ownerId };
+      const nowIso = new Date().toISOString();
+      const full: CostCenter = {
+        ...cc,
+        id,
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setCostCenters((prev) => [...prev, full]);
       showToast(`مرکز هزینه «${cc.name}» ایجاد شد.`);
     },
-    [ownerId, showToast, assertPermission]
+    [ownerId, deviceId, showToast, assertPermission]
   );
 
   const updateCostCenter = useCallback(
     async (ccId: string, patch: Partial<Omit<CostCenter, 'id' | 'ownerId' | 'code'>>) => {
       if (!assertPermission('canManageSettings')) return;
-      setCostCenters((prev) => prev.map((c) => (c.id === ccId ? { ...c, ...patch } : c)));
+      const nowIso = new Date().toISOString();
+      setCostCenters((prev) =>
+        prev.map((c) =>
+          c.id === ccId
+            ? {
+                ...c,
+                ...patch,
+                _version: (c._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : c
+        )
+      );
       showToast('اطلاعات مرکز هزینه ویرایش شد.');
     },
-    [showToast, assertPermission]
+    [deviceId, showToast, assertPermission]
   );
 
   const deleteCostCenter = useCallback(
@@ -3007,9 +3540,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
       setCostCenters((prev) => prev.filter((c) => c.id !== ccId));
+      recordMeshTombstone('costCenters', ccId);
       showToast('مرکز هزینه حذف شد.');
     },
-    [vouchers, invoices, employees, assets, showToast, assertPermission]
+    [vouchers, invoices, employees, assets, recordMeshTombstone, showToast, assertPermission]
   );
 
   const runYearEndClosing = useCallback(
@@ -3098,6 +3632,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
       const id = generateSafeId('cur');
+      const nowIso = new Date().toISOString();
       const full: CurrencyDefinition = {
         id,
         ownerId,
@@ -3108,6 +3643,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         decimalPlaces: Math.min(4, Math.max(0, Math.round(Number(cur.decimalPlaces) || 2))),
         defaultRateToIrr: Math.max(1, Math.round(Number(cur.defaultRateToIrr) || 1)),
         active: Boolean(cur.active),
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
 
       setCurrencies((prev) => [...prev, full]);
@@ -3123,13 +3662,17 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         rateToIrr: full.defaultRateToIrr,
         rateType: 'market',
         notes: 'نرخ اولیه هنگام تعریف ارز',
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
       setExchangeRates((prev) => [rateEntry, ...prev]);
 
       showToast(`ارز «${full.name} (${full.code})» با موفقیت تعریف شد.`);
       return true;
     },
-    [currencies, ownerId, showToast, assertPermission]
+    [currencies, ownerId, deviceId, showToast, assertPermission]
   );
 
   const updateCurrency = useCallback(
@@ -3157,12 +3700,24 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         safePatch.active = existing.isBase ? true : Boolean(patch.active);
       }
 
+      const nowIso = new Date().toISOString();
       setCurrencies((prev) =>
-        prev.map((c) => (c.id === currencyId ? { ...c, ...safePatch } : c))
+        prev.map((c) =>
+          c.id === currencyId
+            ? {
+                ...c,
+                ...safePatch,
+                _version: (c._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : c
+        )
       );
       showToast(`مشخصات ارز «${existing.code}» به‌روزرسانی شد.`);
     },
-    [currencies, showToast, assertPermission]
+    [currencies, deviceId, showToast, assertPermission]
   );
 
   const deleteCurrency = useCallback(
@@ -3182,10 +3737,11 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
       setCurrencies((prev) => prev.filter((c) => c.id !== currencyId));
+      recordMeshTombstone('currencies', currencyId);
       showToast(`ارز «${target.name} (${target.code})» حذف شد.`);
       return true;
     },
-    [currencies, vouchers, invoices, showToast, assertPermission]
+    [currencies, vouchers, invoices, recordMeshTombstone, showToast, assertPermission]
   );
 
   const upsertExchangeRate = useCallback(
@@ -3199,6 +3755,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const cleanDate = entry.date.trim().slice(0, 20);
       const cleanRate = Math.max(1, Math.round(Number(entry.rateToIrr) || 0));
       const cleanNotes = entry.notes?.trim().slice(0, 200);
+      const nowIso = new Date().toISOString();
 
       const existing = exchangeRates.find(
         (r) => normalizeCurrencyCode(r.currencyCode) === code && r.date === cleanDate
@@ -3213,6 +3770,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                   rateToIrr: cleanRate,
                   rateType: entry.rateType,
                   notes: cleanNotes,
+                  _version: (r._version ?? 1) + 1,
+                  updatedAt: nowIso,
+                  deviceId: deviceId.slice(0, 64),
+                  updatedByDevice: deviceId.slice(0, 64),
                 }
               : r
           )
@@ -3228,6 +3789,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           rateToIrr: cleanRate,
           rateType: entry.rateType,
           ...(cleanNotes ? { notes: cleanNotes } : {}),
+          _version: 1,
+          updatedAt: nowIso,
+          deviceId: deviceId.slice(0, 64),
+          updatedByDevice: deviceId.slice(0, 64),
         };
         setExchangeRates((prev) => [full, ...prev]);
         showToast(`نرخ روز ${code} برای تاریخ ${cleanDate} ثبت شد.`);
@@ -3242,33 +3807,48 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           .sort((a, b) => b.localeCompare(a))[0];
         if (!latestExistingDate || cleanDate >= latestExistingDate) {
           setCurrencies((prev) =>
-            prev.map((c) => (c.id === curDef.id ? { ...c, defaultRateToIrr: cleanRate } : c))
+            prev.map((c) =>
+              c.id === curDef.id
+                ? {
+                    ...c,
+                    defaultRateToIrr: cleanRate,
+                    _version: (c._version ?? 1) + 1,
+                    updatedAt: nowIso,
+                    deviceId: deviceId.slice(0, 64),
+                    updatedByDevice: deviceId.slice(0, 64),
+                  }
+                : c
+            )
           );
         }
       }
     },
-    [exchangeRates, currencies, ownerId, showToast, assertPermission]
+    [exchangeRates, currencies, ownerId, deviceId, showToast, assertPermission]
   );
 
   const deleteExchangeRate = useCallback(
     async (rateId: string) => {
       if (!assertPermission('canManageCurrencies')) return;
       setExchangeRates((prev) => prev.filter((r) => r.id !== rateId));
+      recordMeshTombstone('exchangeRates', rateId);
       showToast('رکورد نرخ روز ارز حذف شد.');
     },
-    [showToast, assertPermission]
+    [recordMeshTombstone, showToast, assertPermission]
   );
 
   // ---------------- IMPORT DOSSIERS & LANDED COST ----------------
   const addImportDossier = useCallback(
     async (dossier: Omit<ImportDossier, 'id' | 'ownerId'>) => {
       if (!assertPermission('canEditInventory')) return;
+      const nowIso = new Date().toISOString();
       const full: ImportDossier = {
         ...dossier,
         id: generateSafeId('imp'),
         ownerId,
         _version: 1,
-        updatedByDevice: deviceId,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
       setImportDossiers((prev) => [full, ...prev]);
       logActivity(
@@ -3477,6 +4057,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (updatedProductsMap.size > 0) {
         setProducts((prev) => prev.map((p) => updatedProductsMap.get(p.id) ?? p));
       }
+      const clearIso = new Date().toISOString();
       setImportDossiers((prev) =>
         prev.map((d) =>
           d.id === dossierId
@@ -3485,6 +4066,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                 status: 'cleared',
                 voucherId: v.id,
                 totalRecoverableVatIrr: recoverableVatTotal,
+                _version: (d._version ?? 1) + 1,
+                updatedAt: clearIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
               }
             : d
         )
@@ -3515,12 +4100,15 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const addSalesOrder = useCallback(
     async (order: Omit<SalesOrder, 'id' | 'ownerId'>) => {
       if (!assertPermission('canIssueInvoice')) return;
+      const nowIso = new Date().toISOString();
       const full: SalesOrder = {
         ...order,
         id: generateSafeId('so'),
         ownerId,
         _version: 1,
-        updatedByDevice: deviceId,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
       setSalesOrders((prev) => [full, ...prev]);
       logActivity(
@@ -3548,6 +4136,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (!order) return;
       const dispatchNumber =
         order.dispatchNumber || `DSP-${profile.fiscalYear}-${Math.floor(100 + Math.random() * 899)}`;
+      const nowIso = new Date().toISOString();
       setSalesOrders((prev) =>
         prev.map((o) =>
           o.id === orderId
@@ -3560,7 +4149,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                 items: payload.items,
                 status: 'dispatched',
                 _version: (o._version ?? 1) + 1,
-                updatedByDevice: deviceId,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
               }
             : o
         )
@@ -3637,9 +4228,20 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         throw err;
       }
 
+      const orderInvIso = new Date().toISOString();
       setSalesOrders((prev) =>
         prev.map((o) =>
-          o.id === orderId ? { ...o, status: 'invoiced', invoiceId: created.id } : o
+          o.id === orderId
+            ? {
+                ...o,
+                status: 'invoiced',
+                invoiceId: created.id,
+                _version: (o._version ?? 1) + 1,
+                updatedAt: orderInvIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : o
         )
       );
       logActivity(
@@ -3653,6 +4255,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       products,
       profile.fiscalYear,
       invoices.length,
+      deviceId,
       createInvoice,
       logActivity,
       showToast,
@@ -3666,13 +4269,16 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (!assertPermission('canEditInventory')) return;
       const rawProd = products.find((p) => p.id === job.rawProductId);
       const liveUnitCost = rawProd?.buyPrice ?? job.rawUnitCostIrr;
+      const nowIso = new Date().toISOString();
       const full: SubcontractJob = {
         ...job,
         rawUnitCostIrr: liveUnitCost,
         id: generateSafeId('sub'),
         ownerId,
         _version: 1,
-        updatedByDevice: deviceId,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
       };
       setSubcontractJobs((prev) => [full, ...prev]);
       logActivity(
@@ -3893,12 +4499,38 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         voucherId: v.id,
       };
 
+      const subDoneIso = new Date().toISOString();
+      const stampedRawUpdated = rawUpdatedProduct
+        ? {
+            ...rawUpdatedProduct,
+            updatedAt: subDoneIso,
+            deviceId: deviceId.slice(0, 64),
+            updatedByDevice: deviceId.slice(0, 64),
+          }
+        : null;
+      const stampedFinishedProduct: Product = {
+        ...finishedProduct,
+        updatedAt: subDoneIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setProducts((prev) => [
-        finishedProduct,
-        ...prev.map((p) => (rawUpdatedProduct && p.id === rawUpdatedProduct.id ? rawUpdatedProduct : p)),
+        stampedFinishedProduct,
+        ...prev.map((p) => (stampedRawUpdated && p.id === stampedRawUpdated.id ? stampedRawUpdated : p)),
       ]);
       setSubcontractJobs((prev) =>
-        prev.map((j) => (j.id === jobId ? { ...j, ...completionPatch } : j))
+        prev.map((j) =>
+          j.id === jobId
+            ? {
+                ...j,
+                ...completionPatch,
+                _version: (j._version ?? 1) + 1,
+                updatedAt: subDoneIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : j
+        )
       );
 
       logActivity(
@@ -4068,12 +4700,21 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const addRbacOperator = useCallback(
     async (op: Omit<RbacOperator, 'id' | 'ownerId'>) => {
       if (!assertPermission('canManageSettings')) return;
-      const full: RbacOperator = { ...op, id: generateSafeId('op'), ownerId };
+      const nowIso = new Date().toISOString();
+      const full: RbacOperator = {
+        ...op,
+        id: generateSafeId('op'),
+        ownerId,
+        _version: 1,
+        updatedAt: nowIso,
+        deviceId: deviceId.slice(0, 64),
+        updatedByDevice: deviceId.slice(0, 64),
+      };
       setRbacOperators((prev) => [...prev, full]);
       logActivity('مدیریت کاربران', `تعریف کاربر ${full.fullName}`, `نقش: ${full.role}`);
       showToast(`کاربر «${full.fullName}» به لیست اپراتورها اضافه شد.`);
     },
-    [ownerId, logActivity, showToast, assertPermission]
+    [ownerId, deviceId, logActivity, showToast, assertPermission]
   );
 
   const updateRbacOperator = useCallback(
@@ -4082,11 +4723,25 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       patch: Partial<Pick<RbacOperator, 'fullName' | 'role' | 'email' | 'active' | 'permissions'>>
     ) => {
       if (!assertPermission('canManageSettings')) return;
-      setRbacOperators((prev) => prev.map((o) => (o.id === opId ? { ...o, ...patch } : o)));
+      const nowIso = new Date().toISOString();
+      setRbacOperators((prev) =>
+        prev.map((o) =>
+          o.id === opId
+            ? {
+                ...o,
+                ...patch,
+                _version: (o._version ?? 1) + 1,
+                updatedAt: nowIso,
+                deviceId: deviceId.slice(0, 64),
+                updatedByDevice: deviceId.slice(0, 64),
+              }
+            : o
+        )
+      );
       logActivity('مدیریت کاربران', 'ویرایش سطح دسترسی کاربر', `شناسه اپراتور: ${opId}`);
       showToast('سطح دسترسی کاربر به‌روزرسانی شد.');
     },
-    [logActivity, showToast, assertPermission]
+    [deviceId, logActivity, showToast, assertPermission]
   );
 
   const deleteRbacOperator = useCallback(
@@ -4097,6 +4752,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
       setRbacOperators((prev) => prev.filter((o) => o.id !== opId));
+      recordMeshTombstone('rbacOperators', opId);
       if (activeOperatorId === opId) {
         const next = rbacOperators.find((o) => o.id !== opId);
         if (next) setActiveOperatorIdState(next.id);
@@ -4104,11 +4760,13 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       logActivity('مدیریت کاربران', 'حذف اپراتور', `شناسه اپراتور: ${opId}`);
       showToast('اپراتور حذف شد.');
     },
-    [rbacOperators, activeOperatorId, logActivity, showToast, assertPermission]
+    [rbacOperators, activeOperatorId, recordMeshTombstone, logActivity, showToast, assertPermission]
   );
 
   // ---------------- BACKUP & RESTORE (CLOUD + LOCAL DEVICE STORAGE) ----------------
   const exportBackupJson = useCallback(() => {
+    const activeTombstones = meshTombstonesRef.current;
+    const hasTombstones = Object.values(activeTombstones).some((col) => Object.keys(col).length > 0);
     return JSON.stringify(
       {
         version: 'holoo-apex-1.3',
@@ -4132,6 +4790,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         subcontractJobs,
         rbacOperators,
         auditLogs,
+        ...(hasTombstones ? { _meshTombstones: activeTombstones } : {}),
         bankReconciliationSessions: exportAllBankReconciliationSessions(),
         workspaceExtensions: loadSavedWorkspaceExtensions(),
       },
@@ -4158,6 +4817,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     subcontractJobs,
     rbacOperators,
     auditLogs,
+    meshTombstones,
   ]);
 
   const reopenFiscalYear = useCallback(
@@ -4512,6 +5172,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             // ignore storage quota
           }
         }
+        applyRestoredMeshTombstones(parsed._meshTombstones);
         showToast('فایل پشتیبان حسابداری با اعتبارسنجی کامل بازیابی و بارگذاری شد.');
         return true;
       } catch {
@@ -4519,7 +5180,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return false;
       }
     },
-    [showToast, assertPermission]
+    [applyRestoredMeshTombstones, showToast, assertPermission]
   );
 
   const restoreBackupJsonSafely = useCallback(
@@ -4800,6 +5461,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setRbacOperators(seed.rbacOperators);
         setActiveOperatorIdState(seed.rbacOperators[0]?.id || 'op_admin');
         setAuditLogs(seed.auditLogs);
+        applyRestoredMeshTombstones({});
 
         if (typeof window !== 'undefined') {
           window.dispatchEvent(
@@ -4875,6 +5537,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setActiveOperatorIdState(defaultAdminOp[0].id);
       }
       setAuditLogs([]);
+      applyRestoredMeshTombstones({});
 
       // Clear auxiliary transactional stores (extensions, recurring rules, Z-reports, collection followups)
       if (typeof window !== 'undefined') {
@@ -4882,6 +5545,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           window.localStorage.removeItem('holoo_recurring_vouchers_v1');
           window.localStorage.removeItem('apex_cash_shift_z_reports_v1');
           window.localStorage.removeItem('apex_collection_followups_v1');
+          window.localStorage.removeItem(MESH_TOMBSTONES_STORAGE_KEY);
         } catch {
           // ignore storage errors
         }
@@ -5159,6 +5823,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     subcontractJobs,
     rbacOperators,
     auditLogs,
+    meshTombstones,
   ]);
 
   const triggerLocalBackupNow = useCallback(

@@ -106,28 +106,28 @@ export const ModuleSkeletonFallback: React.FC<ModuleSkeletonFallbackProps> = ({
 
       {/* Structured Financial Data Table Skeleton */}
       <div className="bg-white/80 dark:bg-slate-900/75 border border-white/75 dark:border-white/[0.11] rounded-3xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200/70 dark:border-white/[0.08] bg-slate-50/60 dark:bg-slate-950/40 grid grid-cols-6 gap-4">
-          <div className="h-3.5 w-16 rounded-md apex-shimmer" />
-          <div className="h-3.5 w-28 rounded-md apex-shimmer col-span-2" />
-          <div className="h-3.5 w-20 rounded-md apex-shimmer" />
-          <div className="h-3.5 w-24 rounded-md apex-shimmer mr-auto" />
-          <div className="h-3.5 w-16 rounded-md apex-shimmer mr-auto" />
+        <div className="px-4 py-3 border-b border-slate-200/70 dark:border-white/[0.08] bg-slate-50/60 dark:bg-slate-950/40 grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
+          <div className="h-3.5 w-14 sm:w-16 rounded-md apex-shimmer" />
+          <div className="h-3.5 w-24 sm:w-28 rounded-md apex-shimmer sm:col-span-2" />
+          <div className="hidden sm:block h-3.5 w-20 rounded-md apex-shimmer" />
+          <div className="h-3.5 w-20 sm:w-24 rounded-md apex-shimmer mr-auto" />
+          <div className="hidden sm:block h-3.5 w-16 rounded-md apex-shimmer mr-auto" />
         </div>
         <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
               style={{ '--apex-shimmer-delay': getSkeletonRowShimmerDelayMs(idx) } as React.CSSProperties}
-              className="px-4 py-3.5 grid grid-cols-6 items-center gap-4"
+              className="px-4 py-3.5 grid grid-cols-3 sm:grid-cols-6 items-center gap-3 sm:gap-4"
             >
-              <div className="h-3.5 w-16 rounded-md apex-shimmer" />
-              <div className="space-y-1.5 col-span-2">
+              <div className="h-3.5 w-14 sm:w-16 rounded-md apex-shimmer" />
+              <div className="space-y-1.5 sm:col-span-2">
                 <div className="h-3.5 w-4/5 rounded-md apex-shimmer" />
                 <div className="h-2.5 w-1/2 rounded-md apex-shimmer" />
               </div>
-              <div className="h-3.5 w-20 rounded-md apex-shimmer" />
-              <div className="h-3.5 w-24 rounded-md apex-shimmer mr-auto" />
-              <div className="h-6 w-16 rounded-full apex-shimmer mr-auto" />
+              <div className="hidden sm:block h-3.5 w-20 rounded-md apex-shimmer" />
+              <div className="h-3.5 w-20 sm:w-24 rounded-md apex-shimmer mr-auto" />
+              <div className="hidden sm:block h-6 w-16 rounded-full apex-shimmer mr-auto" />
             </div>
           ))}
         </div>

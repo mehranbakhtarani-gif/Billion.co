@@ -75,6 +75,34 @@ function computePayloadFingerprint(rawJson: string): string {
   return computeSnapshotDigest256Sync(rawJson);
 }
 
+function fnv1aHex(input: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + (i & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return `${(h1 >>> 0).toString(16)}${(h2 >>> 0).toString(16)}`;
+}
+
+function digestSyncCollection<T extends { id?: string; _version?: number; updatedAt?: string }>(
+  items: T[],
+  extraSelector?: (item: T) => string
+): string {
+  if (items.length === 0) return '0';
+  const parts: string[] = [String(items.length)];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    parts.push(
+      `${item.id || ''}:${item._version ?? 1}:${item.updatedAt || ''}:${extraSelector ? extraSelector(item) : ''}`
+    );
+  }
+  return `${items.length}_${fnv1aHex(parts.join(';'))}`;
+}
+
 export function useLocalFirstMeshSync() {
   const {
     profile,
@@ -392,6 +420,7 @@ export function useLocalFirstMeshSync() {
           if (primaryMerge.changed) anyChanged = true;
 
           // 2) Merge & store relay envelopes for the 3rd device (True 3-Device Mesh Relay!)
+          const relayProtectedConflicts = [...primaryMerge.protectedFinancialConflicts];
           const ackedOpIdSet = new Set<string>(
             Array.isArray(batchedOperationIds) ? batchedOperationIds : []
           );
@@ -412,6 +441,9 @@ export function useLocalFirstMeshSync() {
               totalUpdated += relayMerge.updatedCount;
               totalDeleted += relayMerge.deletedCount;
               totalConflicts += relayMerge.conflictsResolved;
+              if (relayMerge.protectedFinancialConflicts.length > 0) {
+                relayProtectedConflicts.push(...relayMerge.protectedFinancialConflicts);
+              }
               if (relayMerge.changed) anyChanged = true;
             }
 
@@ -477,7 +509,7 @@ export function useLocalFirstMeshSync() {
           const hasFinancialDocConflict =
             Boolean(conflictSummary.hasFinancialConflicts) ||
             hasOversellConflict ||
-            primaryMerge.protectedFinancialConflicts.length > 0 ||
+            relayProtectedConflicts.length > 0 ||
             conflictSummary.previews.some(
               (p) =>
                 p.collection === 'vouchers' ||
@@ -487,7 +519,7 @@ export function useLocalFirstMeshSync() {
                 p.collection === 'parties'
             );
 
-          if (totalConflicts > 0 || hasOversellConflict || primaryMerge.protectedFinancialConflicts.length > 0) {
+          if (totalConflicts > 0 || hasOversellConflict || relayProtectedConflicts.length > 0) {
             const savedMode = loadSyncConflictDefaultMode();
             const decision = resolveConflictDecision(savedMode);
             const blockAutoForSafety =
@@ -779,51 +811,66 @@ export function useLocalFirstMeshSync() {
   ]);
 
   // ---- Real-Time Mutation Observer: Dexie Mirror + Local Folder Mirror + P2P Outbox Broadcast ----
-  const stateRevisionSignal = useMemo(
-    () =>
-      [
-        profile.companyName,
-        profile.fiscalYear,
-        profile.currencyUnit,
-        accounts.length,
-        vouchers.length,
-        vouchers[0]?.id || '',
-        invoices.length,
-        invoices[0]?.id || '',
-        products.length,
-        parties.length,
-        cheques.length,
-        employees.length,
-        assets.length,
-        costCenters.length,
-        currencies.length,
-        exchangeRates.length,
-        importDossiers.length,
-        salesOrders.length,
-        subcontractJobs.length,
-        rbacOperators.length,
-      ].join('|'),
-    [
+  const stateRevisionSignal = useMemo(() => {
+    let tombDigest = '0';
+    if (typeof window !== 'undefined') {
+      try {
+        const rawTombs = window.localStorage.getItem('holoo_apex_mesh_tombstones_v1') || '';
+        tombDigest = rawTombs ? `${rawTombs.length}_${fnv1aHex(rawTombs)}` : '0';
+      } catch {
+        tombDigest = '0';
+      }
+    }
+    return [
       profile.companyName,
       profile.fiscalYear,
       profile.currencyUnit,
-      accounts,
-      vouchers,
-      invoices,
-      products,
-      parties,
-      cheques,
-      employees,
-      assets,
-      costCenters,
-      currencies,
-      exchangeRates,
-      importDossiers,
-      salesOrders,
-      subcontractJobs,
-      rbacOperators,
-    ]
-  );
+      profile.updatedAt || '',
+      (profile.closedFiscalYears || []).join(','),
+      digestSyncCollection(accounts, (a) => `${a.code}:${a.title}:${a.parentCode || ''}`),
+      digestSyncCollection(
+        vouchers,
+        (v) => `${v.voucherNumber}:${v.status}:${v.totalDebit}:${v.integrityHash || ''}`
+      ),
+      digestSyncCollection(
+        invoices,
+        (i) => `${i.status}:${i.creditAmount}:${i.paidCash}:${i.paidBank}:${i.paidCheque}:${i.voucherId || ''}`
+      ),
+      digestSyncCollection(
+        products,
+        (p) => `${p.stock}:${p.buyPrice}:${p.sellPrice}:${p.warehouse}:${p.inventoryValueIrr ?? 0}`
+      ),
+      digestSyncCollection(parties, (p) => `${p.name}:${p.accountCode || ''}:${p.creditLimit ?? 0}`),
+      digestSyncCollection(cheques, (c) => `${c.status}:${c.dueDate}:${c.bankName}:${c.notes || ''}`),
+      digestSyncCollection(employees, (e) => `${e.fullName}:${e.active}:${e.baseSalary}`),
+      digestSyncCollection(assets, (a) => `${a.accumulatedDepreciation}:${a.title}`),
+      digestSyncCollection(costCenters, (c) => `${c.name}:${c.active}`),
+      digestSyncCollection(currencies, (c) => `${c.defaultRateToIrr}:${c.active}`),
+      digestSyncCollection(exchangeRates, (r) => `${r.rateToIrr}:${r.date}`),
+      digestSyncCollection(importDossiers, (d) => `${d.status}:${d.voucherId || ''}`),
+      digestSyncCollection(salesOrders, (o) => `${o.status}:${o.invoiceId || ''}:${o.dispatchNumber || ''}`),
+      digestSyncCollection(subcontractJobs, (j) => `${j.status}:${j.voucherId || ''}`),
+      digestSyncCollection(rbacOperators, (o) => `${o.active}:${o.role}:${o.fullName}`),
+      tombDigest,
+    ].join('|');
+  }, [
+    profile,
+    accounts,
+    vouchers,
+    invoices,
+    products,
+    parties,
+    cheques,
+    employees,
+    assets,
+    costCenters,
+    currencies,
+    exchangeRates,
+    importDossiers,
+    salesOrders,
+    subcontractJobs,
+    rbacOperators,
+  ]);
 
   useEffect(() => {
     if (isWorkspaceLoading) return;

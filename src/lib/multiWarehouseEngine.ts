@@ -123,14 +123,6 @@ export function loadTrackedWarehouseTransfers(): TrackedWarehouseTransfer[] {
   }
 }
 
-export function saveTrackedWarehouseTransfers(transfers: TrackedWarehouseTransfer[]): void {
-  try {
-    localStorage.setItem(TRANSFERS_STORAGE_KEY, JSON.stringify(transfers.slice(0, 200)));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 /**
  * Computes Physical, Reserved, Available-to-Sell, and In-Transit positions
  * for every product across all warehouses.

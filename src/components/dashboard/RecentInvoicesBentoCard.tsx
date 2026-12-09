@@ -15,6 +15,7 @@ interface RecentInvoicesBentoCardProps {
   onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
   dragControls?: React.ReactNode;
   balanceGlowClass?: string;
+  customTitle?: string;
 }
 
 export const RecentInvoicesBentoCard: React.FC<RecentInvoicesBentoCardProps> = ({
@@ -27,6 +28,7 @@ export const RecentInvoicesBentoCard: React.FC<RecentInvoicesBentoCardProps> = (
   onNavigate,
   dragControls,
   balanceGlowClass: _balanceGlowClass = 'apex-bento-glow-neutral',
+  customTitle,
 }) => {
   return (
     <div
@@ -37,7 +39,7 @@ export const RecentInvoicesBentoCard: React.FC<RecentInvoicesBentoCardProps> = (
           {dragControls}
           <div className="min-w-0">
             <h2 className="font-bold text-base text-slate-900 dark:text-white leading-snug">
-              آخرین اسناد و فاکتورها
+              {customTitle || 'آخرین اسناد و فاکتورها'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 tabular-nums">
               {quickSearch.trim()

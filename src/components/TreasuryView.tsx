@@ -44,6 +44,13 @@ import {
   formatChequeReminderShareMessage,
 } from '../lib/apexExtensions';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { MessengerShareActions } from './MessengerShareActions';
 import { SmartSearchCombobox, SmartSearchOption } from './SmartSearchCombobox';
 import { FuzzyTableOption, FuzzyTableSearch } from './FuzzyTableSearch';
@@ -319,6 +326,19 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
   } | null>(null);
   const [transitionBankCode, setTransitionBankCode] = useState(bankAccounts[0]?.code ?? '');
   const [transitionEndorsePartyId, setTransitionEndorsePartyId] = useState(parties[0]?.id ?? '');
+
+  useEffect(() => {
+    if (!editingCheque && !pendingTransition) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (pendingTransition) setPendingTransition(null);
+        else if (editingCheque) setEditingCheque(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingCheque, pendingTransition]);
 
   // Quick Receipt / Payment state
   const [txDir, setTxDir] = useState<'receipt' | 'payment'>('receipt');
@@ -2678,18 +2698,39 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
       </AnimatedTabPanel>
 
       {/* Edit Cheque Modal */}
-      {editingCheque && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
-          <form
-            onSubmit={handleSaveChequeEdit}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs"
+      <AnimatePresence>
+        {editingCheque && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setEditingCheque(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="ویرایش مشخصات چک صیادی"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
           >
+            <motion.form
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleSaveChequeEdit}
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs"
+            >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 ویرایش مشخصات چک صیادی {toPersianDigits(editingCheque.sayadiId)}
               </h3>
-              <button type="button" onClick={() => setEditingCheque(null)}>
-                <X className="w-4 h-4 text-slate-500" />
+              <button
+                type="button"
+                aria-label="بستن"
+                onClick={() => setEditingCheque(null)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3">
@@ -2741,17 +2782,34 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                 ذخیره تغییرات
               </button>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Cheque Clearing / Endorsement / Revert Modal */}
-      {pendingTransition && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
-          <form
-            onSubmit={confirmPendingTransition}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs"
+      <AnimatePresence>
+        {pendingTransition && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setPendingTransition(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="تغییر وضعیت چک"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
           >
+            <motion.form
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={confirmPendingTransition}
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs"
+            >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {pendingTransition.targetStatus === 'endorsed'
@@ -2762,8 +2820,13 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                       ? 'وصول چک دریافتی به حساب بانکی'
                       : 'پاس شدن چک پرداختی از حساب بانکی'}
               </h3>
-              <button type="button" onClick={() => setPendingTransition(null)}>
-                <X className="w-4 h-4 text-slate-500" />
+              <button
+                type="button"
+                aria-label="بستن"
+                onClick={() => setPendingTransition(null)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -2829,9 +2892,10 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                 {savingTransition ? 'در حال ثبت وضعیت...' : 'تایید و صدور سند حسابداری'}
               </button>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Interactive Party Ledger Slide-over Drawer */}
       <PartyLedgerDrawer

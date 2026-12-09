@@ -1079,38 +1079,6 @@ export async function listArchivedSyncOutboxOperations(
   }
 }
 
-export async function clearPendingSyncOutboxOperations(options?: {
-  preserveArchived?: boolean;
-}): Promise<void> {
-  if (!isIndexedDbAvailable()) return;
-  const preserveArchived = options?.preserveArchived !== false;
-  try {
-    const db = await openOperationalDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(['syncOutbox'], 'readwrite');
-      const store = tx.objectStore('syncOutbox');
-      if (!preserveArchived) {
-        store.clear();
-      } else {
-        const req = store.getAll();
-        req.onsuccess = () => {
-          const all = (req.result as SyncOutboxOperation[]) || [];
-          for (const item of all) {
-            if (item.status !== 'archived_before_remote_restore') {
-              store.delete(item.operationId);
-            }
-          }
-        };
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  } catch {
-    // Ignore silently
-  }
-}
-
 /** Records a processed inbound sync operation in durable syncInbox for duplicate detection */
 export async function recordInboxOperation(rec: SyncInboxRecord): Promise<void> {
   if (!isIndexedDbAvailable()) return;
@@ -1461,57 +1429,6 @@ export async function listPreUpdateSafetyBackups(): Promise<PreUpdateSafetyBacku
     return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   } catch {
     return [];
-  }
-}
-
-/** Indexed cursor-based pagination query for high-volume IndexedDB operational stores */
-export async function queryOperationalStorePaginated<T>(
-  storeName: OperationalStoreName,
-  options: { page?: number; pageSize?: number; indexName?: string; direction?: IDBCursorDirection } = {}
-): Promise<{ items: T[]; total: number; page: number; pageSize: number }> {
-  const page = Math.max(1, Math.trunc(options.page ?? 1));
-  const pageSize = Math.max(1, Math.min(500, Math.trunc(options.pageSize ?? 50)));
-  if (!isIndexedDbAvailable()) {
-    return { items: [], total: 0, page, pageSize };
-  }
-  try {
-    const db = await openOperationalDb();
-    const result = await new Promise<{ items: T[]; total: number }>((resolve, reject) => {
-      const tx = db.transaction([storeName], 'readonly');
-      const store = tx.objectStore(storeName);
-      const source: IDBObjectStore | IDBIndex =
-        options.indexName && store.indexNames.contains(options.indexName)
-          ? store.index(options.indexName)
-          : store;
-      const countReq = source.count();
-      let total = 0;
-      countReq.onsuccess = () => {
-        total = countReq.result;
-      };
-      const items: T[] = [];
-      const offset = (page - 1) * pageSize;
-      let skipped = false;
-      const cursorReq = source.openCursor(null, options.direction ?? 'prev');
-      cursorReq.onsuccess = () => {
-        const cursor = cursorReq.result;
-        if (!cursor || items.length >= pageSize) {
-          return;
-        }
-        if (!skipped && offset > 0) {
-          skipped = true;
-          cursor.advance(offset);
-          return;
-        }
-        items.push(cursor.value as T);
-        cursor.continue();
-      };
-      tx.oncomplete = () => resolve({ items, total });
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-    return { items: result.items, total: result.total, page, pageSize };
-  } catch {
-    return { items: [], total: 0, page, pageSize };
   }
 }
 

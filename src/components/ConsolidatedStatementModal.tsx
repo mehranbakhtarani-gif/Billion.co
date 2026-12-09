@@ -23,6 +23,7 @@ import { useAccounting } from '../context/AccountingContext';
 import {
   formatMoney,
   getTodayShamsi,
+  normalizeDigitsToAscii,
   numberToPersianWords,
   toPersianDigits,
 } from '../lib/format';
@@ -109,6 +110,18 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
       delete document.documentElement.dataset.invoicePrintActive;
     };
   }, [open, activeParty]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   const partyInvoices = useMemo(() => {
     return invoices
@@ -388,12 +401,14 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
                     <div className="relative">
                       <Percent className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
-                        type="number"
-                        min={0}
-                        max={35}
-                        step={0.5}
+                        type="text"
+                        inputMode="decimal"
+                        dir="ltr"
                         value={cashDiscountPct}
-                        onChange={(e) => setCashDiscountPct(Number(e.target.value) || 0)}
+                        onChange={(e) => {
+                          const parsed = Number(normalizeDigitsToAscii(e.target.value));
+                          setCashDiscountPct(Number.isFinite(parsed) ? Math.max(0, Math.min(35, parsed)) : 0);
+                        }}
                         className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-code tabular-nums"
                       />
                     </div>
@@ -428,7 +443,7 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
                 </div>
 
                 {/* Invoice Selector Table */}
-                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+                <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead className="bg-slate-50 dark:bg-slate-950/70 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                       <tr>

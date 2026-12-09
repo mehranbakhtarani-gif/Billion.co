@@ -2035,7 +2035,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
       )}
 
       {/* Filter Bar + Global Fuzzy Table Search (ScrollableSegmentedStrip) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0 max-w-full no-print">
         <ScrollableSegmentedStrip
           size="sm"
           centerWhenFits={false}

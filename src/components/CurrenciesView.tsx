@@ -5,6 +5,7 @@ import { SearchableSelectModal } from './ui/SearchableSelectModal';
 import { SearchableSelect } from './ui/SearchableSelect';
 import {
   ArrowLeftRight,
+  ChevronDown,
   Coins,
   Download,
   Edit3,
@@ -613,7 +614,7 @@ export const CurrenciesView: React.FC<{
               <button
                 type="button"
                 onClick={() => setIsFxSourceModalOpen(true)}
-                className="px-3.5 py-2 text-xs rounded-xl border border-teal-300 dark:border-teal-700 bg-teal-50/50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 font-bold flex items-center gap-2 shadow-xs hover:bg-teal-100/50 transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs rounded-xl border border-teal-300 dark:border-teal-700 bg-teal-50/50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 font-bold flex items-center gap-2 shadow-xs hover:bg-teal-100/50 dark:hover:bg-teal-900/40 transition-colors cursor-pointer"
               >
                 <span>
                   {selectedFxSource === 'chand_app' && 'Chand.app (چند)'}
@@ -621,7 +622,7 @@ export const CurrenciesView: React.FC<{
                   {selectedFxSource === 'chand' && 'Chand (چند دات‌کام)'}
                   {selectedFxSource === 'tgju' && 'TGJU (شبکه اطلاع‌رسانی طلا و ارز)'}
                 </span>
-                <span className="w-2 h-2 rounded-full bg-teal-600 animate-pulse" />
+                <ChevronDown className="w-3.5 h-3.5 opacity-75 shrink-0" />
               </button>
 
               <SearchableSelectModal

@@ -35,7 +35,7 @@ import {
   loadCustomVoucherTemplates,
   upsertCustomVoucherTemplate,
 } from '../lib/voucherTemplates';
-import { formatMoney, toPersianDigits } from '../lib/format';
+import { formatMoney, normalizeDigitsToAscii, toPersianDigits } from '../lib/format';
 import { parseUiIrrDraftOrZero, sumIrr } from '../lib/moneyMath';
 import { MoneyInput } from './ui/MoneyInput';
 import { SmartSearchCombobox, SmartSearchOption } from './SmartSearchCombobox';
@@ -601,7 +601,7 @@ export const VoucherTemplatesManagerModal: React.FC<VoucherTemplatesManagerModal
                   </div>
                 </div>
 
-                <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-x-auto">
                   <table className="w-full text-xs text-right">
                     <thead className="bg-slate-50 dark:bg-slate-950 text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                       <tr>
@@ -916,16 +916,21 @@ export const VoucherTemplatesManagerModal: React.FC<VoucherTemplatesManagerModal
                                   درصد از مبلغ پایه (%)
                                 </label>
                                 <input
-                                  type="number"
-                                  min={0}
-                                  max={1000}
-                                  step={0.5}
+                                  type="text"
+                                  inputMode="decimal"
+                                  dir="ltr"
                                   value={line.percentage ?? 50}
                                   onChange={(e) =>
                                     setDraftLines((prev) =>
                                       prev.map((r, i) =>
                                         i === idx
-                                          ? { ...r, percentage: Number(e.target.value) || 0 }
+                                          ? {
+                                              ...r,
+                                              percentage: Math.max(
+                                                0,
+                                                Math.min(1000, Number(normalizeDigitsToAscii(e.target.value)) || 0)
+                                              ),
+                                            }
                                           : r
                                       )
                                     )

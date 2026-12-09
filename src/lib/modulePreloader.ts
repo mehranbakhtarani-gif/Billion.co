@@ -187,26 +187,12 @@ const DRAWER_LOADERS: Record<PrefetchableDrawer, () => LazyComponentModule> = {
   'print-preview': loadPrintPreviewModal,
 };
 
-export function isModuleLoaded(mod: ActiveModule): boolean {
-  if (mod === 'dashboard') return true;
-  return loadedKeys.has(`module:${mod}`);
-}
-
 export function prefetchModule(mod: ActiveModule): void {
   const loader = MODULE_LOADERS[mod];
   if (!loader || loadedKeys.has(`module:${mod}`)) return;
   void loader().catch(() => {
     // Silent swallow for background prefetch; actual navigation will retry
   });
-}
-
-export function prefetchModuleGroup(mods: ActiveModule[]): void {
-  const seen = new Set<ActiveModule>();
-  for (const mod of mods) {
-    if (seen.has(mod)) continue;
-    seen.add(mod);
-    prefetchModule(mod);
-  }
 }
 
 export function prefetchDrawer(drawer: PrefetchableDrawer): void {

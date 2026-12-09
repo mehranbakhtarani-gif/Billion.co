@@ -244,7 +244,7 @@ runCase('6. Source architecture & security remediation contracts hold across ref
 
   const serverSrc = fs.readFileSync(path.join(root, 'server.ts'), 'utf8');
   assert.ok(serverSrc.includes('createRateLimiter'));
-  assert.ok(serverSrc.includes('inFlightFxFetch'));
+  assert.ok(serverSrc.includes('inFlightFxFetch') || serverSrc.includes('inFlightFxBySource'));
 
   const appSrc = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
   assert.ok(appSrc.includes('toggleZenTableMode,\n    togglePrivacyBlur,'));

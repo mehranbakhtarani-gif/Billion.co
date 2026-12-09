@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -23,10 +23,19 @@ import {
   formatMoney,
   formatWeight,
   getTodayShamsi,
+  normalizeDigitsToAscii,
   toPersianDigits,
 } from '../lib/format';
 import { mulQtyByIrr } from '../lib/moneyMath';
 import { computeInventoryIntelligence, ProductSmartForecast } from '../lib/smartIntelligence';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 type UrgencyFilter = 'actionable' | 'critical' | 'watchlist' | 'all';
 type CoveragePolicy = '1.5x' | '2x' | '3x' | 'days45';
@@ -102,6 +111,18 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
   const [savingRp, setSavingRp] = useState(false);
   const [showRequisitionPrint, setShowRequisitionPrint] = useState(false);
   const [requisitionNote, setRequisitionNote] = useState('');
+
+  useEffect(() => {
+    if (!showRequisitionPrint) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowRequisitionPrint(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showRequisitionPrint]);
 
   const intelMap = useMemo(
     () => computeInventoryIntelligence(products, invoices),
@@ -689,11 +710,11 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                         {isEditingRp ? (
                           <div className="inline-flex items-center gap-1">
                             <input
-                              type="number"
-                              min={0}
-                              step="any"
+                              type="text"
+                              inputMode="decimal"
+                              dir="ltr"
                               value={editingRpValue}
-                              onChange={(e) => setEditingRpValue(e.target.value)}
+                              onChange={(e) => setEditingRpValue(normalizeDigitsToAscii(e.target.value))}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') saveEditReorderPoint(p);
                                 if (e.key === 'Escape') setEditingRpId(null);
@@ -768,12 +789,12 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                       <td className="py-3 px-3 text-left">
                         <div className="inline-flex items-center gap-1.5">
                           <input
-                            type="number"
-                            min={0}
-                            step="any"
+                            type="text"
+                            inputMode="decimal"
+                            dir="ltr"
                             value={row.effectiveOrderQty}
                             onChange={(e) => {
-                              const val = Math.max(0, Number(e.target.value) || 0);
+                              const val = Math.max(0, Number(normalizeDigitsToAscii(e.target.value)) || 0);
                               setQtyOverrides((prev) => ({ ...prev, [p.id]: val }));
                             }}
                             className="w-24 px-2 py-1 text-left font-code tabular-nums font-semibold rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:border-teal-600"
@@ -816,15 +837,24 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
       </div>
 
       {/* Printable Formal Purchase Requisition Modal */}
-      {showRequisitionPrint && (
-        <div
-          className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setShowRequisitionPrint(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+      <AnimatePresence>
+        {showRequisitionPrint && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            className="fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => setShowRequisitionPrint(false)}
           >
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            >
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 no-print">
               <div>
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -852,6 +882,7 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowRequisitionPrint(false)}
+                  aria-label="بستن پیش‌نمایش درخواست خرید"
                   className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -940,9 +971,10 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                 <div className="border-t border-slate-300 pt-2">تأیید مدیر مالی</div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -95,6 +95,18 @@ export const BackupGuardianBadge: React.FC = () => {
       hasIntegrityIssue,
     };
   }, [vouchers, balanceSheet.isBalanced, lastBackupTs, reminderDays]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
   const handleSetDays = (days: number) => {
     setReminderDays(days);
@@ -214,7 +226,7 @@ export const BackupGuardianBadge: React.FC = () => {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-0 z-[74]" onClick={() => setOpen(false)} aria-hidden="true" />
           <div className="fixed inset-x-3 top-20 sm:absolute sm:inset-x-auto sm:left-0 sm:top-auto sm:mt-2 sm:w-88 z-[75] rounded-2xl bg-white dark:bg-[#151A24] border border-slate-200 dark:border-white/12 shadow-2xl text-right overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
               <div>

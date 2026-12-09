@@ -1144,31 +1144,33 @@ export const WarehouseCrmOpsView: React.FC<{
                 {printingSlip.driverName ? ` | راننده: ${printingSlip.driverName}` : ''}
                 {printingSlip.plateNumber ? ` | پلاک: ${printingSlip.plateNumber}` : ''}
               </div>
-              <table className="w-full text-xs border border-slate-300">
-                <thead className="bg-slate-100">
-                  <tr>
-                    <th className="p-2 border border-slate-300">کد کالا</th>
-                    <th className="p-2 border border-slate-300">شرح کالا</th>
-                    <th className="p-2 border border-slate-300">وزن (کیلو)</th>
-                    <th className="p-2 border border-slate-300">کارتن</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {printingSlip.items.map((it, idx) => (
-                    <tr key={idx}>
-                      <td className="p-2 border border-slate-300 font-code">{it.sku}</td>
-                      <td className="p-2 border border-slate-300">{it.productName}</td>
-                      <td className="p-2 border border-slate-300 font-code">{formatNumber(it.weightKg)}</td>
-                      <td className="p-2 border border-slate-300 font-code">{formatNumber(it.cartonCount)}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs border border-slate-300">
+                  <thead className="bg-slate-100">
+                    <tr>
+                      <th className="p-2 border border-slate-300">کد کالا</th>
+                      <th className="p-2 border border-slate-300">شرح کالا</th>
+                      <th className="p-2 border border-slate-300">وزن (کیلو)</th>
+                      <th className="p-2 border border-slate-300">کارتن</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {printingSlip.items.map((it, idx) => (
+                      <tr key={idx}>
+                        <td className="p-2 border border-slate-300 font-code">{it.sku}</td>
+                        <td className="p-2 border border-slate-300">{it.productName}</td>
+                        <td className="p-2 border border-slate-300 font-code">{formatNumber(it.weightKg)}</td>
+                        <td className="p-2 border border-slate-300 font-code">{formatNumber(it.cartonCount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div className="flex justify-end no-print">
                 <button
                   type="button"
                   onClick={() => setPrintingSlip(null)}
-                  className="px-3 py-1 rounded bg-slate-200 text-slate-800 text-xs"
+                  className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-medium cursor-pointer transition-colors"
                 >
                   بستن پیش‌نمایش چاپ
                 </button>

@@ -63,7 +63,7 @@ export const TableDensityToggle: React.FC<TableDensityToggleProps> = ({
   const isIconOnly = variant === 'icon-segmented';
 
   return (
-    <div className={`inline-flex items-center gap-1.5 shrink-0 ${className}`}>
+    <div className={`inline-flex items-center gap-1.5 shrink-0 min-w-0 max-w-full ${className}`}>
       <ScrollableSegmentedStrip
         size="sm"
         aria-label="تراکم نمایش جداول مالی"

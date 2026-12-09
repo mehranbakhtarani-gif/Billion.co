@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -11,7 +12,19 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
-import { formatMoney, getTodayShamsi, toPersianDigits } from '../lib/format';
+import {
+  formatMoney,
+  getTodayShamsi,
+  normalizeDigitsToAscii,
+  toPersianDigits,
+} from '../lib/format';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_BOTTOM_SHEET_ANIMATE,
+  MODAL_BOTTOM_SHEET_EXIT,
+  MODAL_BOTTOM_SHEET_INITIAL,
+  MODAL_SHEET_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { addIrr, mulQtyByIrr, percentOfIrr, toExactIrr } from '../lib/moneyMath';
 import { MoneyInput } from './ui/MoneyInput';
 import { SearchableSelectModal } from './ui/SearchableSelectModal';
@@ -83,7 +96,7 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
 
   const effectiveUnitPrice =
     customUnitPrice > 0 ? customUnitPrice : activeProduct?.sellPrice || 0;
-  const parsedQty = Math.max(0, Number(quantityKg) || 0);
+  const parsedQty = Math.max(0, Number(normalizeDigitsToAscii(quantityKg)) || 0);
   const subtotal =
     parsedQty > 0 && effectiveUnitPrice > 0
       ? mulQtyByIrr(parsedQty, toExactIrr(effectiveUnitPrice))
@@ -96,7 +109,17 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
       : percentOfIrr(subtotal, vatRate, true);
   const grandTotal = addIrr(subtotal, vatAmount);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isPartyModalOpen && !isProductModalOpen && !isAccountModalOpen) {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isPartyModalOpen, isProductModalOpen, isAccountModalOpen, onClose]);
 
   const handleQuickInvoiceSubmit = async () => {
     if (!activeParty) {
@@ -186,14 +209,30 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[130] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="کشوی ثبت سریع موبایلی زیر ۱۵ ثانیه"
-    >
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
-        {/* Top bar */}
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="mobile-quick-entry-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          onClick={onClose}
+          className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="کشوی ثبت سریع موبایلی زیر ۱۵ ثانیه"
+        >
+          <motion.div
+            key="mobile-quick-entry-sheet"
+            initial={MODAL_BOTTOM_SHEET_INITIAL}
+            animate={MODAL_BOTTOM_SHEET_ANIMATE}
+            exit={MODAL_BOTTOM_SHEET_EXIT}
+            transition={MODAL_SHEET_SPRING_TRANSITION}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+          >
+            {/* Top bar */}
         <div className="px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/80 dark:bg-slate-900/70">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-8 h-8 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
@@ -335,12 +374,12 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                       مقدار ({activeProduct?.unit || 'کیلوگرم'})
                     </label>
                     <input
-                      type="number"
-                      min="1"
-                      step="any"
+                      type="text"
+                      inputMode="decimal"
+                      dir="ltr"
                       value={quantityKg}
-                      onChange={(e) => setQuantityKg(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-code font-bold text-slate-900 dark:text-white"
+                      onChange={(e) => setQuantityKg(normalizeDigitsToAscii(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-code font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                   </div>
                   <div>
@@ -510,7 +549,9 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
             </span>
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

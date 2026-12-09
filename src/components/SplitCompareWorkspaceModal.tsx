@@ -1,8 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Columns2, GitCompareArrows, Users, CalendarRange, X } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
 import { computePartyLedger } from '../lib/accountingEngine';
 import { formatMoney, toPersianDigits } from '../lib/format';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 interface SplitCompareWorkspaceModalProps {
   open: boolean;
@@ -150,8 +158,6 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
     [invoices, vouchers, periodBFrom, periodBTo]
   );
 
-  if (!open) return null;
-
   const formatDeltaPct = (a: number, b: number) => {
     if (a === 0 && b === 0) return '۰٪';
     if (a === 0) return '+۱۰۰٪';
@@ -160,15 +166,30 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[78] flex items-center justify-center bg-slate-950/65 p-3 sm:p-5 overflow-y-auto no-print"
-      onClick={onClose}
-    >
-      <div
-        role="dialog" aria-modal="true" aria-label="مقایسه دوتایی" className="w-full max-w-6xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="split-compare-workspace-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[78] flex items-center justify-center bg-slate-950/65 p-3 sm:p-5 overflow-y-auto no-print"
+          onClick={onClose}
+        >
+          <motion.div
+            key="split-compare-workspace-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="مقایسه دوتایی"
+            initial={MODAL_DIALOG_INITIAL}
+            animate={MODAL_DIALOG_ANIMATE}
+            exit={MODAL_DIALOG_EXIT}
+            transition={MODAL_SPRING_TRANSITION}
+            className="w-full max-w-6xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
         <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Columns2 className="w-5 h-5 text-teal-700 dark:text-teal-400 shrink-0" />
@@ -307,7 +328,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
                           <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-2">
                             آخرین گردش‌های دفتر تفصیلی
                           </div>
-                          <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden">
+                          <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-x-auto">
                             <table className="w-full text-right text-[11px] border-collapse">
                               <thead>
                                 <tr className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-500">
@@ -486,7 +507,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
                         <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-2">
                           پرتراکنش‌ترین حساب‌های معین در این بازه
                         </div>
-                        <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-hidden">
+                        <div className="border border-slate-200/80 dark:border-slate-800 rounded-lg overflow-x-auto">
                           <table className="w-full text-right text-[11px] border-collapse">
                             <thead>
                               <tr className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-slate-500">
@@ -530,7 +551,9 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
             </>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

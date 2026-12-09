@@ -4,6 +4,14 @@ import { Button as GlisseButton, Input } from 'glisse';
 import { useAccounting } from '../context/AccountingContext';
 import { formatMoney, getTodayShamsi, toPersianDigits } from '../lib/format';
 import { MoneyInput } from './ui/MoneyInput';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DRAWER_ANIMATE,
+  MODAL_DRAWER_LEFT_EXIT,
+  MODAL_DRAWER_LEFT_INITIAL,
+  MODAL_SHEET_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 
 export type FollowupStatus = 'pending' | 'promised' | 'retry' | 'collected';
 
@@ -89,6 +97,18 @@ export const ReceivablesFollowupDrawer: React.FC<ReceivablesFollowupDrawerProps>
     }
   }, [initialPartyId, partyBalances]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   const persist = (next: CollectionFollowupItem[]) => {
     setItems(next);
     try {
@@ -112,8 +132,6 @@ export const ReceivablesFollowupDrawer: React.FC<ReceivablesFollowupDrawerProps>
       })
       .sort((a, b) => a.promiseDate.localeCompare(b.promiseDate));
   }, [items, filterMode, today]);
-
-  if (!open) return null;
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,17 +185,27 @@ export const ReceivablesFollowupDrawer: React.FC<ReceivablesFollowupDrawerProps>
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[80] bg-slate-950/55 backdrop-blur-xs flex justify-end no-print"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="پیگیری هوشمند وصول مطالبات"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl bg-white dark:bg-slate-900 h-full border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col"
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[80] bg-slate-950/55 backdrop-blur-xs flex justify-end no-print"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={MODAL_DRAWER_LEFT_INITIAL}
+            animate={MODAL_DRAWER_ANIMATE}
+            exit={MODAL_DRAWER_LEFT_EXIT}
+            transition={MODAL_SHEET_SPRING_TRANSITION}
+            role="dialog"
+            aria-modal="true"
+            aria-label="پیگیری هوشمند وصول مطالبات"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl bg-white dark:bg-slate-900 h-full border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col"
+          >
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <CalendarClock className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
@@ -420,7 +448,9 @@ export const ReceivablesFollowupDrawer: React.FC<ReceivablesFollowupDrawerProps>
             )}
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

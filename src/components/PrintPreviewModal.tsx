@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { SmoothSlider } from './ui/SmoothSlider';
 import {
   BookOpen,
@@ -462,10 +468,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="پیش‌نمایش چاپ و انتخاب صفحات"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
+          initial={MODAL_DIALOG_INITIAL}
+          animate={MODAL_DIALOG_ANIMATE}
+          exit={MODAL_DIALOG_EXIT}
+          transition={MODAL_SPRING_TRANSITION}
           className="apex-print-preview-portal fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-[2px] flex flex-col overflow-hidden"
         >
           {/* Dynamic @page rule for A4 Portrait / A4 Landscape / A5 Invoice size */}

@@ -24,6 +24,14 @@ import {
 } from 'lucide-react';
 import { Button as GlisseButton, Spinner } from 'glisse';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DRAWER_ANIMATE,
+  MODAL_DRAWER_RIGHT_EXIT,
+  MODAL_DRAWER_RIGHT_INITIAL,
+  MODAL_SHEET_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { useAccounting } from '../context/AccountingContext';
 import { useWorkspaceExtensions } from '../context/WorkspaceExtensionsContext';
 import { ActiveModule } from '../types/accounting';
@@ -461,8 +469,6 @@ export const SmartCopilotDrawer: React.FC<{
     ]
   );
 
-  if (!open) return null;
-
   const activeModuleLabel = activeModule ? MODULE_FA_LABELS[activeModule] : undefined;
   const currentSectionPrompt = activeModuleLabel
     ? `تحلیل هوشمند همین بخش (${activeModuleLabel})`
@@ -770,13 +776,32 @@ export const SmartCopilotDrawer: React.FC<{
   };
 
   return (
-    <div dir="ltr" className="fixed inset-0 z-[80] flex justify-end overflow-hidden no-print">
-      <div
-        className="flex-1 bg-slate-950/40 backdrop-blur-[1px]"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <aside dir="rtl" role="dialog" aria-modal="true" aria-label="دستیار هوشمند" className="relative z-10 w-full max-w-lg min-w-0 max-h-[100dvh] h-[100dvh] overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          dir="ltr"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[80] flex justify-end overflow-hidden no-print"
+        >
+          <div
+            className="flex-1 bg-slate-950/40 backdrop-blur-[1px]"
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.aside
+            dir="rtl"
+            initial={MODAL_DRAWER_RIGHT_INITIAL}
+            animate={MODAL_DRAWER_ANIMATE}
+            exit={MODAL_DRAWER_RIGHT_EXIT}
+            transition={MODAL_SHEET_SPRING_TRANSITION}
+            role="dialog"
+            aria-modal="true"
+            aria-label="دستیار هوشمند"
+            className="relative z-10 w-full max-w-lg min-w-0 max-h-[100dvh] h-[100dvh] overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl"
+          >
         {/* Header + Hybrid Mode Switcher */}
         <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -1243,7 +1268,9 @@ export const SmartCopilotDrawer: React.FC<{
             ارسال
           </GlisseButton>
         </form>
-      </aside>
-    </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

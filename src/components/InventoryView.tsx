@@ -58,7 +58,14 @@ import { PriceListBuilderModal } from './PriceListBuilderModal';
 import { SmartReorderDashboard } from './SmartReorderDashboard';
 import { TableFocusWrapper } from './TableFocusWrapper';
 import { usePinnedRows } from '../hooks/usePinnedRows';
-import { LayoutGroup, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import { FILTER_PILL_SPRING } from '../lib/tableMotion';
 import { AnimatedFilterPanel } from './ui/AnimatedFilterPanel';
 
@@ -337,6 +344,20 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
     else if (initialIntent === 'reorder-alerts') setInventoryMode('reorder');
     clearIntent?.();
   }, [initialIntent, clearIntent]);
+
+  useEffect(() => {
+    if (!showPriceModal && !showFullKardexModal && !showImportModal && !barcodeProduct) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (barcodeProduct) setBarcodeProduct(null);
+      else if (showImportModal) setShowImportModal(false);
+      else if (showFullKardexModal) setShowFullKardexModal(false);
+      else if (showPriceModal) setShowPriceModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPriceModal, showFullKardexModal, showImportModal, barcodeProduct]);
 
   const warehouses = useMemo(
     () => Array.from(new Set(products.map((p) => p.warehouse))),
@@ -2422,26 +2443,47 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
       )}
 
       {/* Bulk Price Update Modal */}
-      {showPriceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              await bulkUpdateProductPrices(
-                filtered.map((p) => p.id),
-                priceTarget,
-                pricePercent
-              );
-              setShowPriceModal(false);
-            }}
-            className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs"
+      <AnimatePresence>
+        {showPriceModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setShowPriceModal(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="تغییر گروهی نرخ کالاها"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
           >
+            <motion.form
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await bulkUpdateProductPrices(
+                  filtered.map((p) => p.id),
+                  priceTarget,
+                  pricePercent
+                );
+                setShowPriceModal(false);
+              }}
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs"
+            >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 تغییر گروهی نرخ کیلوگرم نخ‌ها ({toPersianDigits(filtered.length)} قلم)
               </h3>
-              <button type="button" onClick={() => setShowPriceModal(false)}>
-                <X className="w-4 h-4 text-slate-500" />
+              <button
+                type="button"
+                aria-label="بستن"
+                onClick={() => setShowPriceModal(false)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="space-y-3">
@@ -2487,14 +2529,33 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 اعمال تغییر نرخ گروهی
               </button>
             </div>
-          </form>
-        </div>
-      )}
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Authentic Holoo 4-Section Weighted-Average Kardex Modal */}
-      {showFullKardexModal && selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-6xl max-h-[92dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl text-xs print-container">
+      <AnimatePresence>
+        {showFullKardexModal && selectedProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setShowFullKardexModal(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="کاردکس ۴بخشی کالا"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/65 p-3 sm:p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-6xl max-h-[92dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl text-xs print-container"
+            >
             <div className="px-5 py-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -2557,8 +2618,9 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 </button>
                 <button
                   type="button"
+                  aria-label="بستن کاردکس"
                   onClick={() => setShowFullKardexModal(false)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2638,14 +2700,33 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Holoo Apex 9.6 Bulk Excel / CSV Product Import Modal */}
-      {showImportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs shadow-2xl">
+      <AnimatePresence>
+        {showImportModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setShowImportModal(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="ورود گروهی کالا از اکسل"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs shadow-2xl"
+            >
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
@@ -2653,8 +2734,13 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                   ورود گروهی کالا از فایل اکسل / CSV
                 </h3>
               </div>
-              <button type="button" onClick={() => setShowImportModal(false)}>
-                <X className="w-4 h-4 text-slate-500" />
+              <button
+                type="button"
+                aria-label="بستن"
+                onClick={() => setShowImportModal(false)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -2776,15 +2862,34 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Holoo Apex 9.6 Printable Barcode Label Modal */}
-      {barcodeProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs shadow-2xl print-container">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 no-print">
+      <AnimatePresence>
+        {barcodeProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setBarcodeProduct(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="طراحی و چاپ لیبل بارکد"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
+          >
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-xs shadow-2xl print-container"
+            >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 no-print">
               <div className="flex items-center gap-2">
                 <Barcode className="w-4 h-4 text-teal-700 dark:text-teal-400" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -2804,15 +2909,16 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>چاپ لیبل</span>
                 </button>
                 <button
                   type="button"
+                  aria-label="بستن"
                   onClick={() => setBarcodeProduct(null)}
-                  className="p-1 text-slate-500"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2871,9 +2977,10 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                 </div>
               );
             })()}
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {showPriceListBuilder && (
         <PriceListBuilderModal
           open={showPriceListBuilder}

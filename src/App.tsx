@@ -295,6 +295,80 @@ export default function App() {
     return window.innerWidth < 768;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileDrawerPanelRef = useRef<HTMLDivElement | null>(null);
+  const mobileDrawerTouchRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    lastDeltaX: number;
+    axisLocked: 'x' | 'y' | null;
+  } | null>(null);
+
+  useEffect(() => {
+    const panel = mobileDrawerPanelRef.current;
+    if (!panel) return;
+    panel.removeAttribute('data-dragging');
+    panel.style.transform = '';
+  }, [mobileMenuOpen]);
+
+  const handleMobileDrawerTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (!mobileMenuOpen || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    mobileDrawerTouchRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: performance.now(),
+      lastDeltaX: 0,
+      axisLocked: null,
+    };
+  }, [mobileMenuOpen]);
+
+  const handleMobileDrawerTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const state = mobileDrawerTouchRef.current;
+    const panel = mobileDrawerPanelRef.current;
+    if (!state || !panel || e.touches.length !== 1) return;
+
+    const touch = e.touches[0];
+    const deltaX = touch.clientX - state.startX;
+    const deltaY = touch.clientY - state.startY;
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+
+    if (state.axisLocked === null) {
+      if (absX < 8 && absY < 8) return;
+      if (deltaX > 8 && absX > absY * 1.15) {
+        state.axisLocked = 'x';
+        panel.setAttribute('data-dragging', 'true');
+      } else {
+        state.axisLocked = 'y';
+        return;
+      }
+    }
+
+    if (state.axisLocked !== 'x') return;
+    const clampedX = Math.max(0, deltaX);
+    state.lastDeltaX = clampedX;
+    panel.style.transform = `translate3d(${clampedX}px, 0, 0)`;
+  }, []);
+
+  const handleMobileDrawerTouchEnd = useCallback(() => {
+    const state = mobileDrawerTouchRef.current;
+    const panel = mobileDrawerPanelRef.current;
+    mobileDrawerTouchRef.current = null;
+    if (!state || !panel) return;
+
+    const wasHorizontal = state.axisLocked === 'x';
+    const draggedX = state.lastDeltaX;
+    const elapsed = Math.max(1, performance.now() - state.startTime);
+    const velocity = draggedX / elapsed;
+
+    panel.removeAttribute('data-dragging');
+    panel.style.transform = '';
+
+    if (wasHorizontal && (draggedX > 64 || (draggedX > 28 && velocity > 0.45))) {
+      setMobileMenuOpen(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -1015,8 +1089,19 @@ export default function App() {
     workspace: true,
   });
 
+  const [mobileOpenSectionGroups, setMobileOpenSectionGroups] = useState<Record<string, boolean>>({
+    analytics: false,
+    finance: false,
+    commerce: false,
+    workspace: false,
+  });
+
   const toggleSectionGroup = useCallback((groupId: string) => {
     setOpenSectionGroups((prev) => ({ ...prev, [groupId]: !(prev[groupId] ?? true) }));
+  }, []);
+
+  const toggleMobileSectionGroup = useCallback((groupId: string) => {
+    setMobileOpenSectionGroups((prev) => ({ ...prev, [groupId]: !(prev[groupId] ?? false) }));
   }, []);
 
   const renderFlatSidebarNav = (layoutPrefix: string, isMobile = false) => (
@@ -1123,6 +1208,98 @@ export default function App() {
         })}
       </div>
     </LayoutGroup>
+  );
+
+  const renderMobileDrawerNav = () => (
+    <div className="space-y-2">
+      {VIDEO_SIDEBAR_SECTIONS.map((group) => {
+        const isOpen = mobileOpenSectionGroups[group.id] ?? false;
+        return (
+          <div key={group.id} className="space-y-0.5">
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? undefined : -1}
+              aria-expanded={isOpen}
+              aria-controls={`mobile-menu-group-${group.id}`}
+              onClick={() => toggleMobileSectionGroup(group.id)}
+              className="w-full min-h-[32px] px-2 py-1 rounded-lg flex items-center justify-between text-[10px] font-bold tracking-[0.03em] text-slate-500 dark:text-[#788DB8] hover:text-slate-700 dark:hover:text-[#A5BCFF] active:bg-slate-200/60 dark:active:bg-white/[0.06] transition-colors cursor-pointer select-none touch-manipulation"
+            >
+              <span>{group.title}</span>
+              <ChevronDown
+                className={`w-3 h-3 opacity-70 transition-transform duration-200 ${
+                  isOpen ? 'rotate-0' : 'rotate-90'
+                }`}
+              />
+            </button>
+            <div
+              id={`mobile-menu-group-${group.id}`}
+              data-open={isOpen ? 'true' : 'false'}
+              aria-hidden={!isOpen}
+              className="apex-mobile-accordion"
+            >
+              <div className="apex-mobile-accordion-inner space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isSidebarItemActive(item);
+                  const badge = getSidebarItemBadge(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      tabIndex={mobileMenuOpen && isOpen ? undefined : -1}
+                      onTouchStart={() => prefetchModule(item.module)}
+                      onMouseEnter={() => prefetchModule(item.module)}
+                      onFocus={() => prefetchModule(item.module)}
+                      onClick={() => navigate(item.module, item.intent, item.subKey)}
+                      className={`group relative w-full min-h-[34px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] transition-transform duration-100 active:scale-[0.985] cursor-pointer touch-manipulation ${
+                        active
+                          ? 'bg-[#E4ECFF] dark:bg-[#3B66F5]/20 border border-[#3B66F5]/25 dark:border-[#4E78FF]/35 text-[#2554EB] dark:text-white font-semibold'
+                          : 'border border-transparent text-slate-600 dark:text-[#96A8CC] active:bg-slate-200/70 dark:active:bg-white/[0.08] hover:bg-slate-200/55 dark:hover:bg-white/[0.045] hover:text-[#0F172A] dark:hover:text-white font-medium'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-0 top-1/2 -translate-y-1/2 w-[2.5px] h-3.5 rounded-l-full bg-[#3B66F5] dark:bg-[#628BFF]"
+                        />
+                      )}
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            active
+                              ? 'text-[#2554EB] dark:text-[#7FA2FF]'
+                              : 'text-slate-500 dark:text-[#667AA3]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="flex items-center gap-1 shrink-0">
+                        {badge > 0 ? (
+                          <span
+                            className={`font-code tabular-nums text-[9.5px] font-bold px-1.5 py-0.5 rounded-md leading-none ${
+                              active
+                                ? 'bg-[#3B66F5] text-white'
+                                : 'bg-[#3B66F5]/12 dark:bg-[#3B66F5]/20 text-[#2554EB] dark:text-[#8CA8FF]'
+                            }`}
+                          >
+                            {toPersianDigits(badge)}
+                          </span>
+                        ) : item.dotAccent ? (
+                          <span
+                            aria-hidden="true"
+                            className="w-1.5 h-1.5 rounded-full bg-[#3B66F5] dark:bg-[#628BFF]"
+                          />
+                        ) : null}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 
   const breadcrumbText = getBreadcrumbLabel(activeModule, activeSubKey);
@@ -1461,132 +1638,135 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Slide-Over Full Menu Drawer for Viewports < 768px (GPU transform, zero dashboard reflow) */}
-      <AnimatePresence>
-      {mobileMenuOpen && (
-        <motion.div
-          key="mobile-drawer-overlay"
-          className={`fixed inset-0 ${Z_LAYER.modalOverlay} md:hidden flex no-print`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      {/* Slide-Over Full Menu Drawer for Viewports < 768px (Always-mounted GPU CSS transitions + instant touch swipe-to-close) */}
+      <div
+        role="dialog"
+        aria-modal={mobileMenuOpen ? 'true' : undefined}
+        aria-hidden={!mobileMenuOpen}
+        aria-label="منوی ناوبری موبایل"
+        data-open={mobileMenuOpen ? 'true' : 'false'}
+        className={`apex-mobile-drawer-overlay fixed inset-0 ${Z_LAYER.modalOverlay} md:hidden flex no-print`}
+      >
+        <div
+          ref={mobileDrawerPanelRef}
+          onTouchStart={handleMobileDrawerTouchStart}
+          onTouchMove={handleMobileDrawerTouchMove}
+          onTouchEnd={handleMobileDrawerTouchEnd}
+          onTouchCancel={handleMobileDrawerTouchEnd}
+          className="apex-mobile-drawer-panel w-60 sm:w-64 max-w-[72vw] bg-[#F6F9FF] dark:bg-[#080E21] h-full border-l border-[#E2EAF7] dark:border-[#1A2748] flex flex-col shadow-2xl"
         >
-          <motion.div
-            className="w-68 max-w-[82vw] bg-[#F6F9FF] dark:bg-[#080E21] h-full border-l border-[#E2EAF7] dark:border-[#1A2748] flex flex-col shadow-2xl"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 36, mass: 0.85 }}
-          >
-            <div className="h-14 px-3.5 flex items-center justify-between gap-2 border-b border-[#E2EAF7] dark:border-[#1A2748]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4F78FF] via-[#3B66F5] to-[#2348D6] flex items-center justify-center text-white font-black text-sm shadow-md shadow-[#3B66F5]/30 shrink-0">
-                  B
+          <div className="h-14 px-3 flex items-center justify-between gap-2 border-b border-[#E2EAF7] dark:border-[#1A2748] shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4F78FF] via-[#3B66F5] to-[#2348D6] flex items-center justify-center text-white font-black text-sm shadow-md shadow-[#3B66F5]/30 shrink-0">
+                B
+              </div>
+              <div className="min-w-0">
+                <div className="font-extrabold text-sm text-[#0F172A] dark:text-white leading-tight truncate">
+                  Billion
                 </div>
-                <div className="min-w-0">
-                  <div className="font-extrabold text-sm text-[#0F172A] dark:text-white leading-tight truncate">
-                    Billion
-                  </div>
-                  <div className="text-[10px] text-slate-500 dark:text-[#667AA3] font-code truncate">
-                    Billion.co · {toPersianDigits(profile.fiscalYear)}
-                  </div>
+                <div className="text-[10px] text-slate-500 dark:text-[#667AA3] font-code truncate">
+                  Billion.co · {toPersianDigits(profile.fiscalYear)}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#243663] bg-white/80 dark:bg-[#101A36] text-[11px] font-semibold text-slate-600 dark:text-[#A8BEED] hover:text-[#2554EB] dark:hover:text-white cursor-pointer shrink-0"
-                aria-label="بستن منو"
-              >
-                <X className="w-3.5 h-3.5 shrink-0" />
-                <span>بستن</span>
-              </button>
             </div>
-            <nav className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-3">
-              {renderFlatSidebarNav('mobile', true)}
-            </nav>
-            <div className="p-3 border-t border-[#E2EAF7] dark:border-[#1A2748] bg-[#EFF4FD]/75 dark:bg-[#070C1C]/90 space-y-2.5">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={cycleThemeMode}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2 text-[11px] font-semibold rounded-xl border border-slate-200 dark:border-[#1E2E54] bg-white dark:bg-[#0D1630] text-slate-700 dark:text-slate-200 cursor-pointer"
-                  aria-label="تغییر پوسته"
-                >
-                  {themeMode === 'dark' ? (
-                    <Moon className="w-3.5 h-3.5 text-[#7FA2FF]" />
-                  ) : themeMode === 'paper' ? (
-                    <BookOpen className="w-3.5 h-3.5 text-amber-700" />
-                  ) : (
-                    <Sun className="w-3.5 h-3.5 text-amber-500" />
-                  )}
-                  <span>
-                    {themeMode === 'dark' ? 'تاریک' : themeMode === 'paper' ? 'کاغذی' : 'روشن'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrencyUnit(profile.currencyUnit === 'IRT' ? 'IRR' : 'IRT')}
-                  className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 text-[11px] font-semibold rounded-xl border border-slate-200 dark:border-[#1E2E54] bg-white dark:bg-[#0D1630] text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  <span>واحد: {profile.currencyUnit === 'IRT' ? 'تومان' : 'ریال'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAudioEnabled(!audioEnabled)}
-                  className="p-2 rounded-xl border border-slate-200 dark:border-[#1E2E54] bg-white dark:bg-[#0D1630] text-slate-600 dark:text-slate-300 cursor-pointer"
-                  aria-label={audioEnabled ? 'قطع صدای برنامه' : 'وصل صدای برنامه'}
-                >
-                  {audioEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                </button>
-              </div>
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? undefined : -1}
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-1 px-2 min-h-[34px] py-1 rounded-xl border border-slate-200 dark:border-[#243663] bg-white/80 dark:bg-[#101A36] text-[11px] font-semibold text-slate-600 dark:text-[#A8BEED] hover:text-[#2554EB] dark:hover:text-white active:scale-95 transition-transform cursor-pointer shrink-0 touch-manipulation"
+              aria-label="بستن منو"
+            >
+              <X className="w-3.5 h-3.5 shrink-0" />
+              <span>بستن</span>
+            </button>
+          </div>
+          <nav className="apex-mobile-drawer-scroll flex-1 min-h-0 overflow-y-auto p-2.5">
+            {renderMobileDrawerNav()}
+          </nav>
+          <div className="p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] border-t border-[#E2EAF7] dark:border-[#1A2748] bg-[#EFF4FD]/90 dark:bg-[#070C1C]/95 space-y-2 shrink-0">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  navigate('settings', 'rbac', 'tool-rbac');
-                }}
-                className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/[0.05] transition-colors text-right cursor-pointer"
+                tabIndex={mobileMenuOpen ? undefined : -1}
+                onClick={cycleThemeMode}
+                className="flex-1 min-w-0 min-h-[36px] inline-flex items-center justify-center gap-1 py-1.5 px-1.5 text-[11px] font-semibold rounded-xl border border-slate-200 dark:border-[#1E2E54] bg-white dark:bg-[#0D1630] text-slate-700 dark:text-slate-200 active:scale-95 transition-transform cursor-pointer whitespace-nowrap touch-manipulation"
+                aria-label="تغییر پوسته"
               >
-                <span className="block w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#3B66F5]/25 shrink-0">
-                  {profile.profilePhotoData && !avatarError ? (
-                    <img
-                      src={profile.profilePhotoData}
-                      alt={activeOperator.fullName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : !avatarError ? (
-                    <img
-                      src={financeDirectorAvatar}
-                      alt={activeOperator.fullName}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="w-full h-full bg-[#3B66F5] text-white flex items-center justify-center text-xs font-bold">
-                      {activeOperator.fullName.slice(0, 1)}
-                    </span>
-                  )}
+                {themeMode === 'dark' ? (
+                  <Moon className="w-3.5 h-3.5 text-[#7FA2FF] shrink-0" />
+                ) : themeMode === 'paper' ? (
+                  <BookOpen className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                ) : (
+                  <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                )}
+                <span className="truncate">
+                  {themeMode === 'dark' ? 'تاریک' : themeMode === 'paper' ? 'کاغذی' : 'روشن'}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-[#0F172A] dark:text-white truncate leading-tight">
-                    {activeOperator.fullName}
-                  </div>
-                  <div className="text-[10.5px] text-slate-500 dark:text-[#667AA3] truncate mt-0.5">
-                    {RBAC_ROLE_LABELS[activeOperator.role].split('(')[0].trim()}
-                  </div>
-                </div>
+              </button>
+              <button
+                type="button"
+                tabIndex={mobileMenuOpen ? undefined : -1}
+                onClick={() => setCurrencyUnit(profile.currencyUnit === 'IRT' ? 'IRR' : 'IRT')}
+                className="flex-1 min-w-0 min-h-[36px] inline-flex items-center justify-center gap-1 py-1.5 px-1.5 text-[11px] font-semibold rounded-xl border border-slate-200 dark:border-[#1E2E54] bg-white dark:bg-[#0D1630] text-slate-700 dark:text-slate-200 active:scale-95 transition-transform cursor-pointer whitespace-nowrap touch-manipulation"
+              >
+                <span className="truncate">واحد: {profile.currencyUnit === 'IRT' ? 'تومان' : 'ریال'}</span>
+              </button>
+              <button
+                type="button"
+                tabIndex={mobileMenuOpen ? undefined : -1}
+                onClick={() => setAudioEnabled(!audioEnabled)}
+                className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 dark:border-[#1E2E54] bg-white dark:bg-[#0D1630] text-slate-600 dark:text-slate-300 active:scale-95 transition-transform cursor-pointer touch-manipulation"
+                aria-label={audioEnabled ? 'قطع صدای برنامه' : 'وصل صدای برنامه'}
+              >
+                {audioEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
               </button>
             </div>
-          </motion.div>
-          <div
-            className="flex-1 bg-slate-950/55 backdrop-blur-[2px]"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-        </motion.div>
-      )}
-      </AnimatePresence>
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? undefined : -1}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate('settings', 'rbac', 'tool-rbac');
+              }}
+              className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/[0.05] active:scale-[0.985] transition-transform text-right cursor-pointer touch-manipulation"
+            >
+              <span className="block w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#3B66F5]/25 shrink-0">
+                {profile.profilePhotoData && !avatarError ? (
+                  <img
+                    src={profile.profilePhotoData}
+                    alt={activeOperator.fullName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : !avatarError ? (
+                  <img
+                    src={financeDirectorAvatar}
+                    alt={activeOperator.fullName}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="w-full h-full bg-[#3B66F5] text-white flex items-center justify-center text-xs font-bold">
+                    {activeOperator.fullName.slice(0, 1)}
+                  </span>
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-[#0F172A] dark:text-white truncate leading-tight">
+                  {activeOperator.fullName}
+                </div>
+                <div className="text-[10.5px] text-slate-500 dark:text-[#667AA3] truncate mt-0.5">
+                  {RBAC_ROLE_LABELS[activeOperator.role].split('(')[0].trim()}
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="apex-mobile-drawer-backdrop flex-1 bg-slate-950/55"
+          onPointerDown={() => setMobileMenuOpen(false)}
+        />
+      </div>
 
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden relative">
@@ -1604,7 +1784,7 @@ export default function App() {
           data-bar-glass={topBarPrefs.glassStyle}
           className={`relative ${Z_LAYER.headerBar} mt-0 min-w-0 ${
             topBarPrefs.compactBar ? 'h-12' : 'h-14'
-          } px-3 sm:px-5 ${
+          } px-2.5 sm:px-5 ${
             topBarPrefs.showTabsBar || topBarPrefs.showBreadcrumbBar
               ? 'border-b border-slate-200/70 dark:border-slate-800/70'
               : ''
@@ -1856,7 +2036,7 @@ export default function App() {
                 }
                 aria-label="مخفی‌سازی سریع مبالغ مالی"
                 aria-pressed={privacyBlur}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
                   privacyBlur
                     ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/50'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08]'
@@ -1944,7 +2124,7 @@ export default function App() {
                 title="ابزارهای سریع و شخصی‌سازی دکمه‌های نوار بالا"
                 aria-label="ابزارهای سریع و شخصی‌سازی نوار بالا"
                 aria-expanded={showToolsMenu}
-                className={`relative h-9 w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                className={`relative h-8 w-8 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer shrink-0 ${
                   showToolsMenu
                     ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/40'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-white/55 dark:hover:bg-white/[0.08]'
@@ -2495,7 +2675,7 @@ export default function App() {
                 title={`${activeOperator.fullName} — حساب کاربری و تنظیمات`}
                 aria-label="منوی حساب کاربری"
                 aria-expanded={showAccountMenu}
-                className="h-9 pl-2 pr-1 min-w-0 inline-flex items-center gap-2 rounded-full hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="h-8 sm:h-9 pl-1.5 sm:pl-2 pr-1 min-w-0 inline-flex items-center gap-2 rounded-full hover:bg-white/55 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               >
                 <span className="block w-7 h-7 shrink-0">
                   {profile.profilePhotoData && !avatarError ? (
@@ -2649,13 +2829,13 @@ export default function App() {
           onScroll={() => {
             if (hoveredSlimTip) setHoveredSlimTip(null);
           }}
-          className={`apex-autohide-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain px-3 sm:px-4 lg:px-6 pt-3.5 scroll-pt-4 pb-32 sm:pb-36 md:pb-6 ${
+          className={`apex-autohide-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-clip overscroll-y-contain px-3 sm:px-4 lg:px-6 pt-3.5 scroll-pt-4 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:pb-36 md:pb-6 ${
             zenTableMode ? 'max-w-none' : 'max-w-[1440px]'
           } w-full mx-auto focus:outline-none`}
         >
           <div
             key={activeModule === 'dashboard' && activeSubKey === 'dash-analytics' ? 'dashboard:analytics' : activeModule}
-            className="apex-module-enter"
+            className="apex-module-enter min-w-0 max-w-full"
           >
             <Suspense fallback={<ModuleSkeletonFallback activeModule={activeModule} />}>
                 {activeModule === 'dashboard' && (

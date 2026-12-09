@@ -237,12 +237,6 @@ export function saveOfflineAiWeights(weights: LocalSlmModelWeights): void {
   }
 }
 
-export function resetOfflineAiWeights(): LocalSlmModelWeights {
-  const fresh = cloneWeights(DEFAULT_OFFLINE_AI_WEIGHTS);
-  saveOfflineAiWeights(fresh);
-  return fresh;
-}
-
 /**
  * Normalizes Persian/Arabic characters and converts Persian/Arabic digits to ASCII.
  */

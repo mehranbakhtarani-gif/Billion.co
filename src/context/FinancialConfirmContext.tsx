@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ShieldAlert, X } from 'lucide-react';
 import {
@@ -45,20 +45,11 @@ export function requestFinancialConfirm(options: FinancialConfirmOptions): Promi
 
 const FinancialConfirmContext = createContext<ConfirmFn>(requestFinancialConfirm);
 
-export function useFinancialConfirm(): ConfirmFn {
-  return useContext(FinancialConfirmContext);
-}
-
 export const FinancialConfirmProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [pending, setPending] = useState<PendingConfirmState | null>(null);
   const queueRef = useRef<PendingConfirmState[]>([]);
   const confirmBtnRef = useRef<HTMLButtonElement | null>(null);
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  const openNext = useCallback(() => {
-    const next = queueRef.current.shift() || null;
-    setPending(next);
-  }, []);
 
   const confirm = useCallback<ConfirmFn>((options) => {
     return new Promise<boolean>((resolve) => {
@@ -116,16 +107,14 @@ export const FinancialConfirmProvider: React.FC<{ children: React.ReactNode }> =
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [pending, settle]);
 
-  // Ensure openNext stays referenced cleanly for unmount cancellation
   useEffect(() => {
     return () => {
       for (const item of queueRef.current) {
         item.resolve(false);
       }
       queueRef.current = [];
-      void openNext;
     };
-  }, [openNext]);
+  }, []);
 
   const tone = pending?.options.tone ?? (pending?.options.irreversible ? 'danger' : 'warning');
 

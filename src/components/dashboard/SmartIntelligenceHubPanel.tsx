@@ -11,7 +11,6 @@ import {
 } from 'recharts';
 import {
   AlertTriangle,
-  ArrowLeft,
   Check,
   CheckCircle2,
   Copy,
@@ -20,16 +19,13 @@ import {
   RotateCcw,
   ScanLine,
   ShieldCheck,
-  Sliders,
-  Sparkles,
   Trash2,
   Zap,
 } from 'lucide-react';
-import type { ActiveModule, CurrencyUnit } from '../../types/accounting';
+import type { CurrencyUnit } from '../../types/accounting';
 import { formatCompactMoney, formatMoney, toPersianDigits } from '../../lib/format';
 import {
   type DebtorReminderItem,
-  type ExecutiveBriefingPriority,
   runWhatIfSimulation,
   type SmartAutomationRule,
   type SmartRuleKind,
@@ -39,122 +35,7 @@ import {
 import type { Cheque, ImportDossier } from '../../types/accounting';
 
 /* ============================================================================
- * 1. COMPACT EXECUTIVE SMART BRIEFING STRIP (خلاصه اجرایی هوشمند امروز)
- * ========================================================================== */
-
-interface ExecutiveBriefingStripProps {
-  priorities: ExecutiveBriefingPriority[];
-  activeTriggersCount: number;
-  onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
-  onOpenIntelligenceTab: () => void;
-  onOpenVisionScanner: () => void;
-}
-
-export const ExecutiveBriefingStrip: React.FC<ExecutiveBriefingStripProps> = ({
-  priorities,
-  activeTriggersCount,
-  onNavigate,
-  onOpenIntelligenceTab,
-  onOpenVisionScanner,
-}) => {
-  const handlePriorityAction = (p: ExecutiveBriefingPriority) => {
-    if (p.actionTarget.type === 'open_intelligence') {
-      onOpenIntelligenceTab();
-    } else if (p.actionTarget.type === 'open_vision_scanner') {
-      onOpenVisionScanner();
-    } else {
-      onNavigate(p.actionTarget.module, p.actionTarget.intent, p.actionTarget.subKey);
-    }
-  };
-
-  return (
-    <section
-      aria-label="خلاصه اجرایی هوشمند امروز"
-      className="bg-white dark:bg-[#151A24] rounded-2xl border border-slate-200/80 dark:border-white/[0.07] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.05)] p-4 sm:p-5 space-y-3.5"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-            خلاصه اجرایی هوشمند امروز
-          </h2>
-          <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">
-            ·
-          </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {activeTriggersCount > 0
-              ? `${toPersianDigits(activeTriggersCount)} قانون اتوماسیون فعال آماده اجرا`
-              : 'پایش زنده نقدینگی، ممیزی اسناد و انبار'}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenVisionScanner}
-            className="min-h-8 py-1 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900 hover:border-indigo-300 dark:hover:border-indigo-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-          >
-            <ScanLine className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span>اسکن هوشمند سند (OCR)</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenIntelligenceTab}
-            className="min-h-8 py-1 px-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-xs font-semibold text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-          >
-            <Sliders className="w-3.5 h-3.5 shrink-0" />
-            <span>شبیه‌ساز و موتور قوانین</span>
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {priorities.map((item) => {
-          const severityTone =
-            item.severity === 'critical'
-              ? 'text-rose-600 dark:text-rose-400'
-              : item.severity === 'warning'
-                ? 'text-amber-700 dark:text-amber-400'
-                : 'text-emerald-600 dark:text-emerald-400';
-
-          return (
-            <div
-              key={item.id}
-              className="rounded-xl border border-slate-200/75 dark:border-slate-800/80 bg-slate-50/55 dark:bg-slate-950/40 p-3.5 flex flex-col justify-between gap-2.5"
-            >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-slate-900 dark:text-slate-100 truncate">
-                    {item.title}
-                  </span>
-                  <span className={`font-code tabular-nums font-extrabold whitespace-nowrap shrink-0 ${severityTone}`}>
-                    {item.metricText}
-                  </span>
-                </div>
-                <p className="text-[11.5px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {item.summary}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handlePriorityAction(item)}
-                className="text-[11.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 w-fit cursor-pointer"
-              >
-                <span>{item.actionLabel}</span>
-                <ArrowLeft className="w-3 h-3" />
-              </button>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-};
-
-/* ============================================================================
- * 2. SMART INTELLIGENCE HUB PANEL (شبیه‌ساز «چه می‌شود اگر؟» + موتور قوانین هوشمند)
+ * SMART INTELLIGENCE HUB PANEL (شبیه‌ساز «چه می‌شود اگر؟» + موتور قوانین هوشمند)
  * ========================================================================== */
 
 interface SmartIntelligenceHubPanelProps {

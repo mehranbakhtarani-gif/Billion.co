@@ -17,10 +17,6 @@ export interface SmartSearchOption {
   keywords?: string;
 }
 
-export function normalizeSearchText(input: string): string {
-  return normalizeFuzzyText(input);
-}
-
 const MatchHighlight: React.FC<{ text: string; query: string }> = ({ text, query }) => {
   const segs = useMemo(() => getHighlightSegments(text, query), [text, query]);
   return (

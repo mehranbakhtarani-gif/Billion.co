@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import {
+  MODAL_BACKDROP_TRANSITION,
+  MODAL_DIALOG_ANIMATE,
+  MODAL_DIALOG_EXIT,
+  MODAL_DIALOG_INITIAL,
+  MODAL_SPRING_TRANSITION,
+} from '../lib/modalMotion';
 import {
   CalendarClock,
   Columns2,
@@ -64,7 +72,6 @@ import { TableFocusWrapper } from './TableFocusWrapper';
 import { SplitCompareWorkspaceModal } from './SplitCompareWorkspaceModal';
 import { PartyLedgerDrawer } from './PartyLedgerDrawer';
 import { EmptyState } from './ui/EmptyState';
-import { LayoutGroup, motion } from 'framer-motion';
 import { FILTER_PILL_SPRING } from '../lib/tableMotion';
 
 const PARTY_LABELS: Record<PartyType, string> = {
@@ -200,6 +207,18 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
       clearIntent?.();
     }
   }, [initialIntent, clearIntent]);
+
+  useEffect(() => {
+    if (!statementParty && !showCommissionModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (statementParty) setStatementParty(null);
+      else if (showCommissionModal) setShowCommissionModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [statementParty, showCommissionModal]);
 
   const partySearchOptions: FuzzyTableOption[] = useMemo(
     () =>
@@ -1251,10 +1270,30 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
       </TableFocusWrapper>
 
       {/* Printable Party Subsidiary Ledger Statement Modal */}
-      {statementParty && typeof document !== 'undefined' && createPortal(
-        <div dir="rtl" className="apex-invoice-print-portal fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5 print-container">
-            <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {statementParty && (
+            <motion.div
+              dir="rtl"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={MODAL_BACKDROP_TRANSITION}
+              role="dialog"
+              aria-modal="true"
+              aria-label="صورتحساب تفصیلی طرف‌حساب"
+              onClick={() => setStatementParty(null)}
+              className="apex-invoice-print-portal fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto"
+            >
+              <motion.div
+                initial={MODAL_DIALOG_INITIAL}
+                animate={MODAL_DIALOG_ANIMATE}
+                exit={MODAL_DIALOG_EXIT}
+                transition={MODAL_SPRING_TRANSITION}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5 print-container"
+              >
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
                 <h3 className="text-base font-bold">
                   صورتحساب تفصیلی طرف‌حساب — {statementParty.name}
@@ -1275,8 +1314,10 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                   نمایش گردش حساب چک‌ها (۱۰۳/۳۰۲)
                 </label>
                 <button
+                  type="button"
+                  aria-label="بستن صورتحساب"
                   onClick={() => setStatementParty(null)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1407,8 +1448,10 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                 </button>
               </div>
             </div>
-          </div>
-        </div>,
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
         document.body
       )}
 
@@ -1429,33 +1472,44 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
         />
       )}
 
-      {showCommissionModal && (
-        <div
-          className="fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setShowCommissionModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-6xl max-h-[90vh] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+      <AnimatePresence>
+        {showCommissionModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            className="fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => setShowCommissionModal(false)}
           >
-            <div className="px-5 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div className="text-sm font-bold text-slate-900 dark:text-white">
-                تسویه پورسانت بازاریابان بر اساس وصول واقعی
+            <motion.div
+              initial={MODAL_DIALOG_INITIAL}
+              animate={MODAL_DIALOG_ANIMATE}
+              exit={MODAL_DIALOG_EXIT}
+              transition={MODAL_SPRING_TRANSITION}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-6xl max-h-[90vh] bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            >
+              <div className="px-5 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                  تسویه پورسانت بازاریابان بر اساس وصول واقعی
+                </div>
+                <button
+                  type="button"
+                  aria-label="بستن پنجره پورسانت بازاریابان"
+                  onClick={() => setShowCommissionModal(false)}
+                  className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowCommissionModal(false)}
-                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 overflow-y-auto">
-              <BrokerCommissionSettlementPanel compactModal />
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="p-4 overflow-y-auto">
+                <BrokerCommissionSettlementPanel compactModal />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <SplitCompareWorkspaceModal
         open={showSplitCompare}

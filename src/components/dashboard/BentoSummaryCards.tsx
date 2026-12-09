@@ -1,5 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
-import { LayoutGroup, motion, type Variants } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import { motion, type Variants } from 'framer-motion';
 import {
   closestCenter,
   defaultDropAnimationSideEffects,
@@ -21,7 +22,14 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Maximize2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  GripVertical,
+  Maximize2,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react';
 import type { DashboardKpiCardId } from '../../lib/dashboardLayout';
 import { BentoKpiCardSkeleton } from './DashboardCardSkeletons';
 import { AnimatedMetricValue } from '../ui/AnimatedMetricValue';
@@ -38,6 +46,7 @@ export interface BentoSummaryCardItem {
   badgeText: string;
   tone: SparklineTone;
   amountAccent?: 'default' | 'indigo' | 'emerald' | 'coral';
+  surfaceToneClass?: string;
   subtext?: string;
   sparkline: number[];
   /** Optional prior-period sparkline points for Period-over-Period overlay */
@@ -48,13 +57,6 @@ export interface BentoSummaryCardItem {
   previousPeriodText?: string;
   onClick: () => void;
 }
-
-const kpiLayoutSpring = {
-  type: 'spring' as const,
-  stiffness: 430,
-  damping: 34,
-  mass: 0.8,
-};
 
 function buildSmoothSparklinePaths(values: number[], width = 260, height = 46): {
   linePath: string;
@@ -252,7 +254,12 @@ interface KpiCardContentProps {
   balanceGlowClass?: string;
   showPeriodComparison?: boolean;
   compact?: boolean;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  onMoveStep?: (id: DashboardKpiCardId, direction: 'up' | 'down') => void;
   onExpand?: (id: DashboardKpiCardId) => void;
+  onCustomize?: (id: DashboardKpiCardId) => void;
+  onRemove?: (id: DashboardKpiCardId) => void;
   dragHandleRef?: (element: HTMLElement | null) => void;
   dragHandleProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
 }
@@ -265,7 +272,12 @@ const KpiCardSurface: React.FC<KpiCardContentProps> = ({
   balanceGlowClass: _balanceGlowClass = 'apex-bento-glow-neutral',
   showPeriodComparison = false,
   compact = false,
+  canMoveUp = false,
+  canMoveDown = false,
+  onMoveStep,
   onExpand,
+  onCustomize,
+  onRemove,
   dragHandleRef,
   dragHandleProps,
 }) => {
@@ -278,6 +290,10 @@ const KpiCardSurface: React.FC<KpiCardContentProps> = ({
         : card.amountAccent === 'coral'
           ? 'text-rose-600 dark:text-rose-400'
           : 'text-[#0F172A] dark:text-white';
+
+  const stopPointer = (e: React.PointerEvent) => {
+    e.stopPropagation();
+  };
 
   return (
     <div
@@ -296,19 +312,19 @@ const KpiCardSurface: React.FC<KpiCardContentProps> = ({
         }
       }}
       data-hover-elevate={isDragging || isOverlay || isCustomizing ? 'off' : 'on'}
-      className={`group relative h-full glisse-card-elevate ${
+      className={`group relative h-full glisse-card-elevate ${card.surfaceToneClass || ''} ${
         compact ? 'p-3.5 pb-2.5 sm:p-4 sm:pb-3' : 'p-4 pb-3 sm:p-5 sm:pb-3.5'
       } flex flex-col justify-between text-right overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5]/45 ${
         isOverlay
-          ? 'ring-2 ring-[#3B66F5]/40 shadow-2xl cursor-grabbing'
+          ? 'ring-2 ring-[#3B66F5]/50 shadow-2xl cursor-grabbing bg-white dark:bg-slate-900'
           : isDragging
             ? 'border-dashed border-[#3B66F5] shadow-none'
             : isCustomizing
-              ? 'ring-1 ring-dashed ring-[#3B66F5]/60 select-none'
+              ? 'ring-1 ring-dashed ring-[#3B66F5]/65 select-none'
               : 'cursor-pointer'
       }`}
     >
-      {/* Header Row with Functional dnd-kit Drag Handle */}
+      {/* Header Row with Drag Handle, Direct Step Buttons, Expand, Customize & Delete */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {card.kicker && (
@@ -321,16 +337,83 @@ const KpiCardSurface: React.FC<KpiCardContentProps> = ({
           </div>
         </div>
         <div className="inline-flex items-center gap-1 -mt-1 -ml-1 shrink-0">
+          {isCustomizing && !isOverlay && onMoveStep && (
+            <>
+              <button
+                type="button"
+                disabled={!canMoveUp}
+                onPointerDown={stopPointer}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMoveStep(card.id, 'up');
+                }}
+                title={`انتقال «${card.title}» به بالا`}
+                aria-label={`انتقال کارت ${card.title} به بالا`}
+                className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-[#2554EB] disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center cursor-pointer"
+              >
+                <ArrowUp className="w-3.5 h-3.5 shrink-0" />
+              </button>
+              <button
+                type="button"
+                disabled={!canMoveDown}
+                onPointerDown={stopPointer}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMoveStep(card.id, 'down');
+                }}
+                title={`انتقال «${card.title}» به پایین`}
+                aria-label={`انتقال کارت ${card.title} به پایین`}
+                className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-[#2554EB] disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center cursor-pointer"
+              >
+                <ArrowDown className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </>
+          )}
+          {onCustomize && !isOverlay && (
+            <button
+              type="button"
+              onPointerDown={stopPointer}
+              onClick={(e) => {
+                e.stopPropagation();
+                onCustomize(card.id);
+              }}
+              title={`تنظیمات کارت «${card.title}»`}
+              aria-label={`تنظیمات کارت ${card.title}`}
+              className={`h-8 w-8 rounded-lg border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                isCustomizing
+                  ? 'border-[#3B66F5]/40 bg-white dark:bg-slate-900 text-[#2554EB] dark:text-[#8FB0FF]'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-[#2554EB] dark:hover:text-[#8FB0FF] hover:bg-slate-100/80 dark:hover:bg-white/[0.08]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          )}
+          {isCustomizing && !isOverlay && onRemove && (
+            <button
+              type="button"
+              onPointerDown={stopPointer}
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemove(card.id);
+              }}
+              title={`حذف کارت «${card.title}»`}
+              aria-label={`حذف کارت ${card.title}`}
+              className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 inline-flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          )}
           {onExpand && !isOverlay && (
             <button
               type="button"
+              onPointerDown={stopPointer}
               onClick={(e) => {
                 e.stopPropagation();
                 onExpand(card.id);
               }}
               title={`نمایش «${card.title}» در ابعاد کامل`}
               aria-label={`نمایش در ابعاد کامل ${card.title}`}
-              className="h-9 w-9 rounded-xl border border-transparent text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-white/45 dark:hover:bg-white/[0.10] hover:border-white/60 dark:hover:border-white/[0.16] inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
+              className="h-8 w-8 rounded-lg border border-transparent text-slate-500 dark:text-slate-400 hover:text-[#2554EB] dark:hover:text-[#8FB0FF] hover:bg-slate-100/80 dark:hover:bg-white/[0.08] inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5]/40"
             >
               <Maximize2 className="w-3.5 h-3.5 shrink-0" />
             </button>
@@ -338,16 +421,17 @@ const KpiCardSurface: React.FC<KpiCardContentProps> = ({
           <button
             ref={dragHandleRef}
             type="button"
+            data-drag-handle="true"
             onClick={(e) => e.stopPropagation()}
             title={`کشیدن برای جابه‌جایی کارت «${card.title}»`}
             aria-label={`جابه‌جایی کارت ${card.title}`}
             {...dragHandleProps}
-            className={`h-9 w-9 rounded-xl border inline-flex items-center justify-center touch-none select-none shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 ${
+            className={`h-8 w-8 rounded-lg border inline-flex items-center justify-center touch-none select-none shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5]/40 ${
               isOverlay
-                ? 'cursor-grabbing bg-sky-600 border-sky-600 text-white'
+                ? 'cursor-grabbing bg-[#3B66F5] border-[#3B66F5] text-white'
                 : isCustomizing
-                  ? 'cursor-grab bg-sky-500/15 border-sky-400/50 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25'
-                  : 'cursor-grab border-transparent text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-white/45 dark:hover:bg-white/[0.10] hover:border-white/60 dark:hover:border-white/[0.16]'
+                  ? 'cursor-grab bg-[#3B66F5]/12 border-[#3B66F5]/45 text-[#2554EB] dark:text-[#8FB0FF] hover:bg-[#3B66F5]/20'
+                  : 'cursor-grab border-transparent text-slate-500 dark:text-slate-400 hover:text-[#2554EB] dark:hover:text-[#8FB0FF] hover:bg-slate-100/80 dark:hover:bg-white/[0.08]'
             }`}
           >
             <GripVertical className="w-4 h-4" />
@@ -421,8 +505,12 @@ const SortableKpiCard: React.FC<{
   balanceGlowClass?: string;
   showPeriodComparison?: boolean;
   compact?: boolean;
-  itemVariants?: Variants;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  onMoveStep?: (id: DashboardKpiCardId, direction: 'up' | 'down') => void;
   onExpand?: (id: DashboardKpiCardId) => void;
+  onCustomize?: (id: DashboardKpiCardId) => void;
+  onRemove?: (id: DashboardKpiCardId) => void;
 }> = ({
   card,
   isCustomizing,
@@ -430,8 +518,12 @@ const SortableKpiCard: React.FC<{
   balanceGlowClass,
   showPeriodComparison,
   compact,
-  itemVariants,
+  canMoveUp,
+  canMoveDown,
+  onMoveStep,
   onExpand,
+  onCustomize,
+  onRemove,
 }) => {
   const {
     attributes,
@@ -444,51 +536,41 @@ const SortableKpiCard: React.FC<{
   } = useSortable({
     id: card.id,
     transition: {
-      duration: 240,
+      duration: 210,
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
     },
   });
 
   const style: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
   };
 
   return (
-    <motion.div
+    <div
       ref={setNodeRef}
       style={style}
-      variants={itemVariants}
       data-bento-slot="true"
       data-hover-elevate={isDragging || isAnyDragging || isCustomizing ? 'off' : undefined}
-      className={`min-w-0 apex-bento-motion-item ${isDragging ? 'z-30' : 'z-0 hover:z-20 focus-within:z-20'}`}
+      className={`min-w-0 apex-bento-motion-item ${isDragging ? 'z-30 opacity-40' : 'z-0 hover:z-20 focus-within:z-20'}`}
     >
-      <motion.div
-        layout={isDragging || isAnyDragging ? false : 'position'}
-        animate={{
-          opacity: isDragging ? 0.32 : 1,
-          scale: isDragging ? 0.98 : 1,
-        }}
-        transition={{
-          layout: kpiLayoutSpring,
-          opacity: { duration: 0.15 },
-          scale: kpiLayoutSpring,
-        }}
-        className="h-full"
-      >
-        <KpiCardSurface
-          card={card}
-          isCustomizing={isCustomizing}
-          isDragging={isDragging}
-          balanceGlowClass={balanceGlowClass}
-          showPeriodComparison={showPeriodComparison}
-          compact={compact}
-          onExpand={onExpand}
-          dragHandleRef={setActivatorNodeRef}
-          dragHandleProps={{ ...attributes, ...listeners }}
-        />
-      </motion.div>
-    </motion.div>
+      <KpiCardSurface
+        card={card}
+        isCustomizing={isCustomizing}
+        isDragging={isDragging}
+        balanceGlowClass={balanceGlowClass}
+        showPeriodComparison={showPeriodComparison}
+        compact={compact}
+        canMoveUp={canMoveUp}
+        canMoveDown={canMoveDown}
+        onMoveStep={onMoveStep}
+        onExpand={onExpand}
+        onCustomize={onCustomize}
+        onRemove={onRemove}
+        dragHandleRef={setActivatorNodeRef}
+        dragHandleProps={{ ...attributes, ...listeners }}
+      />
+    </div>
   );
 };
 
@@ -501,7 +583,10 @@ export const BentoSummaryCards: React.FC<{
   layout?: 'grid' | 'stacked';
   itemVariants?: Variants;
   onReorder?: (activeId: DashboardKpiCardId, overId: DashboardKpiCardId) => void;
+  onMoveStep?: (id: DashboardKpiCardId, direction: 'up' | 'down') => void;
   onExpand?: (id: DashboardKpiCardId) => void;
+  onCustomize?: (id: DashboardKpiCardId) => void;
+  onRemove?: (id: DashboardKpiCardId) => void;
 }> = ({
   cards,
   isLoading = false,
@@ -509,18 +594,20 @@ export const BentoSummaryCards: React.FC<{
   balanceGlowClass = 'apex-bento-glow-neutral',
   showPeriodComparison = false,
   layout = 'grid',
-  itemVariants,
   onReorder,
+  onMoveStep,
   onExpand,
+  onCustomize,
+  onRemove,
 }) => {
   const [activeId, setActiveId] = useState<DashboardKpiCardId | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: { distance: 6 },
+      activationConstraint: { distance: 4 },
     }),
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 6 },
+      activationConstraint: { delay: 120, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -567,57 +654,61 @@ export const BentoSummaryCards: React.FC<{
     );
   }
 
-  return (
-    <LayoutGroup id="dashboard-kpi-cards">
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-        onDragCancel={() => setActiveId(null)}
-      >
-        <SortableContext items={itemIds} strategy={rectSortingStrategy}>
-          <section
-            aria-label="شاخص‌های کلیدی مالی قابل جابه‌جایی"
-            className={containerLayoutClass}
-          >
-            {cards.map((card) => (
-              <SortableKpiCard
-                key={card.id}
-                card={card}
-                isCustomizing={isCustomizing}
-                isAnyDragging={activeId !== null}
-                balanceGlowClass={balanceGlowClass}
-                showPeriodComparison={showPeriodComparison}
-                compact={layout === 'stacked'}
-                itemVariants={itemVariants}
-                onExpand={onExpand}
-              />
-            ))}
-          </section>
-        </SortableContext>
+  const overlayPortal =
+    typeof document !== 'undefined'
+      ? createPortal(
+          <DragOverlay dropAnimation={dropAnimation}>
+            {activeCard ? (
+              <div dir="rtl" className="w-[300px] sm:w-[340px]">
+                <KpiCardSurface
+                  card={activeCard}
+                  isCustomizing={isCustomizing}
+                  balanceGlowClass={balanceGlowClass}
+                  showPeriodComparison={showPeriodComparison}
+                  compact={layout === 'stacked'}
+                  isOverlay
+                />
+              </div>
+            ) : null}
+          </DragOverlay>,
+          document.body
+        )
+      : null;
 
-        <DragOverlay dropAnimation={dropAnimation}>
-          {activeCard ? (
-            <motion.div
-              dir="rtl"
-              initial={{ scale: 0.99, opacity: 0.94 }}
-              animate={{ scale: 1.025, opacity: 1 }}
-              transition={kpiLayoutSpring}
-              className="w-full"
-            >
-              <KpiCardSurface
-                card={activeCard}
-                isCustomizing={isCustomizing}
-                balanceGlowClass={balanceGlowClass}
-                showPeriodComparison={showPeriodComparison}
-                compact={layout === 'stacked'}
-                isOverlay
-              />
-            </motion.div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
-    </LayoutGroup>
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => setActiveId(null)}
+    >
+      <SortableContext items={itemIds} strategy={rectSortingStrategy}>
+        <section
+          aria-label="شاخص‌های کلیدی مالی قابل جابه‌جایی"
+          className={containerLayoutClass}
+        >
+          {cards.map((card, idx) => (
+            <SortableKpiCard
+              key={card.id}
+              card={card}
+              isCustomizing={isCustomizing}
+              isAnyDragging={activeId !== null}
+              balanceGlowClass={balanceGlowClass}
+              showPeriodComparison={showPeriodComparison}
+              compact={layout === 'stacked'}
+              canMoveUp={idx > 0}
+              canMoveDown={idx < cards.length - 1}
+              onMoveStep={onMoveStep}
+              onExpand={onExpand}
+              onCustomize={onCustomize}
+              onRemove={onRemove}
+            />
+          ))}
+        </section>
+      </SortableContext>
+
+      {overlayPortal}
+    </DndContext>
   );
 };
