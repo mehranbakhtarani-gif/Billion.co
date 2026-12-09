@@ -141,10 +141,13 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
     wipeLocalIndexedDb ||
     wipeLocalStorage;
 
+  const normalizedConfirmPhrase = confirmPhrase
+    .replace(/[\\u200c\\u200f\\u202a-\\u202e]/g, '')
+    .trim();
   const isPhraseValid =
-    confirmPhrase.trim() === 'حذف' ||
-    confirmPhrase.trim().toUpperCase() === 'RESET' ||
-    confirmPhrase.trim() === 'بازنشانی';
+    normalizedConfirmPhrase === 'حذف' ||
+    normalizedConfirmPhrase.toUpperCase() === 'RESET' ||
+    normalizedConfirmPhrase === 'بازنشانی';
 
   const handleExecuteReset = async () => {
     if (
@@ -171,6 +174,10 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
           mode: 'demo',
           keepCompanyProfile: false,
         });
+        if (!res.ok) {
+          showToast(res.summary || 'بازنشانی انجام نشد؛ مجوز مدیریتی را بررسی کنید.', 'error');
+          return;
+        }
         succeeded.push(res.summary);
       } else if (wipeTablesBlank) {
         const res = await resetWorkspaceTables({
@@ -178,6 +185,10 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
           keepChartOfAccounts,
           keepCompanyProfile,
         });
+        if (!res.ok) {
+          showToast(res.summary || 'بازنشانی انجام نشد؛ مجوز مدیریتی را بررسی کنید.', 'error');
+          return;
+        }
         succeeded.push(res.summary);
       }
 
@@ -599,7 +610,7 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
               clearable
               value={confirmPhrase}
               onValueChange={setConfirmPhrase}
-              placeholder="عبارت «حذف» یا «RESET» را تایپ کنید..."
+              placeholder="یکی از عبارت‌های حذف، RESET یا بازنشانی را دقیق وارد کنید..."
               aria-label="تایید عملیات بازنشانی"
               className="w-full"
             />
