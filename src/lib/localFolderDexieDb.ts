@@ -192,6 +192,17 @@ export function getMeshDexieDb(): HolooApexMeshDB | null {
   return dbInstance;
 }
 
+/** Closes the active Dexie connection so IndexedDB deleteDatabase succeeds without blocking. */
+export function closeMeshDexieDb(): void {
+  if (!dbInstance) return;
+  try {
+    dbInstance.close();
+  } catch {
+    // ignore close errors during wipe
+  }
+  dbInstance = null;
+}
+
 const MESH_ACK_QUEUE_PREFIX = 'pending_mesh_ack_receipt:';
 
 export async function persistPendingMeshAckReceipt(

@@ -355,14 +355,28 @@ interface AccountingContextValue {
     mode: 'blank' | 'demo';
     keepChartOfAccounts?: boolean;
     keepCompanyProfile?: boolean;
+    skipPersist?: boolean;
   }) => Promise<{ ok: boolean; summary: string }>;
+  suspendAutoPersistenceForWipe: () => void;
 }
 
 const AccountingContext = createContext<AccountingContextValue | null>(null);
 
 const DEMO_OWNER = 'demo_holoo_apex';
 
-const DEFAULT_PROFILE: CompanyProfile = {
+const BLANK_DEFAULT_PROFILE: CompanyProfile = {
+  uid: DEMO_OWNER,
+  displayName: 'مدیر سیستم',
+  email: '',
+  companyName: 'شرکت جدید (خام)',
+  economicCode: '',
+  nationalId: '',
+  fiscalYear: '1405',
+  currencyUnit: 'IRT',
+  role: 'accountant',
+};
+
+const DEMO_PROFILE: CompanyProfile = {
   uid: DEMO_OWNER,
   displayName: 'مهندس مهران باختری',
   email: 'finance@atlasris-yarn.ir',
@@ -374,8 +388,22 @@ const DEFAULT_PROFILE: CompanyProfile = {
   role: 'accountant',
 };
 
+const DEFAULT_PROFILE: CompanyProfile = BLANK_DEFAULT_PROFILE;
+
 export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const initialSeed = useMemo(() => createHolooSeedData(DEMO_OWNER), []);
+  // Build only structural defaults (Iranian chart of accounts, base IRR currency, admin operator).
+  // Never populate sample/demo operational records automatically on fresh boot or GitHub PWA install.
+  const initialBlank = useMemo(() => {
+    const template = createHolooSeedData(DEMO_OWNER);
+    const baseCurrencies = template.currencies.filter((c) => c.isBase);
+    const defaultOperators = template.rbacOperators.slice(0, 1);
+    return {
+      accounts: template.accounts,
+      currencies: baseCurrencies.length > 0 ? baseCurrencies : template.currencies.slice(0, 1),
+      rbacOperators: defaultOperators,
+      fallbackOperator: template.rbacOperators[0],
+    };
+  }, []);
   const deviceId = useMemo(() => getOrCreateDeviceId(), []);
 
   const [deviceLabel, setDeviceLabelState] = useState<string>(() => getDeviceLabel());
@@ -386,6 +414,38 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [lastLocalBackupAt, setLastLocalBackupAt] = useState<string | null>(null);
 
   const [isWorkspaceLoading, setIsWorkspaceLoading] = useState(true);
+  const isWorkspaceLoadingRef = useRef<boolean>(true);
+  isWorkspaceLoadingRef.current = isWorkspaceLoading;
+  const suspendPersistenceRef = useRef<boolean>(false);
+  const opDbTimerRef = useRef<number | null>(null);
+  const fastTimerRef = useRef<number | null>(null);
+  const idbTimerRef = useRef<number | null>(null);
+
+  const clearScheduledPersistenceTimers = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (opDbTimerRef.current !== null) {
+      window.clearTimeout(opDbTimerRef.current);
+      opDbTimerRef.current = null;
+    }
+    if (fastTimerRef.current !== null) {
+      window.clearTimeout(fastTimerRef.current);
+      fastTimerRef.current = null;
+    }
+    if (idbTimerRef.current !== null) {
+      window.clearTimeout(idbTimerRef.current);
+      idbTimerRef.current = null;
+    }
+  }, []);
+
+  const suspendAutoPersistenceForWipe = useCallback(() => {
+    suspendPersistenceRef.current = true;
+    clearScheduledPersistenceTimers();
+    resetOperationalDiffCache();
+    setLocalSnapshots([]);
+    setLastLocalBackupAt(null);
+    setOperationalDbStats(null);
+  }, [clearScheduledPersistenceTimers]);
+
   const [toast, setToast] = useState<string | null>(null);
   const [audioEnabled, setAudioEnabledState] = useState<boolean>(() => isAudioFeedbackEnabled());
   const [includeDraftsInReports, setIncludeDraftsInReports] = useState<boolean>(false);
@@ -408,27 +468,12 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [profile, setProfile] = useState<CompanyProfile>(() => {
     try {
       const savedPhoto = typeof window !== 'undefined' ? window.localStorage.getItem(`holoo_profile_photo_${DEMO_OWNER}`) : null;
-      return {
-        ...DEFAULT_PROFILE,
-        email: '',
-        companyName: 'شرکت جدید (خام)',
-        economicCode: '',
-        nationalId: '',
-        profilePhotoData: isValidProfilePhotoData(savedPhoto) ? savedPhoto : undefined,
-      };
+      return { ...BLANK_DEFAULT_PROFILE, profilePhotoData: isValidProfilePhotoData(savedPhoto) ? savedPhoto : undefined };
     } catch {
-      return {
-        ...DEFAULT_PROFILE,
-        email: '',
-        companyName: 'شرکت جدید (خام)',
-        economicCode: '',
-        nationalId: '',
-      };
+      return BLANK_DEFAULT_PROFILE;
     }
   });
-  // Start with an empty workspace. Persisted device data is hydrated below; demo records
-  // are only introduced by the explicit "demo" reset action.
-  const [accounts, setAccounts] = useState<Account[]>(initialSeed.accounts);
+  const [accounts, setAccounts] = useState<Account[]>(initialBlank.accounts);
   const [parties, setParties] = useState<Party[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
@@ -437,13 +482,13 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [assets, setAssets] = useState<FixedAsset[]>([]);
   const [costCenters, setCostCenters] = useState<CostCenter[]>([]);
-  const [currencies, setCurrencies] = useState<CurrencyDefinition[]>(initialSeed.currencies.filter((currency) => currency.isBase));
+  const [currencies, setCurrencies] = useState<CurrencyDefinition[]>(initialBlank.currencies);
   const [exchangeRates, setExchangeRates] = useState<ExchangeRateEntry[]>([]);
   const [importDossiers, setImportDossiers] = useState<ImportDossier[]>([]);
   const [salesOrders, setSalesOrders] = useState<SalesOrder[]>([]);
   const [subcontractJobs, setSubcontractJobs] = useState<SubcontractJob[]>([]);
-  const [rbacOperators, setRbacOperators] = useState<RbacOperator[]>(initialSeed.rbacOperators.slice(0, 1));
-  const [activeOperatorId, setActiveOperatorIdState] = useState<string>(initialSeed.rbacOperators[0]?.id || '');
+  const [rbacOperators, setRbacOperators] = useState<RbacOperator[]>(initialBlank.rbacOperators);
+  const [activeOperatorId, setActiveOperatorIdState] = useState<string>(initialBlank.rbacOperators[0]?.id || 'op_admin');
   const [rbacPinHash, setRbacPinHash] = useState<string | null>(() => {
     try {
       return typeof window !== 'undefined' ? window.localStorage.getItem('holoo_apex_rbac_pin_hash_v1') : null;
@@ -457,8 +502,8 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     () =>
       rbacOperators.find((op) => op.id === activeOperatorId) ??
       rbacOperators[0] ??
-      initialSeed.rbacOperators[0],
-    [rbacOperators, activeOperatorId, initialSeed.rbacOperators]
+      initialBlank.fallbackOperator,
+    [rbacOperators, activeOperatorId, initialBlank.fallbackOperator]
   );
 
   const isPrivilegedOperator = useCallback((op: RbacOperator): boolean => {
@@ -686,7 +731,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             return;
           }
         } catch {
-          // Fall back to an empty workspace while preserving only the standard chart and base currency.
+          // Fall back cleanly to default seed
         }
       }
 
@@ -4653,21 +4698,91 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       mode: 'blank' | 'demo';
       keepChartOfAccounts?: boolean;
       keepCompanyProfile?: boolean;
+      skipPersist?: boolean;
     }): Promise<{ ok: boolean; summary: string }> => {
       if (!assertPermission('canManageSettings')) {
         return { ok: false, summary: 'عدم دسترسی (RBAC) برای بازنشانی جدول‌های فضای کاری.' };
       }
+
+      clearScheduledPersistenceTimers();
+      const shouldPersist = !options.skipPersist;
+      if (options.skipPersist) {
+        suspendPersistenceRef.current = true;
+      } else {
+        suspendPersistenceRef.current = false;
+      }
+
       const ownerId = DEMO_OWNER;
       const seed = createHolooSeedData(ownerId);
 
-      if (options.mode === 'demo') {
-        if (!options.keepCompanyProfile) {
-          setProfile((prev) => ({
-            ...DEFAULT_PROFILE,
-            uid: ownerId,
-            email: prev.email || DEFAULT_PROFILE.email,
-          }));
+      const persistResetImmediately = async (nextState: {
+        profile: CompanyProfile;
+        accounts: Account[];
+        parties: Party[];
+        products: Product[];
+        vouchers: Voucher[];
+        invoices: Invoice[];
+        cheques: Cheque[];
+        employees: Employee[];
+        assets: FixedAsset[];
+        costCenters: CostCenter[];
+        currencies: CurrencyDefinition[];
+        exchangeRates: ExchangeRateEntry[];
+        importDossiers: ImportDossier[];
+        salesOrders: SalesOrder[];
+        subcontractJobs: SubcontractJob[];
+        rbacOperators: RbacOperator[];
+        auditLogs: AuditActivityLog[];
+      }) => {
+        if (!shouldPersist) return;
+        resetOperationalDiffCache();
+        try {
+          const saved = await saveOperationalWorkspaceTx(nextState, {
+            tabId: tabInstanceIdRef.current,
+          });
+          if (saved) {
+            lastOperationalRevisionRef.current = saved.localRevision;
+            externalTabUpdatedRef.current = false;
+          }
+          const stats = await getOperationalDbStats();
+          setOperationalDbStats(stats);
+        } catch {
+          // Ignore transient IndexedDB errors; debounced save remains active
         }
+        try {
+          const payloadJson = JSON.stringify(
+            {
+              version: '9.6-enterprise-v2',
+              app: 'Billion.co Accounting & ERP',
+              exportedAt: new Date().toISOString(),
+              ...nextState,
+            },
+            null,
+            2
+          );
+          saveSyncCloseSnapshot({
+            payloadJson,
+            reason: 'manual',
+            companyName: nextState.profile.companyName,
+            voucherCount: nextState.vouchers.length,
+            invoiceCount: nextState.invoices.length,
+            productCount: nextState.products.length,
+          });
+        } catch {
+          // Ignore storage quota issues
+        }
+      };
+
+      if (options.mode === 'demo') {
+        const nextProfile: CompanyProfile = options.keepCompanyProfile
+          ? { ...profile, uid: ownerId }
+          : {
+              ...DEMO_PROFILE,
+              uid: ownerId,
+              email: profile.email || DEMO_PROFILE.email,
+            };
+
+        setProfile(nextProfile);
         setAccounts(seed.accounts);
         setParties(seed.parties);
         setProducts(seed.products);
@@ -4685,6 +4800,35 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setRbacOperators(seed.rbacOperators);
         setActiveOperatorIdState(seed.rbacOperators[0]?.id || 'op_admin');
         setAuditLogs(seed.auditLogs);
+
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('holoo:workspace-extensions-reset', {
+              detail: { mode: 'demo', persist: shouldPersist },
+            })
+          );
+        }
+
+        await persistResetImmediately({
+          profile: nextProfile,
+          accounts: seed.accounts,
+          parties: seed.parties,
+          products: seed.products,
+          vouchers: seed.vouchers,
+          invoices: seed.invoices,
+          cheques: seed.cheques,
+          employees: seed.employees,
+          assets: seed.assets,
+          costCenters: seed.costCenters,
+          currencies: seed.currencies,
+          exchangeRates: seed.exchangeRates,
+          importDossiers: seed.importDossiers,
+          salesOrders: seed.salesOrders,
+          subcontractJobs: seed.subcontractJobs,
+          rbacOperators: seed.rbacOperators,
+          auditLogs: seed.auditLogs,
+        });
+
         showToast('تمامی جدول‌ها و داده‌های برنامه به حالت نمونه اولیه بازنشانی شد.');
         return {
           ok: true,
@@ -4700,18 +4844,18 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const defaultAdminOp = seed.rbacOperators[0]
         ? [seed.rbacOperators[0]]
         : rbacOperators.slice(0, 1);
+      const baseCurrencies = seed.currencies.filter((c) => c.isBase);
+      const nextCurrencies = baseCurrencies.length > 0 ? baseCurrencies : seed.currencies.slice(0, 1);
 
-      if (!options.keepCompanyProfile) {
-        setProfile((prev) => ({
-          ...prev,
-          companyName: 'شرکت جدید (خام)',
-          economicCode: '',
-          nationalId: '',
-          fiscalYear: '1405',
-          currencyUnit: prev.currencyUnit,
-        }));
-      }
+      const nextProfile: CompanyProfile = options.keepCompanyProfile
+        ? { ...profile, uid: ownerId }
+        : {
+            ...BLANK_DEFAULT_PROFILE,
+            uid: ownerId,
+            currencyUnit: profile.currencyUnit,
+          };
 
+      setProfile(nextProfile);
       setAccounts(baseSystemAccounts);
       setParties([]);
       setProducts([]);
@@ -4721,7 +4865,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setEmployees([]);
       setAssets([]);
       setCostCenters([]);
-      setCurrencies(seed.currencies.slice(0, 1));
+      setCurrencies(nextCurrencies);
       setExchangeRates([]);
       setImportDossiers([]);
       setSalesOrders([]);
@@ -4731,6 +4875,42 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setActiveOperatorIdState(defaultAdminOp[0].id);
       }
       setAuditLogs([]);
+
+      // Clear auxiliary transactional stores (extensions, recurring rules, Z-reports, collection followups)
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.removeItem('holoo_recurring_vouchers_v1');
+          window.localStorage.removeItem('apex_cash_shift_z_reports_v1');
+          window.localStorage.removeItem('apex_collection_followups_v1');
+        } catch {
+          // ignore storage errors
+        }
+        window.dispatchEvent(
+          new CustomEvent('holoo:workspace-extensions-reset', {
+            detail: { mode: 'blank', persist: shouldPersist },
+          })
+        );
+      }
+
+      await persistResetImmediately({
+        profile: nextProfile,
+        accounts: baseSystemAccounts,
+        parties: [],
+        products: [],
+        vouchers: [],
+        invoices: [],
+        cheques: [],
+        employees: [],
+        assets: [],
+        costCenters: [],
+        currencies: nextCurrencies,
+        exchangeRates: [],
+        importDossiers: [],
+        salesOrders: [],
+        subcontractJobs: [],
+        rbacOperators: defaultAdminOp,
+        auditLogs: [],
+      });
 
       showToast(
         keepAccounts
@@ -4744,7 +4924,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           : 'خام‌سازی کامل تمام جداول و داده‌ها انجام شد.',
       };
     },
-    [rbacOperators, showToast, assertPermission]
+    [profile, rbacOperators, showToast, assertPermission, clearScheduledPersistenceTimers]
   );
 
   // Keep latest state snapshot in a ref so synchronous beforeunload/pagehide never reads stale closure
@@ -4796,7 +4976,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   useEffect(() => {
     const handleBeforeClose = () => {
       const cur = latestBackupRef.current;
-      if (!cur.autoEnabled) return;
+      if (!cur.autoEnabled || isWorkspaceLoadingRef.current || suspendPersistenceRef.current) return;
       try {
         const payloadJson = cur.exportFn();
         saveSyncCloseSnapshot({
@@ -4859,10 +5039,14 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       hasMountedBackupRef.current = true;
       return;
     }
-    // Never persist the initial seed/default state while local or cloud hydration is still pending.
-    if (isWorkspaceLoading) return;
+    // Never persist the initial state while hydration is pending or during a destructive factory wipe.
+    if (isWorkspaceLoading || suspendPersistenceRef.current) return;
 
-    const opDbTimer = window.setTimeout(async () => {
+    clearScheduledPersistenceTimers();
+
+    opDbTimerRef.current = window.setTimeout(async () => {
+      opDbTimerRef.current = null;
+      if (suspendPersistenceRef.current) return;
       try {
         const expectedLocalRevision =
           externalTabUpdatedRef.current && lastOperationalRevisionRef.current > 0
@@ -4893,12 +5077,14 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             tabId: tabInstanceIdRef.current,
           }
         );
-        if (saved) {
+        if (saved && !suspendPersistenceRef.current) {
           lastOperationalRevisionRef.current = saved.localRevision;
           externalTabUpdatedRef.current = false;
         }
-        const stats = await getOperationalDbStats();
-        setOperationalDbStats(stats);
+        if (!suspendPersistenceRef.current) {
+          const stats = await getOperationalDbStats();
+          setOperationalDbStats(stats);
+        }
       } catch (err) {
         if (err instanceof OperationalRevisionConflictError) {
           showToast(
@@ -4909,7 +5095,9 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }, 650);
 
-    const fastTimer = window.setTimeout(() => {
+    fastTimerRef.current = window.setTimeout(() => {
+      fastTimerRef.current = null;
+      if (suspendPersistenceRef.current) return;
       try {
         const cur = latestBackupRef.current;
         const payloadJson = cur.exportFn();
@@ -4924,8 +5112,10 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }, 1200);
 
-    const idbTimer = autoBackupOnClose
+    idbTimerRef.current = autoBackupOnClose
       ? window.setTimeout(async () => {
+          idbTimerRef.current = null;
+          if (suspendPersistenceRef.current) return;
           try {
             const cur = latestBackupRef.current;
             const payloadJson = cur.exportFn();
@@ -4935,19 +5125,19 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
               companyName: cur.companyName,
               ...cur.counts,
             });
-            if (meta) setLastLocalBackupAt(meta.savedAtShamsi);
-            const list = await listLocalSnapshots();
-            setLocalSnapshots(list);
+            if (meta && !suspendPersistenceRef.current) setLastLocalBackupAt(meta.savedAtShamsi);
+            if (!suspendPersistenceRef.current) {
+              const list = await listLocalSnapshots();
+              setLocalSnapshots(list);
+            }
           } catch {
             // Ignore silent background backup error
           }
         }, 4200)
-      : undefined;
+      : null;
 
     return () => {
-      window.clearTimeout(opDbTimer);
-      window.clearTimeout(fastTimer);
-      if (idbTimer !== undefined) window.clearTimeout(idbTimer);
+      clearScheduledPersistenceTimers();
     };
   }, [
     isWorkspaceLoading,
@@ -5284,6 +5474,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       importBackupJson,
       restoreBackupJsonSafely,
       resetWorkspaceTables,
+      suspendAutoPersistenceForWipe,
     }),
     [
       isWorkspaceLoading,
@@ -5402,6 +5593,7 @@ export const AccountingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       importBackupJson,
       restoreBackupJsonSafely,
       resetWorkspaceTables,
+      suspendAutoPersistenceForWipe,
     ]
   );
 

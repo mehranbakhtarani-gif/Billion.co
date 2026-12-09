@@ -15,7 +15,7 @@ import {
 import { Button as GlisseButton, Checkbox, Dialog, Input } from 'glisse';
 import { useAccounting } from '../context/AccountingContext';
 import type { LocalFirstMeshController } from '../hooks/useLocalFirstMeshSync';
-import { clearHolooLocalStorageKeys, wipeAllLocalIndexedDbs } from '../lib/operationalDb';
+import { ALL_HOLOO_INDEXED_DBS, clearHolooLocalStorageKeys, wipeAllLocalIndexedDbs } from '../lib/operationalDb';
 import { toPersianDigits } from '../lib/format';
 
 const snappySpring = {
@@ -44,6 +44,7 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
     cheques,
     triggerLocalBackupNow,
     resetWorkspaceTables,
+    suspendAutoPersistenceForWipe,
     showToast,
   } = useAccounting();
 
@@ -141,13 +142,10 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
     wipeLocalIndexedDb ||
     wipeLocalStorage;
 
-  const normalizedConfirmPhrase = confirmPhrase
-    .replace(/[\\u200c\\u200f\\u202a-\\u202e]/g, '')
-    .trim();
   const isPhraseValid =
-    normalizedConfirmPhrase === 'حذف' ||
-    normalizedConfirmPhrase.toUpperCase() === 'RESET' ||
-    normalizedConfirmPhrase === 'بازنشانی';
+    confirmPhrase.trim() === 'حذف' ||
+    confirmPhrase.trim().toUpperCase() === 'RESET' ||
+    confirmPhrase.trim() === 'بازنشانی';
 
   const handleExecuteReset = async () => {
     if (
@@ -166,41 +164,55 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
     const warnings: string[] = [];
     let shouldReload = false;
 
+    const willWipeLocalStorageOrDb = wipeLocalIndexedDb || wipeLocalStorage;
+
     try {
+      // 1. If wiping IndexedDB or LocalStorage, suspend all background auto-saves and beforeunload
+      //    snapshots FIRST so stale/empty in-memory timers cannot re-create deleted storage before reload.
+      if (willWipeLocalStorageOrDb) {
+        suspendAutoPersistenceForWipe();
+      }
 
       // 2. Application Tables Reset (Blank Clean State or Initial Demo)
       if (restoreDemoMode) {
         const res = await resetWorkspaceTables({
           mode: 'demo',
           keepCompanyProfile: false,
+          skipPersist: willWipeLocalStorageOrDb,
         });
         if (!res.ok) {
-          showToast(res.summary || 'بازنشانی انجام نشد؛ مجوز مدیریتی را بررسی کنید.', 'error');
-          return;
+          warnings.push(res.summary);
+        } else {
+          succeeded.push(res.summary);
         }
-        succeeded.push(res.summary);
       } else if (wipeTablesBlank) {
         const res = await resetWorkspaceTables({
           mode: 'blank',
           keepChartOfAccounts,
           keepCompanyProfile,
+          skipPersist: willWipeLocalStorageOrDb,
         });
         if (!res.ok) {
-          showToast(res.summary || 'بازنشانی انجام نشد؛ مجوز مدیریتی را بررسی کنید.', 'error');
-          return;
+          warnings.push(res.summary);
+        } else {
+          succeeded.push(res.summary);
         }
-        succeeded.push(res.summary);
       }
 
       // 3. Local IndexedDB Databases Wipe
       if (wipeLocalIndexedDb) {
         const dbRes = await wipeAllLocalIndexedDbs();
         succeeded.push(
-          `بانک‌های اطلاعاتی محلی IndexedDB پاکسازی شدند (${toPersianDigits(dbRes.deletedDbs.length)} دیتابیس حذف شد).`
+          `بانک‌های اطلاعاتی محلی IndexedDB پاکسازی شدند (${toPersianDigits(dbRes.deletedDbs.length)} از ${toPersianDigits(ALL_HOLOO_INDEXED_DBS.length)} دیتابیس حذف شد).`
         );
         if (dbRes.blockedDbs.length > 0) {
           warnings.push(
-            `${toPersianDigits(dbRes.blockedDbs.length)} دیتابیس محلی توسط تب دیگر باز است؛ برای تکمیل حذف صفحه را تازه‌سازی کنید.`
+            `${toPersianDigits(dbRes.blockedDbs.length)} دیتابیس محلی توسط تب دیگر باز است؛ همه رکوردهای آن خالی شد و با بارگذاری مجدد کاملاً حذف می‌شود.`
+          );
+        }
+        if (dbRes.failedDbs.length > 0) {
+          warnings.push(
+            `حذف ${toPersianDigits(dbRes.failedDbs.length)} دیتابیس محلی با خطا مواجه شد.`
           );
         }
         shouldReload = true;
@@ -287,10 +299,10 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
             <div className="text-[11px] text-slate-500 dark:text-slate-400">دیتابیس‌های محلی دستگاه</div>
             <div className="mt-1 font-code tabular-nums text-sm font-bold text-slate-900 dark:text-white">
-              {toPersianDigits(4)} پایگاه IndexedDB
+              {toPersianDigits(ALL_HOLOO_INDEXED_DBS.length)} پایگاه IndexedDB
             </div>
             <div className="text-[11px] text-slate-500 mt-0.5">
-              عملیاتی + بکاپ محلی + خزانه اسناد + LocalStorage
+              عملیاتی + بکاپ محلی + خزانه اسناد + صف همگام‌سازی + LocalStorage
             </div>
           </div>
 
@@ -610,7 +622,7 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
               clearable
               value={confirmPhrase}
               onValueChange={setConfirmPhrase}
-              placeholder="یکی از عبارت‌های حذف، RESET یا بازنشانی را دقیق وارد کنید..."
+              placeholder="عبارت «حذف» یا «RESET» را تایپ کنید..."
               aria-label="تایید عملیات بازنشانی"
               className="w-full"
             />

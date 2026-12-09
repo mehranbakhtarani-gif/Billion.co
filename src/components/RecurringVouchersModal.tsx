@@ -48,63 +48,18 @@ const FREQ_DAYS: Record<RecurrenceFrequency, number> = {
   quarterly: 90,
 };
 
-function buildDefaultRules(): RecurringVoucherRule[] {
-  const today = getTodayShamsi();
-  const todayIdx = shamsiToDayIndex(today);
-  return [
-    {
-      id: 'rec-rent-monthly',
-      title: 'اجاره ماهیانه دفتر و انبار مرکزی',
-      frequency: 'monthly',
-      debitAccountCode: '70201',
-      creditAccountCode: '10201',
-      amount: 185_000_000,
-      descriptionTemplate: 'بابت اجاره ماهیانه دفتر مرکزی و انبار نخ',
-      nextDueDate: today,
-      postAsPermanent: false,
-      active: true,
-    },
-    {
-      id: 'rec-utilities-monthly',
-      title: 'قبوض برق، آب، گاز و اینترنت کارگاه',
-      frequency: 'monthly',
-      debitAccountCode: '70202',
-      creditAccountCode: '10201',
-      amount: 24_500_000,
-      descriptionTemplate: 'بابت هزینه آب، برق، گاز و مخابرات دوره',
-      nextDueDate: dayIndexToShamsi(todayIdx + 5),
-      postAsPermanent: false,
-      active: true,
-    },
-    {
-      id: 'rec-software-quarterly',
-      title: 'شارژ پشتیبانی فنی و سرویس ابری',
-      frequency: 'quarterly',
-      debitAccountCode: '70203',
-      creditAccountCode: '10201',
-      amount: 36_000_000,
-      descriptionTemplate: 'بابت هزینه اشتراک فصلی نرم‌افزار و پشتیبانی سرور',
-      nextDueDate: dayIndexToShamsi(todayIdx + 18),
-      postAsPermanent: false,
-      active: true,
-    },
-  ];
-}
-
 export function loadRecurringVoucherRules(): RecurringVoucherRule[] {
-  if (typeof window === 'undefined') return buildDefaultRules();
+  if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const defaults = buildDefaultRules();
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
-      return defaults;
+      return [];
     }
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return buildDefaultRules();
+    if (!Array.isArray(parsed)) return [];
     return parsed as RecurringVoucherRule[];
   } catch {
-    return buildDefaultRules();
+    return [];
   }
 }
 

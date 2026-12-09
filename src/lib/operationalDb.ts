@@ -1621,20 +1621,31 @@ function deleteSingleIndexedDb(dbName: string): Promise<'deleted' | 'blocked' | 
       resolve('error');
       return;
     }
+    let settled = false;
+    const finish = (status: 'deleted' | 'blocked' | 'error') => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      resolve(status);
+    };
+    const timer =
+      typeof window !== 'undefined'
+        ? window.setTimeout(() => finish('blocked'), 2500)
+        : undefined;
     try {
       const req = window.indexedDB.deleteDatabase(dbName);
-      req.onsuccess = () => resolve('deleted');
-      req.onerror = () => resolve('error');
-      req.onblocked = () => resolve('blocked');
+      req.onsuccess = () => finish('deleted');
+      req.onerror = () => finish('error');
+      req.onblocked = () => finish('blocked');
     } catch {
-      resolve('error');
+      finish('error');
     }
   });
 }
 
 /**
  * Clears all operational IndexedDB stores and deletes all Holoo IndexedDB databases
- * (operational DB, local snapshot vault, document attachment vault, health probe).
+ * (operational DB, local snapshot vault, document attachment vault, health probe, Dexie mesh DB).
  */
 export async function wipeAllLocalIndexedDbs(): Promise<{
   deletedDbs: string[];
@@ -1647,6 +1658,14 @@ export async function wipeAllLocalIndexedDbs(): Promise<{
 
   if (!isIndexedDbAvailable()) {
     return { deletedDbs, blockedDbs, failedDbs: [...ALL_HOLOO_INDEXED_DBS] };
+  }
+
+  // Close live Dexie handle before calling deleteDatabase so the current tab does not self-block
+  try {
+    const dexieMod = await import('./localFolderDexieDb');
+    dexieMod.closeMeshDexieDb();
+  } catch {
+    // ignore if Dexie module was never loaded
   }
 
   // First empty every objectStore in the primary operational DB so even blocked handles hold 0 records
@@ -1677,8 +1696,26 @@ export async function wipeAllLocalIndexedDbs(): Promise<{
   return { deletedDbs, blockedDbs, failedDbs };
 }
 
+const PRESERVED_THEME_STORAGE_KEYS = new Set<string>([
+  'holoo_theme',
+  'theme',
+  'holoo_ui_theme_customizer_v1',
+  'apex_appearance_studio_v1',
+]);
+
+function isAppStorageKey(key: string): boolean {
+  return (
+    key.startsWith('holoo') ||
+    key.startsWith('sbw_') ||
+    key.startsWith('atlasris') ||
+    key.startsWith('apex_') ||
+    key.startsWith('billion_')
+  );
+}
+
 /**
- * Removes all Holoo Apex localStorage preferences, caches, revisions, and offline outbox entries.
+ * Removes all application localStorage & sessionStorage preferences, caches,
+ * revisions, saved views, followups, and offline outbox entries.
  */
 export function clearHolooLocalStorageKeys(options?: { preserveTheme?: boolean }): number {
   if (typeof window === 'undefined' || !window.localStorage) return 0;
@@ -1690,16 +1727,32 @@ export function clearHolooLocalStorageKeys(options?: { preserveTheme?: boolean }
       if (k) keys.push(k);
     }
     for (const key of keys) {
-      if (options?.preserveTheme && (key === 'holoo_theme' || key === 'theme')) {
+      if (options?.preserveTheme && PRESERVED_THEME_STORAGE_KEYS.has(key)) {
         continue;
       }
-      if (key.startsWith('holoo') || key.startsWith('sbw_') || key.startsWith('atlasris')) {
+      if (isAppStorageKey(key)) {
         window.localStorage.removeItem(key);
         removed += 1;
       }
     }
   } catch {
     // ignore storage access issues
+  }
+  try {
+    if (window.sessionStorage) {
+      const sKeys: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const k = window.sessionStorage.key(i);
+        if (k) sKeys.push(k);
+      }
+      for (const key of sKeys) {
+        if (isAppStorageKey(key)) {
+          window.sessionStorage.removeItem(key);
+        }
+      }
+    }
+  } catch {
+    // ignore sessionStorage errors
   }
   return removed;
 }

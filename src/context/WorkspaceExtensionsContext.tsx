@@ -43,6 +43,7 @@ import {
 export const LOCAL_EXT_STORAGE_KEY = 'holoo_apex96_workspace_extensions_v2';
 export const WORKSPACE_EXT_UPDATED_EVENT = 'holoo:workspace-extensions-updated';
 export const WORKSPACE_EXT_IMPORTED_EVENT = 'holoo:workspace-extensions-imported';
+export const WORKSPACE_EXT_RESET_EVENT = 'holoo:workspace-extensions-reset';
 const LOCAL_PRESENCE_KEY = 'holoo_apex96_tab_presence_v1';
 
 export interface WorkspaceExtensionsState {
@@ -60,6 +61,25 @@ export interface WorkspaceExtensionsState {
   volumeDiscountRules: VolumeDiscountRule[];
   moadianLinks: Record<string, MoadianInvoiceMeta>;
   fiscalArchives: FiscalYearArchive[];
+}
+
+export function buildBlankWorkspaceExtensionsState(mode: 'blank' | 'demo' = 'blank'): WorkspaceExtensionsState {
+  return {
+    reservedInvoices: [],
+    productMetaMap: {},
+    favoriteMenus: DEFAULT_FAVORITE_KEYS,
+    pettyCashCeilingIrr: mode === 'demo' ? 200_000_000 : 0,
+    pettyCashItems: [],
+    recurringTemplates: mode === 'demo' ? DEFAULT_RECURRING_TEMPLATES : [],
+    bankLoans: [],
+    dyeLots: [],
+    warehouseSlips: [],
+    bomFormulas: [],
+    installmentPlans: [],
+    volumeDiscountRules: mode === 'demo' ? DEFAULT_VOLUME_DISCOUNT_RULES : [],
+    moadianLinks: {},
+    fiscalArchives: [],
+  };
 }
 
 export function loadSavedWorkspaceExtensions(): WorkspaceExtensionsState {
@@ -91,21 +111,15 @@ export function loadSavedWorkspaceExtensions(): WorkspaceExtensionsState {
     pettyCashCeilingIrr:
       typeof saved.pettyCashCeilingIrr === 'number' && saved.pettyCashCeilingIrr >= 0
         ? saved.pettyCashCeilingIrr
-        : 200_000_000,
+        : 0,
     pettyCashItems: Array.isArray(saved.pettyCashItems) ? saved.pettyCashItems : [],
-    recurringTemplates:
-      Array.isArray(saved.recurringTemplates) && saved.recurringTemplates.length > 0
-        ? saved.recurringTemplates
-        : DEFAULT_RECURRING_TEMPLATES,
+    recurringTemplates: Array.isArray(saved.recurringTemplates) ? saved.recurringTemplates : [],
     bankLoans: Array.isArray(saved.bankLoans) ? saved.bankLoans : [],
     dyeLots: Array.isArray(saved.dyeLots) ? saved.dyeLots : [],
     warehouseSlips: Array.isArray(saved.warehouseSlips) ? saved.warehouseSlips : [],
     bomFormulas: Array.isArray(saved.bomFormulas) ? saved.bomFormulas : [],
     installmentPlans: Array.isArray(saved.installmentPlans) ? saved.installmentPlans : [],
-    volumeDiscountRules:
-      Array.isArray(saved.volumeDiscountRules) && saved.volumeDiscountRules.length > 0
-        ? saved.volumeDiscountRules
-        : DEFAULT_VOLUME_DISCOUNT_RULES,
+    volumeDiscountRules: Array.isArray(saved.volumeDiscountRules) ? saved.volumeDiscountRules : [],
     moadianLinks:
       saved.moadianLinks && typeof saved.moadianLinks === 'object' ? saved.moadianLinks : {},
     fiscalArchives: Array.isArray(saved.fiscalArchives) ? saved.fiscalArchives : [],
@@ -136,7 +150,7 @@ const WorkspaceExtensionsContext = createContext<WorkspaceExtensionsContextValue
 export const WorkspaceExtensionsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { deviceId, deviceLabel, activeOperator, products } = useAccounting();
+  const { deviceId, deviceLabel, activeOperator, products, isWorkspaceLoading } = useAccounting();
 
   const [state, setState] = useState<WorkspaceExtensionsState>(() => loadSavedWorkspaceExtensions());
   const [onlineDevices, setOnlineDevices] = useState<DevicePresenceRecord[]>([]);
@@ -152,8 +166,9 @@ export const WorkspaceExtensionsProvider: React.FC<{ children: React.ReactNode }
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  // Seed default dye-lots once from existing products if user has none yet
+  // Derive dye-lots only from real loaded products (never while workspace is still hydrating)
   useEffect(() => {
+    if (isWorkspaceLoading) return;
     if (stateRef.current.dyeLots.length === 0 && products.length > 0) {
       const seededLots: YarnDyeLot[] = products
         .filter((p) => p.lotNumber && p.stock > 0)
@@ -177,7 +192,7 @@ export const WorkspaceExtensionsProvider: React.FC<{ children: React.ReactNode }
         setState((prev) => (prev.dyeLots.length === 0 ? { ...prev, dyeLots: seededLots } : prev));
       }
     }
-  }, [products]);
+  }, [products, isWorkspaceLoading]);
 
   // Persist local mirror and Operational IndexedDB whenever extensions state changes
   const persistLocalMirror = useCallback((next: WorkspaceExtensionsState, emitUpdate = true) => {
@@ -226,8 +241,34 @@ export const WorkspaceExtensionsProvider: React.FC<{ children: React.ReactNode }
       setState(hydrated);
       persistLocalMirror(hydrated, false);
     };
+    const handleReset = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ mode?: 'blank' | 'demo'; persist?: boolean }>).detail;
+      const mode = detail?.mode === 'demo' ? 'demo' : 'blank';
+      const shouldPersist = detail?.persist !== false;
+      const clean = buildBlankWorkspaceExtensionsState(mode);
+      setState(clean);
+      try {
+        localStorage.removeItem('holoo_apex96_product_meta_v1');
+        localStorage.removeItem('holoo_apex96_reserved_invoices_v1');
+      } catch {
+        // ignore storage errors
+      }
+      if (shouldPersist) {
+        persistLocalMirror(clean, false);
+      } else {
+        try {
+          localStorage.removeItem(LOCAL_EXT_STORAGE_KEY);
+        } catch {
+          // ignore storage errors
+        }
+      }
+    };
     window.addEventListener(WORKSPACE_EXT_IMPORTED_EVENT, handleImported);
-    return () => window.removeEventListener(WORKSPACE_EXT_IMPORTED_EVENT, handleImported);
+    window.addEventListener(WORKSPACE_EXT_RESET_EVENT, handleReset);
+    return () => {
+      window.removeEventListener(WORKSPACE_EXT_IMPORTED_EVENT, handleImported);
+      window.removeEventListener(WORKSPACE_EXT_RESET_EVENT, handleReset);
+    };
   }, [persistLocalMirror]);
 
   // Local multi-tab presence & concurrent edit locking (90_000ms TTL, 25_000ms cadence)
