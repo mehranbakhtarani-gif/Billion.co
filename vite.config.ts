@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
-    base: '/Billion-last/',
+    base: '/Billion.co/',
     plugins: [
       react(),
       tailwindcss(),
