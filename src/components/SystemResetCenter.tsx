@@ -167,12 +167,8 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
     const willWipeLocalStorageOrDb = wipeLocalIndexedDb || wipeLocalStorage;
 
     try {
-      // 1. If wiping IndexedDB or LocalStorage, suspend all background auto-saves and beforeunload
-      //    snapshots FIRST so stale/empty in-memory timers cannot re-create deleted storage before reload.
-      if (willWipeLocalStorageOrDb) {
-        suspendAutoPersistenceForWipe();
-      }
-
+      // Reset workspace tables before deleting local stores. Authorization must succeed
+      // before persistence is suspended or any local data can be removed.
       // 2. Application Tables Reset (Blank Clean State or Initial Demo)
       if (restoreDemoMode) {
         const res = await resetWorkspaceTables({
@@ -210,9 +206,27 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
         });
         if (!res.ok) {
           warnings.push(res.summary);
-        } else {
-          succeeded.push(res.summary);
+          setExecutionReport({
+            completedAt: new Date().toLocaleTimeString('fa-IR', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }),
+            succeeded: [],
+            warnings,
+            shouldReload: false,
+          });
+          setConfirmPhrase('');
+          setConfirmStepOpen(false);
+          showToast(res.summary, 'error');
+          return;
         }
+        succeeded.push(res.summary);
+      }
+
+      // Suspend background persistence only after authorization/reset succeeded.
+      if (willWipeLocalStorageOrDb) {
+        suspendAutoPersistenceForWipe();
       }
 
       // 3. Local IndexedDB Databases Wipe
@@ -260,6 +274,23 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
           ? 'بازنشانی انتخاب‌شده با موفقیت کامل انجام شد.'
           : 'بازنشانی انجام شد؛ لطفاً جزئیات و هشدارها را بررسی کنید.'
       );
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : 'خطای پیش‌بینی‌نشده هنگام اجرای بازنشانی رخ داد.';
+      warnings.push(message);
+      setExecutionReport({
+        completedAt: new Date().toLocaleTimeString('fa-IR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
+        succeeded,
+        warnings,
+        shouldReload: false,
+      });
+      showToast(message, 'error');
     } finally {
       setIsExecuting(false);
     }
@@ -642,6 +673,19 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
               aria-label="تایید عملیات بازنشانی"
               className="w-full"
             />
+            {!isPhraseValid ? (
+              <p className="text-xs text-rose-700 dark:text-rose-300" role="status">
+                برای فعال‌شدن دکمه، دقیقاً عبارت «حذف» یا «RESET» را وارد کنید.
+              </p>
+            ) : !isQueueClearForReset ? (
+              <p className="text-xs text-amber-700 dark:text-amber-300" role="status">
+                دکمه تا خالی‌شدن صف همگام‌سازی فعال نمی‌شود.
+              </p>
+            ) : !isMandatoryBackupComplete ? (
+              <p className="text-xs text-amber-700 dark:text-amber-300" role="status">
+                ابتدا از بخش بالا «دریافت بکاپ» را اجرا کنید.
+              </p>
+            ) : null}
           </div>
         </Dialog>
 
