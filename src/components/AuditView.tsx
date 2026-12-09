@@ -23,12 +23,14 @@ import {
 } from './EnterpriseControlPanels';
 import { PeerMeshSyncAuditTab } from './PeerMeshSyncAuditTab';
 import { OfflineSyncHealthDashboard } from './OfflineSyncHealthDashboard';
+import { UiAuditTab } from './UiAuditTab';
 import type { LocalFirstMeshController } from '../hooks/useLocalFirstMeshSync';
 
-type AuditViewTab = 'standard' | 'offline_sync_health' | 'p2p_mesh_log' | EnterpriseControlTab;
+type AuditViewTab = 'standard' | 'ui_audit' | 'offline_sync_health' | 'p2p_mesh_log' | EnterpriseControlTab;
 
 const AUDIT_TABS: { id: AuditViewTab; label: string }[] = [
   { id: 'standard', label: 'حسابرسی و تطبیق کل/معین' },
+  { id: 'ui_audit', label: 'ممیزی رابط کاربری (UI/UX)' },
   { id: 'offline_sync_health', label: 'سلامت همگام‌سازی آفلاین و IndexedDB' },
   { id: 'p2p_mesh_log', label: 'گزارش همگام‌سازی P2P (Mesh)' },
   { id: 'independent_audit', label: 'حسابرس مستقل (فقط خواندنی)' },
@@ -208,6 +210,9 @@ export const AuditView: React.FC<{
     } else if (initialIntent === 'offline_sync_health') {
       setActiveTab('offline_sync_health');
       clearIntent?.();
+    } else if (initialIntent === 'ui_audit') {
+      setActiveTab('ui_audit');
+      clearIntent?.();
     }
   }, [initialIntent, clearIntent]);
 
@@ -350,7 +355,9 @@ export const AuditView: React.FC<{
         tabOrder={AUDIT_TABS.map((t) => t.id)}
         className="space-y-6"
       >
-      {activeTab === 'offline_sync_health' ? (
+      {activeTab === 'ui_audit' ? (
+        <UiAuditTab />
+      ) : activeTab === 'offline_sync_health' ? (
         <OfflineSyncHealthDashboard
           localMesh={localMesh}
           onOpenQueueMonitor={onOpenQueueMonitor}

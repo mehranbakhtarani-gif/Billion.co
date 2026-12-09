@@ -387,6 +387,13 @@ export const HOLOO_MENU_TREE: MenuGroup[] = [
         keywords: 'حسابرسی کنترل خطا مغایرت سند تراز نبودن سلامت سیستم سینک آفلاین audit center',
       },
       {
+        key: 'audit-ui',
+        label: 'ممیزی رابط کاربری (UI/UX)',
+        module: 'audit',
+        intent: 'ui_audit',
+        keywords: 'ممیزی رابط کاربری طراحی کنتراست دسترس‌پذیری فونت واکنش‌گرا ui ux audit accessibility contrast',
+      },
+      {
         key: 'tool-audit-log',
         label: 'گزارش ممیزی و تاریخچه عملیات',
         module: 'settings',
