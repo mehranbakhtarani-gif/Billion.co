@@ -181,7 +181,23 @@ export const SystemResetCenter: React.FC<SystemResetCenterProps> = ({
           skipPersist: willWipeLocalStorageOrDb,
         });
         if (!res.ok) {
+          // Never continue to IndexedDB/LocalStorage deletion when the workspace reset
+          // was rejected (for example by RBAC). Preserve all local data on denial.
           warnings.push(res.summary);
+          setExecutionReport({
+            completedAt: new Date().toLocaleTimeString('fa-IR', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }),
+            succeeded: [],
+            warnings,
+            shouldReload: false,
+          });
+          setConfirmPhrase('');
+          setConfirmStepOpen(false);
+          showToast(res.summary, 'error');
+          return;
         } else {
           succeeded.push(res.summary);
         }
