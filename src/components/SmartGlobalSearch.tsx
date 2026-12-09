@@ -259,7 +259,7 @@ export const SmartGlobalSearchModal: React.FC<{
                     inputRef.current?.focus();
                   }}
                   aria-label="پاک کردن جستجو"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -295,7 +295,7 @@ export const SmartGlobalSearchModal: React.FC<{
                 type="button"
                 onClick={onClose}
                 aria-label="بستن جستجو"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -335,7 +335,7 @@ export const SmartGlobalSearchModal: React.FC<{
                     {(debouncedQuery.trim() || tab.id === 'menu') && (
                       <span
                         className={`mr-1.5 font-code text-[11px] ${
-                          active ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'
+                          active ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-500'
                         }`}
                       >
                         {toPersianDigits(count)}
@@ -361,7 +361,7 @@ export const SmartGlobalSearchModal: React.FC<{
                     >
                       <FilePlus2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>فاکتور فروش جدید</span>
-                      <span className="font-code text-[10px] text-slate-400">F2</span>
+                      <span className="font-code text-[10px] text-slate-500 dark:text-slate-400">F2</span>
                     </button>
                     <button
                       type="button"
@@ -373,7 +373,7 @@ export const SmartGlobalSearchModal: React.FC<{
                     >
                       <BookOpen className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                       <span>سند حسابداری جدید</span>
-                      <span className="font-code text-[10px] text-slate-400">F3</span>
+                      <span className="font-code text-[10px] text-slate-500 dark:text-slate-400">F3</span>
                     </button>
                     <button
                       type="button"
@@ -394,7 +394,7 @@ export const SmartGlobalSearchModal: React.FC<{
                         <EyeOff className="w-3.5 h-3.5 text-slate-500" />
                       )}
                       <span>{privacyBlur ? 'نمایش مبالغ' : 'تار کردن مبالغ'}</span>
-                      <span className="font-code text-[10px] text-slate-400">Alt+H</span>
+                      <span className="font-code text-[10px] text-slate-500 dark:text-slate-400">Alt+H</span>
                     </button>
                     <button
                       type="button"
@@ -408,7 +408,7 @@ export const SmartGlobalSearchModal: React.FC<{
                     >
                       <Rows3 className="w-3.5 h-3.5 text-slate-500" />
                       <span>{tableDensity === 'compact' ? 'نمای استاندارد جداول' : 'نمای فشرده جداول'}</span>
-                      <span className="font-code text-[10px] text-slate-400">Alt+D</span>
+                      <span className="font-code text-[10px] text-slate-500 dark:text-slate-400">Alt+D</span>
                     </button>
                   </div>
                   <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
@@ -623,7 +623,7 @@ export const SmartDashboardSearchBox: React.FC<{
             type="button"
             onClick={() => onChange('')}
             aria-label="پاک کردن جستجو"
-            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -725,7 +725,7 @@ export const SmartDashboardSearchBox: React.FC<{
                             {item.shortcut}
                           </kbd>
                         ) : null}
-                        <div className="text-[10.5px] text-slate-400 dark:text-slate-500">
+                        <div className="text-[10.5px] text-slate-500 dark:text-slate-500">
                           {item.categoryLabel}
                         </div>
                       </div>

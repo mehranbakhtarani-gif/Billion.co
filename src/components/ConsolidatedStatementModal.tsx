@@ -323,7 +323,10 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
               onClick={onClose}
             >
             <motion.div
-              initial={MODAL_DIALOG_INITIAL}
+              role="dialog"
+              aria-modal="true"
+              aria-label="صورتحساب تجمیعی"
+            initial={MODAL_DIALOG_INITIAL}
               animate={MODAL_DIALOG_ANIMATE}
               exit={MODAL_DIALOG_EXIT}
               transition={MODAL_SPRING_TRANSITION}
@@ -349,7 +352,7 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
                   type="button"
                   onClick={onClose}
                   aria-label="بستن"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -440,7 +443,7 @@ export const ConsolidatedStatementModal: React.FC<ConsolidatedStatementModalProp
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {partyInvoices.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-3 py-6 text-center text-slate-400">
+                          <td colSpan={6} className="px-3 py-6 text-center text-slate-500 dark:text-slate-400">
                             فاکتوری برای این مشتری با فیلتر فعلی یافت نشد.
                           </td>
                         </tr>

@@ -506,7 +506,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                 placeholder="ورود نام شخص حقیقی یا شرکت"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
               />
-              <div className="mt-1 text-[10px] text-slate-400">نام رسمی جهت درج در فاکتور و صورتحساب</div>
+              <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">نام رسمی جهت درج در فاکتور و صورتحساب</div>
             </div>
             <div>
               <label className="block text-slate-500 mb-1">نوع طرف‌حساب</label>
@@ -530,7 +530,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                 placeholder="ورود ۱۰ یا ۱۱ رقم شناسه"
                 className="w-full px-3 py-2 font-code rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
               />
-              <div className="mt-1 text-[10px] text-slate-400">جهت صدور فاکتور رسمی مودیان</div>
+              <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">جهت صدور فاکتور رسمی مودیان</div>
             </div>
             <div>
               <label className="block text-slate-500 mb-1">کد اقتصادی (سامانه مودیان)</label>
@@ -549,7 +549,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                 placeholder="ورود شماره تماس یا موبایل"
                 className="w-full px-3 py-2 font-code rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
               />
-              <div className="mt-1 text-[10px] text-slate-400">جهت ارسال یادآور چک و صورتحساب</div>
+              <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">جهت ارسال یادآور چک و صورتحساب</div>
             </div>
             <div>
               <label className="block text-slate-500 mb-1">سقف اعتبار مجاز (ریال)</label>
@@ -1074,7 +1074,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
                             ? 'text-rose-600 dark:text-rose-400 font-bold'
                             : usedPct >= 80
                               ? 'text-amber-700 dark:text-amber-400 font-semibold'
-                              : 'text-slate-400';
+                              : 'text-slate-500 dark:text-slate-400';
                         return (
                           <div className="mt-1 space-y-0.5">
                             <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -1445,7 +1445,7 @@ export const PartiesView: React.FC<{ initialIntent?: string; clearIntent?: () =>
               <button
                 type="button"
                 onClick={() => setShowCommissionModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -909,7 +909,7 @@ export const WarehouseCrmOpsView: React.FC<{
                         <strong className={lot.remainingWeightKg <= 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}>
                           {formatNumber(lot.remainingWeightKg)}
                         </strong>{' '}
-                        <span className="text-slate-400">/ {formatNumber(lot.initialWeightKg)}</span>
+                        <span className="text-slate-500 dark:text-slate-400">/ {formatNumber(lot.initialWeightKg)}</span>
                       </td>
                       <td className="py-2.5 px-4 text-center">
                         <button
@@ -920,7 +920,7 @@ export const WarehouseCrmOpsView: React.FC<{
                               dyeLots: prev.dyeLots.filter((x) => x.id !== lot.id),
                             }))
                           }
-                          className="p-1 text-slate-400 hover:text-rose-600"
+                          className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                           aria-label="حذف لات"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1308,7 +1308,7 @@ export const WarehouseCrmOpsView: React.FC<{
                             bomFormulas: prev.bomFormulas.filter((x) => x.id !== bom.id),
                           }))
                         }
-                        className="p-1 text-slate-400 hover:text-rose-600"
+                        className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1492,7 +1492,7 @@ export const WarehouseCrmOpsView: React.FC<{
                             installmentPlans: prev.installmentPlans.filter((x) => x.id !== plan.id),
                           }))
                         }
-                        className="p-1 text-slate-400 hover:text-rose-600"
+                        className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1653,7 +1653,7 @@ export const WarehouseCrmOpsView: React.FC<{
                           volumeDiscountRules: prev.volumeDiscountRules.filter((r) => r.id !== rule.id),
                         }))
                       }
-                      className="p-1 text-slate-400 hover:text-rose-600"
+                      className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

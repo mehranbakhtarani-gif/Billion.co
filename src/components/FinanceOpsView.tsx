@@ -945,11 +945,11 @@ export const FinanceOpsView: React.FC<{
                         <td className="py-2.5 px-4 font-medium text-slate-900 dark:text-white">
                           {it.title}
                           {it.vendorName && (
-                            <span className="text-[11px] text-slate-400 mr-2">({it.vendorName})</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 mr-2">({it.vendorName})</span>
                           )}
                         </td>
                         <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300">
-                          <span className="font-code text-slate-400 ml-1">{it.categoryAccountCode}</span>
+                          <span className="font-code text-slate-500 dark:text-slate-400 ml-1">{it.categoryAccountCode}</span>
                           {it.categoryTitle}
                         </td>
                         <td className="py-2.5 px-4 text-left font-code tabular-nums font-semibold">
@@ -976,7 +976,7 @@ export const FinanceOpsView: React.FC<{
                                   pettyCashItems: prev.pettyCashItems.filter((x) => x.id !== it.id),
                                 }))
                               }
-                              className="p-1 text-slate-400 hover:text-rose-600"
+                              className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                               aria-label="حذف"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1102,7 +1102,7 @@ export const FinanceOpsView: React.FC<{
                           recurringTemplates: prev.recurringTemplates.filter((t) => t.id !== tpl.id),
                         }))
                       }
-                      className="p-1 text-slate-400 hover:text-rose-600"
+                      className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                       aria-label="حذف الگو"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1113,7 +1113,7 @@ export const FinanceOpsView: React.FC<{
                     {tpl.lines.map((l, idx) => (
                       <div key={idx} className="flex items-center justify-between gap-2">
                         <span className="truncate text-slate-700 dark:text-slate-300">
-                          <span className="font-code text-slate-400 ml-1">{l.accountCode}</span>
+                          <span className="font-code text-slate-500 dark:text-slate-400 ml-1">{l.accountCode}</span>
                           {l.accountTitle}
                         </span>
                         <span
@@ -1297,7 +1297,7 @@ export const FinanceOpsView: React.FC<{
                       <div>
                         <div className="text-sm font-bold text-slate-900 dark:text-white">
                           {loan.title}{' '}
-                          <span className="font-code text-xs font-normal text-slate-400">
+                          <span className="font-code text-xs font-normal text-slate-500 dark:text-slate-400">
                             ({loan.loanNumber})
                           </span>
                         </div>
@@ -1315,7 +1315,7 @@ export const FinanceOpsView: React.FC<{
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="text-left pl-2">
-                          <div className="text-[10.5px] text-slate-400">مانده تعهدات</div>
+                          <div className="text-[10.5px] text-slate-500 dark:text-slate-400">مانده تعهدات</div>
                           <div className="font-code font-bold text-rose-700 dark:text-rose-400">
                             {formatCompactMoney(remainingBalance, unit)}
                           </div>

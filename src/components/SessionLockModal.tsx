@@ -181,7 +181,7 @@ export const SessionLockModal: React.FC<SessionLockModalProps> = ({
         </p>
 
         {/* Tabs */}
-        <div className="flex justify-center">
+        <div className="flex justify-center min-w-0 max-w-full">
           <ScrollableSegmentedStrip
             size="sm"
             aria-label="گزینه‌های باز کردن قفل نشست"
@@ -343,7 +343,7 @@ export const SessionLockModal: React.FC<SessionLockModalProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <UserCheck
                         className={`w-4 h-4 shrink-0 ${
-                          isCurrent ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400'
+                          isCurrent ? 'text-teal-600 dark:text-teal-400' : 'text-slate-500'
                         }`}
                       />
                       <div className="min-w-0">

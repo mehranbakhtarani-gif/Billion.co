@@ -259,7 +259,7 @@ export const CashShiftCloseModal: React.FC<CashShiftCloseModalProps> = ({ open, 
               <div className="mt-1 text-base font-bold font-code tabular-nums text-slate-900 dark:text-white">
                 {formatMoney(systemSummary.expectedCashIrr, unit)}
               </div>
-              <div className="text-[10.5px] text-slate-400 mt-0.5">
+              <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
                 فروش نقدی امروز: {formatMoney(systemSummary.todayCashPaid, unit)}
               </div>
             </div>
@@ -269,7 +269,7 @@ export const CashShiftCloseModal: React.FC<CashShiftCloseModalProps> = ({ open, 
               <div className="mt-1 text-base font-bold font-code tabular-nums text-teal-700 dark:text-teal-400">
                 {formatMoney(countedCashIrr + countedPosIrr, unit)}
               </div>
-              <div className="text-[10.5px] text-slate-400 mt-0.5">
+              <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
                 نقد: {formatMoney(countedCashIrr, unit)} · پوز: {formatMoney(countedPosIrr, unit)}
               </div>
             </div>

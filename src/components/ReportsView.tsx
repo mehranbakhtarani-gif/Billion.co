@@ -1652,7 +1652,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   {currentAssets.map((a) => (
                     <div key={a.code} className="py-2 flex justify-between gap-2">
                       <span className="text-slate-700 dark:text-slate-300">
-                        <span className="font-code text-slate-400 ml-2">{a.code}</span>
+                        <span className="font-code text-slate-500 dark:text-slate-400 ml-2">{a.code}</span>
                         {a.title}
                       </span>
                       <span className="font-code tabular-nums font-medium">
@@ -1661,7 +1661,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                     </div>
                   ))}
                   {currentAssets.length === 0 && (
-                    <div className="py-2 text-slate-400">مانده دارایی جاری ثبت نشده است.</div>
+                    <div className="py-2 text-slate-500 dark:text-slate-400">مانده دارایی جاری ثبت نشده است.</div>
                   )}
                 </div>
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -1678,7 +1678,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   {nonCurrentAssets.map((a) => (
                     <div key={a.code} className="py-2 flex justify-between gap-2">
                       <span className="text-slate-700 dark:text-slate-300">
-                        <span className="font-code text-slate-400 ml-2">{a.code}</span>
+                        <span className="font-code text-slate-500 dark:text-slate-400 ml-2">{a.code}</span>
                         {a.title}
                       </span>
                       <span className="font-code tabular-nums font-medium">
@@ -1687,7 +1687,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                     </div>
                   ))}
                   {nonCurrentAssets.length === 0 && (
-                    <div className="py-2 text-slate-400">مانده دارایی غیرجاری (ثابت/بلندمدت) ثبت نشده است.</div>
+                    <div className="py-2 text-slate-500 dark:text-slate-400">مانده دارایی غیرجاری (ثابت/بلندمدت) ثبت نشده است.</div>
                   )}
                 </div>
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -1713,7 +1713,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   {currentLiabilities.map((l) => (
                     <div key={l.code} className="py-2 flex justify-between gap-2">
                       <span className="text-slate-700 dark:text-slate-300">
-                        <span className="font-code text-slate-400 ml-2">{l.code}</span>
+                        <span className="font-code text-slate-500 dark:text-slate-400 ml-2">{l.code}</span>
                         {l.title}
                       </span>
                       <span className="font-code tabular-nums font-medium">
@@ -1722,7 +1722,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                     </div>
                   ))}
                   {currentLiabilities.length === 0 && (
-                    <div className="py-2 text-slate-400">مانده بدهی جاری ثبت نشده است.</div>
+                    <div className="py-2 text-slate-500 dark:text-slate-400">مانده بدهی جاری ثبت نشده است.</div>
                   )}
                 </div>
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -1739,7 +1739,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   {nonCurrentLiabilities.map((l) => (
                     <div key={l.code} className="py-2 flex justify-between gap-2">
                       <span className="text-slate-700 dark:text-slate-300">
-                        <span className="font-code text-slate-400 ml-2">{l.code}</span>
+                        <span className="font-code text-slate-500 dark:text-slate-400 ml-2">{l.code}</span>
                         {l.title}
                       </span>
                       <span className="font-code tabular-nums font-medium">
@@ -1748,7 +1748,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                     </div>
                   ))}
                   {nonCurrentLiabilities.length === 0 && (
-                    <div className="py-2 text-slate-400">مانده بدهی غیرجاری (تسهیلات بلندمدت) ثبت نشده است.</div>
+                    <div className="py-2 text-slate-500 dark:text-slate-400">مانده بدهی غیرجاری (تسهیلات بلندمدت) ثبت نشده است.</div>
                   )}
                 </div>
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -1765,7 +1765,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   {balanceSheet.equity.map((e) => (
                     <div key={e.code} className="py-2 flex justify-between gap-2">
                       <span className="text-slate-700 dark:text-slate-300">
-                        <span className="font-code text-slate-400 ml-2">{e.code}</span>
+                        <span className="font-code text-slate-500 dark:text-slate-400 ml-2">{e.code}</span>
                         {e.title}
                       </span>
                       <span className="font-code tabular-nums font-medium">
@@ -1934,7 +1934,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   ))}
                   {cashFlowSummary.lines.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-400">
+                      <td colSpan={6} className="py-8 text-center text-slate-500 dark:text-slate-400">
                         گردش نقدی عملیاتی پس از سند افتتاحیه در این سال مالی ثبت نشده است.
                       </td>
                     </tr>
@@ -2124,11 +2124,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   <span className="font-code font-extrabold text-indigo-800 dark:text-indigo-300">
                     سند #{toPersianDigits(splitVoucher.voucherNumber)}
                   </span>
-                  <span className="text-slate-400">·</span>
+                  <span className="text-slate-500 dark:text-slate-400">·</span>
                   <span className="font-code text-slate-600 dark:text-slate-300">
                     {toPersianDigits(splitVoucher.date)}
                   </span>
-                  <span className="text-slate-400">·</span>
+                  <span className="text-slate-500 dark:text-slate-400">·</span>
                   <span
                     className={
                       splitVoucher.status === 'permanent'
@@ -2155,7 +2155,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ initialIntent, clearIn
                   type="button"
                   onClick={() => setSplitVoucherNum(null)}
                   aria-label="بستن پیش‌نمایش سند"
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

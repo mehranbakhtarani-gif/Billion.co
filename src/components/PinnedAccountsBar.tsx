@@ -147,7 +147,7 @@ export const PinnedAccountsBar: React.FC<PinnedAccountsBarProps> = ({
               </div>
               <div className="max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                 {pickerCandidates.length === 0 ? (
-                  <div className="py-3 text-center text-[11px] text-slate-400">
+                  <div className="py-3 text-center text-[11px] text-slate-500 dark:text-slate-400">
                     حساب دیگری برای سنجاق یافت نشد.
                   </div>
                 ) : (

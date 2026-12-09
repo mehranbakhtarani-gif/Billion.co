@@ -630,7 +630,7 @@ export const DashboardChequeAlerts: React.FC<DashboardChequeAlertsProps> = ({ on
                         onClick={() => snoozeForToday(ch.id, summary.todayShamsi)}
                         title="تعویق نمایش این اعلان تا فردا"
                         aria-label="تعویق نمایش این اعلان تا فردا"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       >
                         <EyeOff className="w-3.5 h-3.5" />
                       </button>

@@ -190,7 +190,16 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
       updatePillPosition(false);
     };
     window.addEventListener('resize', onResize, { passive: true });
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        measureOverflow();
+        updatePillPosition(false);
+      });
+    }
     return () => {
+      cancelled = true;
       ro?.disconnect();
       window.removeEventListener('resize', onResize);
     };
@@ -239,7 +248,7 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
           className={`inline-flex items-center justify-center w-7 self-stretch rounded-xl border transition-all shrink-0 z-10 ${
             overflowState.canScrollLeft
               ? 'bg-white/85 dark:bg-white/[0.08] border-slate-200/75 dark:border-white/[0.1] text-slate-700 dark:text-slate-100 shadow-xs hover:bg-white dark:hover:bg-white/[0.14] active:scale-95 cursor-pointer'
-              : 'bg-transparent border-transparent text-slate-400 dark:text-slate-600 opacity-35 cursor-default'
+              : 'bg-transparent border-transparent text-slate-500 dark:text-slate-600 opacity-35 cursor-default'
           }`}
         >
           <ChevronLeft className="w-3.5 h-3.5" />
@@ -318,7 +327,7 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
           className={`inline-flex items-center justify-center w-7 self-stretch rounded-xl border transition-all shrink-0 z-10 ${
             overflowState.canScrollRight
               ? 'bg-white/85 dark:bg-white/[0.08] border-slate-200/75 dark:border-white/[0.1] text-slate-700 dark:text-slate-100 shadow-xs hover:bg-white dark:hover:bg-white/[0.14] active:scale-95 cursor-pointer'
-              : 'bg-transparent border-transparent text-slate-400 dark:text-slate-600 opacity-35 cursor-default'
+              : 'bg-transparent border-transparent text-slate-500 dark:text-slate-600 opacity-35 cursor-default'
           }`}
         >
           <ChevronRight className="w-3.5 h-3.5" />

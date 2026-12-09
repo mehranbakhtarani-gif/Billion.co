@@ -87,7 +87,7 @@ export const SortableDashboardCard = React.forwardRef<HTMLDivElement, SortableDa
               ? 'cursor-grabbing bg-indigo-600 border-indigo-600 text-white shadow-sm'
               : isCustomizing
                 ? 'cursor-grab bg-indigo-50 dark:bg-indigo-950/80 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/70'
-                : 'cursor-grab border-transparent text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700'
+                : 'cursor-grab border-transparent text-slate-500 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700'
           }`}
         >
           <GripVertical className="w-4 h-4 shrink-0" />
@@ -102,7 +102,7 @@ export const SortableDashboardCard = React.forwardRef<HTMLDivElement, SortableDa
             }}
             title={`نمایش «${title}» در ابعاد کامل`}
             aria-label={`نمایش در ابعاد کامل ${title}`}
-            className="h-8 w-8 rounded-lg border border-transparent text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700 inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+            className="h-8 w-8 rounded-lg border border-transparent text-slate-500 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700 inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
           >
             <Maximize2 className="w-3.5 h-3.5 shrink-0" />
           </button>
@@ -117,7 +117,7 @@ export const SortableDashboardCard = React.forwardRef<HTMLDivElement, SortableDa
             }}
             title={`مخفی کردن «${title}»`}
             aria-label={`مخفی کردن کارت ${title}`}
-            className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-700 inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-700 inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             <EyeOff className="w-3.5 h-3.5 shrink-0" />
           </button>

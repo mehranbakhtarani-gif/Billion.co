@@ -272,7 +272,7 @@ export const ReportPrintPdfModal: React.FC<ReportPrintPdfModalProps> = ({
                         className={`px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
                           checked
                             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100'
-                            : 'text-slate-400 dark:text-slate-500'
+                            : 'text-slate-500 dark:text-slate-500'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 flex-1 cursor-pointer select-none min-w-0">
@@ -299,7 +299,7 @@ export const ReportPrintPdfModal: React.FC<ReportPrintPdfModalProps> = ({
                             disabled={idx === 0}
                             onClick={() => handleMoveColumn(col.key, 'up')}
                             title="انتقال ستون به راست"
-                            className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
+                            className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
                           >
                             <ArrowUp className="w-3.5 h-3.5" />
                           </button>
@@ -308,7 +308,7 @@ export const ReportPrintPdfModal: React.FC<ReportPrintPdfModalProps> = ({
                             disabled={idx === orderedColumns.length - 1}
                             onClick={() => handleMoveColumn(col.key, 'down')}
                             title="انتقال ستون به چپ"
-                            className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
+                            className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
                           </button>

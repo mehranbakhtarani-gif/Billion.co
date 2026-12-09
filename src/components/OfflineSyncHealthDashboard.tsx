@@ -1040,7 +1040,7 @@ export const OfflineSyncHealthDashboard: React.FC<OfflineSyncHealthDashboardProp
                       <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                         {flag.title}
                       </span>
-                      <span className="text-[10.5px] font-code text-slate-400 dark:text-slate-500">
+                      <span className="text-[10.5px] font-code text-slate-500 dark:text-slate-500">
                         ({flag.flagKey})
                       </span>
                     </div>
@@ -1062,7 +1062,7 @@ export const OfflineSyncHealthDashboard: React.FC<OfflineSyncHealthDashboardProp
                     >
                       {flag.valueText}
                     </div>
-                    <div className="text-[10.5px] font-code tabular-nums text-slate-400 dark:text-slate-500 mt-0.5">
+                    <div className="text-[10.5px] font-code tabular-nums text-slate-500 dark:text-slate-500 mt-0.5">
                       {flag.codeVal}
                     </div>
                   </div>

@@ -132,13 +132,13 @@ export const LocalStorageMeshSettingsPanel: React.FC<{
         {localFolderStatus.configured && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
             <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="text-slate-400">فایل زنده آینه‌ای</div>
+              <div className="text-slate-500 dark:text-slate-400">فایل زنده آینه‌ای</div>
               <div className="font-code font-bold text-slate-800 dark:text-slate-100 mt-0.5">
                 {localFolderStatus.folderName}/{LIVE_DB_FILENAME}
               </div>
             </div>
             <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="text-slate-400">آخرین ذخیره خودکار</div>
+              <div className="text-slate-500 dark:text-slate-400">آخرین ذخیره خودکار</div>
               <div className="font-code font-semibold text-slate-800 dark:text-slate-100 mt-0.5">
                 {localFolderStatus.lastMirroredAt
                   ? formatShamsiFromIso(localFolderStatus.lastMirroredAt)
@@ -146,7 +146,7 @@ export const LocalStorageMeshSettingsPanel: React.FC<{
               </div>
             </div>
             <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="text-slate-400">آخرین اسنپ‌شات روزانه (حداکثر ۱۴ روز)</div>
+              <div className="text-slate-500 dark:text-slate-400">آخرین اسنپ‌شات روزانه (حداکثر ۱۴ روز)</div>
               <div className="font-code font-semibold text-slate-800 dark:text-slate-100 mt-0.5 truncate">
                 {localFolderStatus.lastDailySnapshotFile || 'خودکار هنگام اولین ثبت'}
               </div>

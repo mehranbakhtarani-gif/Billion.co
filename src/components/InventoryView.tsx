@@ -1230,7 +1230,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                     placeholder="نام کامل نخ یا کالا را وارد کنید"
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
                   />
-                  <div className="mt-1 text-[10px] text-slate-400">عنوان دقیق جهت نمایش در فاکتور و انبار</div>
+                  <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">عنوان دقیق جهت نمایش در فاکتور و انبار</div>
                 </div>
 
                 <div>
@@ -1322,7 +1322,7 @@ export const InventoryView: React.FC<{ initialIntent?: string; clearIntent?: () 
                       placeholder="کیلوگرم / متر / عدد"
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                     />
-                    <div className="mt-1 text-[10px] text-slate-400">واحد پایه ثبت موجودی</div>
+                    <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">واحد پایه ثبت موجودی</div>
                   </div>
                   <div>
                     <label className="block text-slate-500 mb-1">واحد بسته‌بندی (دوم)</label>

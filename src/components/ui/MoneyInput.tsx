@@ -245,7 +245,7 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({
         {hasUnit && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-sans font-medium text-slate-400 dark:text-slate-500 select-none whitespace-nowrap"
+            className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-sans font-medium text-slate-500 dark:text-slate-500 select-none whitespace-nowrap"
           >
             {unitLabel}
           </span>
@@ -260,7 +260,7 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({
         )}
       </div>
       {hint && (
-        <div className="mt-1 text-[10px] text-slate-400 dark:text-slate-500 leading-4">
+        <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-500 leading-4">
           {hint}
         </div>
       )}

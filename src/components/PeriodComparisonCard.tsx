@@ -289,7 +289,7 @@ export const PeriodComparisonCard: React.FC<PeriodComparisonCardProps> = ({
             </select>
           </label>
 
-          <span className="text-slate-400">در برابر</span>
+          <span className="text-slate-500 dark:text-slate-400">در برابر</span>
 
           <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold">
             <select

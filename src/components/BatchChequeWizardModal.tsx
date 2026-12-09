@@ -218,7 +218,10 @@ export const BatchChequeWizardModal: React.FC<BatchChequeWizardModalProps> = ({
             onClick={onClose}
           >
             <motion.div
-              initial={MODAL_DIALOG_INITIAL}
+              role="dialog"
+              aria-modal="true"
+              aria-label="ثبت دسته‌ای چک"
+            initial={MODAL_DIALOG_INITIAL}
               animate={MODAL_DIALOG_ANIMATE}
               exit={MODAL_DIALOG_EXIT}
               transition={MODAL_SPRING_TRANSITION}
@@ -244,7 +247,7 @@ export const BatchChequeWizardModal: React.FC<BatchChequeWizardModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="بستن"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -352,7 +355,7 @@ export const BatchChequeWizardModal: React.FC<BatchChequeWizardModalProps> = ({
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {eligibleCheques.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
+                          <td colSpan={4} className="px-3 py-6 text-center text-slate-500 dark:text-slate-400">
                             چک واجد شرایطی برای این عملیات یافت نشد.
                           </td>
                         </tr>
@@ -363,13 +366,13 @@ export const BatchChequeWizardModal: React.FC<BatchChequeWizardModalProps> = ({
                               <div className="font-semibold text-slate-900 dark:text-slate-100">
                                 {toPersianDigits(ch.serial)}
                               </div>
-                              <div className="text-[10.5px] text-slate-400">
+                              <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
                                 صیادی: {toPersianDigits(ch.sayadiId)}
                               </div>
                             </td>
                             <td className="px-3 py-2 text-slate-700 dark:text-slate-200">
                               <div>{ch.partyName}</div>
-                              <div className="text-[10.5px] text-slate-400">{ch.bankName}</div>
+                              <div className="text-[10.5px] text-slate-500 dark:text-slate-400">{ch.bankName}</div>
                             </td>
                             <td className="px-3 py-2 font-code tabular-nums text-slate-600 dark:text-slate-300">
                               {toPersianDigits(ch.dueDate)}

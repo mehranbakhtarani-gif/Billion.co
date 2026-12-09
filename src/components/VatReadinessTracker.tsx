@@ -254,7 +254,7 @@ export const VatReadinessTracker: React.FC<VatReadinessTrackerProps> = ({ onNavi
                         {inv.invoiceNumber}
                       </span>
                       <span className="text-slate-600 dark:text-slate-300">{inv.partyName}</span>
-                      <span className="text-slate-400 mr-1.5 font-code">
+                      <span className="text-slate-500 dark:text-slate-400 mr-1.5 font-code">
                         · {toPersianDigits(inv.date)}
                       </span>
                     </div>

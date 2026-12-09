@@ -305,6 +305,9 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
           onClick={onClose}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="پالت دستورات حسابداری"
             initial={MODAL_TOP_INITIAL}
             animate={MODAL_DIALOG_ANIMATE}
             exit={MODAL_TOP_EXIT}
@@ -324,14 +327,14 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
                 placeholder="اجرای دستور حسابداری، تغییر ریال/تومان، یا جستجوی کد دفتر (مثلاً 10201)..."
                 className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
               />
-              <span className="hidden sm:inline text-[10.5px] font-code text-slate-400 whitespace-nowrap">
+              <span className="hidden sm:inline text-[10.5px] font-code text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 Alt+P
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پالت دستورات"
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -340,7 +343,7 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
             {/* Results */}
             <div className="max-h-[60vh] overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
+                <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400 flex flex-col items-center gap-2">
                   <Search className="w-5 h-5 opacity-50" />
                   <span>دستور یا سرفصل حسابی مطابق «{query}» یافت نشد.</span>
                 </div>
@@ -355,7 +358,7 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
                     return (
                       <React.Fragment key={cmd.id}>
                         {showGroupHeader && (
-                          <div className="px-2.5 pt-2 pb-1 text-[10.5px] font-bold text-slate-400 dark:text-slate-500">
+                          <div className="px-2.5 pt-2 pb-1 text-[10.5px] font-bold text-slate-500 dark:text-slate-500">
                             {cmd.group}
                           </div>
                         )}
@@ -387,7 +390,7 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
                             </div>
                           </div>
                           {cmd.shortcut && (
-                            <span className="text-[10.5px] font-code text-slate-400 dark:text-slate-500 shrink-0">
+                            <span className="text-[10.5px] font-code text-slate-500 dark:text-slate-500 shrink-0">
                               {cmd.shortcut}
                             </span>
                           )}
@@ -400,7 +403,7 @@ export const AccountingActionPalette: React.FC<AccountingActionPaletteProps> = (
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between text-[10.5px] text-slate-400">
+            <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between text-[10.5px] text-slate-500 dark:text-slate-400">
               <span>↑↓ جابه‌جایی · Enter اجرا · Esc بستن</span>
               <span>پالت دستورات فوری حسابداری</span>
             </div>

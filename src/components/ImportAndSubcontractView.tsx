@@ -528,7 +528,7 @@ export const ImportAndSubcontractView: React.FC<{
                             )}
                           </div>
                           {c.partyName && (
-                            <div className="text-[10.5px] text-slate-400 truncate">
+                            <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
                               طرف‌حساب: {c.partyName}
                             </div>
                           )}
@@ -666,7 +666,7 @@ export const ImportAndSubcontractView: React.FC<{
                           <td className="py-2.5 px-2">
                             <span className="font-medium text-slate-900 dark:text-white">{it.productName}</span>
                             {it.lotNumber && (
-                              <span className="text-slate-400 font-code mr-2">لات {it.lotNumber}</span>
+                              <span className="text-slate-500 dark:text-slate-400 font-code mr-2">لات {it.lotNumber}</span>
                             )}
                           </td>
                           <td className="py-2.5 px-2 font-code tabular-nums">

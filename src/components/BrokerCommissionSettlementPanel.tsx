@@ -380,7 +380,7 @@ export const BrokerCommissionSettlementPanel: React.FC<BrokerCommissionSettlemen
                               setExpandedBrokerId(isExpanded ? null : row.partyId)
                             }
                             title="مشاهده ریز فاکتورها و وضعیت وصول"
-                            className="p-1 rounded text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                            className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
                           >
                             {isExpanded ? (
                               <ChevronUp className="w-4 h-4" />
@@ -611,7 +611,7 @@ export const BrokerCommissionSettlementPanel: React.FC<BrokerCommissionSettlemen
               <button
                 type="button"
                 onClick={() => setSettlingBroker(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+                className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

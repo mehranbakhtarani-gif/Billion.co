@@ -207,7 +207,7 @@ export const AccountWatchlistCard: React.FC<AccountWatchlistCardProps> = ({ onNa
                   type="button"
                   onClick={(e) => handleUnpin(e, item.code)}
                   aria-label={`حذف ${item.title} از دیده‌بان`}
-                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 hover:text-rose-500 transition-opacity cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-500 dark:text-slate-400 hover:text-rose-500 transition-opacity cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -223,7 +223,7 @@ export const AccountWatchlistCard: React.FC<AccountWatchlistCardProps> = ({ onNa
                       ? 'text-slate-600 dark:text-slate-300'
                       : item.net < 0
                         ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-slate-400'
+                        : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {item.net === 0 ? 'تسویه' : item.net > 0 ? 'بدهکار' : 'بستانکار'}
@@ -244,7 +244,7 @@ export const AccountWatchlistCard: React.FC<AccountWatchlistCardProps> = ({ onNa
                     title="نسبت گردش بستانکار"
                   />
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>بد {toPersianDigits(item.debitPct)}٪ · بس {toPersianDigits(100 - item.debitPct)}٪</span>
                   <span className="inline-flex items-center gap-0.5 text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
                     <span>دفتر</span>

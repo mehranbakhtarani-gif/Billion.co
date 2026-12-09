@@ -1067,7 +1067,7 @@ export const DashboardView: React.FC<{
         hint:
           reservedInvoiceCount > 0
             ? `${toPersianDigits(reservedInvoiceCount)} فاکتور در صف`
-            : 'صف موقت ۹.۶',
+            : 'صف رزرو موقت',
         icon: Clock,
         iconBg: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300',
         borderHover: 'hover:border-amber-300 dark:hover:border-amber-700',
@@ -1195,7 +1195,7 @@ export const DashboardView: React.FC<{
         links: [
           { label: 'فاکتور فروش رسمی و مودیان (F2)', action: () => onNavigate('invoices', 'new-sale', 'inv-sale') },
           { label: 'فاکتور خرید کالا (F4)', action: () => onNavigate('invoices', 'new-purchase', 'inv-purchase') },
-          { label: 'صف فاکتورهای رزرو موقت (۹.۶)', action: () => onNavigate('invoices', 'reserved', 'inv-reserved') },
+          { label: 'صف فاکتورهای رزرو موقت', action: () => onNavigate('invoices', 'reserved', 'inv-reserved') },
           { label: 'فروش اقساطی (دفترچه قسط) و تخفیف پلکانی', action: () => onNavigate('warehouse-crm', 'installments', 'crm-installments') },
           { label: 'صدور و تبدیل پیش‌فاکتور', action: () => onNavigate('invoices', 'new-proforma', 'inv-proforma') },
         ],
@@ -1206,7 +1206,7 @@ export const DashboardView: React.FC<{
         accent: 'text-indigo-700 dark:text-indigo-400',
         links: [
           { label: 'ورود اطلاعات سند جدید + AI صوتی (F3)', action: () => onNavigate('vouchers', 'new-voucher', 'voucher-new') },
-          { label: 'کارتابل اسناد و حواله‌ها (۹.۶)', action: () => onNavigate('vouchers', 'cartable', 'voucher-cartable') },
+          { label: 'کارتابل اسناد و حواله‌ها', action: () => onNavigate('vouchers', 'cartable', 'voucher-cartable') },
           { label: 'اسناد تکرارشونده دوره‌ای ماهانه', action: () => onNavigate('finance-ops', 'recurring', 'fin-recurring') },
           { label: 'مرکز حسابرسی و کنترل خطا', action: () => onNavigate('audit', undefined, 'audit-center') },
           { label: 'انتقال دوره و افتتاح سال مالی جدید', action: () => onNavigate('finance-ops', 'fiscal-rollover', 'fin-rollover') },

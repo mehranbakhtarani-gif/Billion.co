@@ -148,7 +148,7 @@ export const SmartBreadcrumbBar: React.FC<SmartBreadcrumbBarProps> = ({
 
               {openMenu === 'group' && currentGroup.items && currentGroup.items.length > 0 && (
                 <div className={`absolute right-0 top-full mt-1.5 ${Z_LAYER.popoverSurface} min-w-[245px] max-w-[min(340px,88vw)] rounded-2xl apex-glass-popover p-1.5 text-right`}>
-                  <div className="px-2.5 py-1 text-[10.5px] font-semibold text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1 truncate">
+                  <div className="px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1 truncate">
                     پرش سریع در {currentGroup.label}
                   </div>
                   {currentGroup.items.map((item) => {
@@ -169,7 +169,7 @@ export const SmartBreadcrumbBar: React.FC<SmartBreadcrumbBarProps> = ({
                       >
                         <span className="leading-snug min-w-0 truncate">{item.label}</span>
                         {item.shortcut && (
-                          <span className="font-code text-[10px] text-slate-400 shrink-0">
+                          <span className="font-code text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
                             {item.shortcut}
                           </span>
                         )}
@@ -226,7 +226,7 @@ export const SmartBreadcrumbBar: React.FC<SmartBreadcrumbBarProps> = ({
 
             {openMenu === 'recent' && (
               <div className={`absolute left-0 top-full mt-1.5 ${Z_LAYER.popoverSurface} min-w-[245px] max-w-[min(340px,88vw)] rounded-2xl apex-glass-popover p-1.5 text-right`}>
-                <div className="px-2.5 py-1 text-[10.5px] font-semibold text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1 truncate">
+                <div className="px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1 truncate">
                   آخرین بخش‌های دیده‌شده
                 </div>
                 {recentEntries.map((entry, idx) => (

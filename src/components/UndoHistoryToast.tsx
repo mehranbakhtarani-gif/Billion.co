@@ -94,7 +94,7 @@ export const UndoHistoryToast: React.FC<{ onAfterUndo?: (msg: string) => void }>
                     <div
                       className={`font-semibold truncate ${
                         entry.undone
-                          ? 'line-through text-slate-400'
+                          ? 'line-through text-slate-500 dark:text-slate-400'
                           : 'text-slate-800 dark:text-slate-100'
                       }`}
                     >
@@ -163,7 +163,7 @@ export const UndoHistoryToast: React.FC<{ onAfterUndo?: (msg: string) => void }>
                   type="button"
                   onClick={dismissUndoToast}
                   aria-label="بستن"
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

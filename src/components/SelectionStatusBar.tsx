@@ -105,17 +105,17 @@ export const SelectionStatusBar: React.FC<SelectionStatusBarProps> = ({
           مجموع:{' '}
           <strong className="text-slate-950 dark:text-white">{formatMoney(stats.sum, unit)}</strong>
         </span>
-        <span className="text-slate-400" aria-hidden="true">·</span>
+        <span className="text-slate-500 dark:text-slate-400" aria-hidden="true">·</span>
         <span className="font-code tabular-nums whitespace-nowrap">
           میانگین:{' '}
           <strong className="text-indigo-700 dark:text-indigo-300">{formatMoney(stats.avg, unit, false)}</strong>
         </span>
-        <span className="text-slate-400" aria-hidden="true">·</span>
+        <span className="text-slate-500 dark:text-slate-400" aria-hidden="true">·</span>
         <span className="font-code tabular-nums whitespace-nowrap">
           کمینه:{' '}
           <strong className="text-slate-700 dark:text-slate-200">{formatMoney(stats.min, unit, false)}</strong>
         </span>
-        <span className="text-slate-400" aria-hidden="true">·</span>
+        <span className="text-slate-500 dark:text-slate-400" aria-hidden="true">·</span>
         <span className="font-code tabular-nums whitespace-nowrap">
           بیشینه:{' '}
           <strong className="text-emerald-700 dark:text-emerald-400">{formatMoney(stats.max, unit, false)}</strong>

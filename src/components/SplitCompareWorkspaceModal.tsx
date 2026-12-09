@@ -165,7 +165,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
       onClick={onClose}
     >
       <div
-        className="w-full max-w-6xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        role="dialog" aria-modal="true" aria-label="مقایسه دوتایی" className="w-full max-w-6xl max-h-[92dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -213,7 +213,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
               type="button"
               onClick={onClose}
               aria-label="بستن مقایسه دوتایی"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -340,7 +340,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
                                 ))}
                                 {pane.data.ledger.length === 0 && (
                                   <tr>
-                                    <td colSpan={3} className="py-4 text-center text-slate-400">
+                                    <td colSpan={3} className="py-4 text-center text-slate-500 dark:text-slate-400">
                                       گردشی ثبت نشده است.
                                     </td>
                                   </tr>
@@ -351,7 +351,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
                         </div>
                       </div>
                     ) : (
-                      <div className="p-8 text-center text-xs text-slate-400">طرف‌حسابی موجود نیست.</div>
+                      <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">طرف‌حسابی موجود نیست.</div>
                     )}
                   </div>
                 ))}
@@ -444,7 +444,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
                           onChange={(e) => pane.setFrom(e.target.value)}
                           className="w-24 px-2 py-1 text-center rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                         />
-                        <span className="text-slate-400">→</span>
+                        <span className="text-slate-500 dark:text-slate-400">→</span>
                         <input
                           value={pane.to}
                           onChange={(e) => pane.setTo(e.target.value)}
@@ -514,7 +514,7 @@ export const SplitCompareWorkspaceModal: React.FC<SplitCompareWorkspaceModalProp
                               ))}
                               {pane.stats.topAccounts.length === 0 && (
                                 <tr>
-                                  <td colSpan={3} className="py-4 text-center text-slate-400">
+                                  <td colSpan={3} className="py-4 text-center text-slate-500 dark:text-slate-400">
                                     سندی در این بازه تاریخی ثبت نشده است.
                                   </td>
                                 </tr>

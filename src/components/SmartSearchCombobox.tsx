@@ -207,7 +207,7 @@ export const SmartSearchCombobox: React.FC<SmartSearchComboboxProps> = ({
     <div ref={containerRef} className={`relative min-w-0 ${className}`}>
       <div className="relative flex items-center">
         <Search
-          className={`absolute right-2.5 text-slate-400 pointer-events-none ${
+          className={`absolute right-2.5 text-slate-500 dark:text-slate-400 pointer-events-none ${
             compact ? 'w-3.5 h-3.5' : 'w-4 h-4'
           }`}
         />
@@ -246,7 +246,7 @@ export const SmartSearchCombobox: React.FC<SmartSearchComboboxProps> = ({
               setQueryText('');
               internalInputRef.current?.focus();
             }}
-            className="absolute left-2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="absolute left-2 p-0.5 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             aria-label="پاک کردن جستجو"
           >
             <X className="w-3.5 h-3.5" />
@@ -259,7 +259,7 @@ export const SmartSearchCombobox: React.FC<SmartSearchComboboxProps> = ({
               setOpen((o) => !o);
               if (!open) internalInputRef.current?.focus();
             }}
-            className="absolute left-2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            className="absolute left-2 p-0.5 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             aria-label="نمایش پیشنهادها"
           >
             <ChevronDown className="w-3.5 h-3.5" />
@@ -335,7 +335,7 @@ export const SmartSearchCombobox: React.FC<SmartSearchComboboxProps> = ({
               })}
             </ul>
           )}
-          <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2 shrink-0">
             <span className="truncate">جستجوی فازی هوشمند (اعداد فارسی/انگلیسی، نیم‌فاصله و تطابق املایی)</span>
             <span className="font-code shrink-0">↑ ↓ Enter</span>
           </div>

@@ -2021,7 +2021,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                     <button
                       type="button"
                       onClick={() => handleDeleteReservedInvoice(res.id)}
-                      className="p-1.5 rounded text-slate-400 hover:text-rose-600"
+                      className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-rose-600"
                       title="حذف فاکتور رزرو"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -2152,7 +2152,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
               <span className="font-bold text-sm">
                 فرم صدور {TYPE_LABELS[invoiceType]}
               </span>
-              <span className="text-slate-400 hidden md:inline">·</span>
+              <span className="text-slate-500 dark:text-slate-400 hidden md:inline">·</span>
               <span className="text-[11px] text-slate-300 hidden md:inline font-code">
                 Enter: فیلد بعدی · Insert: ردیف جدید · F9: تسویه · Alt+Z: تمرکز · Alt+S: ثبت
               </span>
@@ -2379,11 +2379,11 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
               </div>
               <div className="md:col-span-3">
                 <label className="block text-[11px] font-medium text-slate-500 mb-1">
-                  الگوی سامانه مودیان ۹.۶
+                  الگوی سامانه مودیان
                 </label>
                 <Select
                   size="sm"
-                  aria-label="الگوی سامانه مودیان ۹.۶"
+                  aria-label="الگوی سامانه مودیان"
                   value={moadianPattern}
                   onValueChange={(v) => setMoadianPattern(v as MoadianPatternCode)}
                   className="w-full"
@@ -2727,7 +2727,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                     <span>محاسبه ۱۰٪ مالیات ارزش افزوده</span>
                   </label>
                 )}
-                <span className="hidden xl:inline text-[10.5px] font-code text-slate-400">
+                <span className="hidden xl:inline text-[10.5px] font-code text-slate-500 dark:text-slate-400">
                   Enter: فیلد بعدی · Insert: ردیف جدید
                 </span>
                 <button
@@ -3037,7 +3037,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                         className="py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
                       />
                       {isFxMode && comp && (
-                        <div className="text-[10px] text-slate-400 mt-0.5 font-code tabular-nums">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-code tabular-nums">
                           {formatMoney(comp.unitPrice, unit)}
                         </div>
                       )}
@@ -3777,7 +3777,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                   <span className="truncate">همگام‌سازی...</span>
                 </span>
               )}
-              <span className="hidden lg:inline-flex items-center gap-1 text-[10.5px] text-slate-400 font-code min-w-0">
+              <span className="hidden lg:inline-flex items-center gap-1 text-[10.5px] text-slate-500 dark:text-slate-400 font-code min-w-0">
                 <Keyboard className="w-3 h-3 shrink-0" />
                 <span className="truncate">/ جستجو · Alt+N فاکتور جدید · کلیک راست روی ردیف: منوی سریع</span>
               </span>
@@ -3950,7 +3950,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                           type="button"
                           onClick={() => handleDeleteCustomPreset(preset.id)}
                           title="حذف فیلتر ذخیره‌شده"
-                          className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"
+                          className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -3997,7 +3997,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                     <button
                       type="button"
                       onClick={() => setShowSavePresetInput(false)}
-                      className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+                      className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -4499,7 +4499,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                                 </RowHoverPreview>
                                 {inv.voucherId && <VoucherQuickPeek voucherId={inv.voucherId} />}
                               </div>
-                              <div className="text-[10px] text-slate-400 font-normal flex items-center gap-1.5">
+                              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-normal flex items-center gap-1.5">
                                 <span>{inv.taxSerial || (isProforma ? 'بدون کد مالیاتی' : '-')}</span>
                                 {attention?.missingMoadian && (
                                   <span className="font-sans font-semibold text-amber-700 dark:text-amber-400">
@@ -4591,7 +4591,7 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                                         ? 'text-rose-600 dark:text-rose-400'
                                         : attention.aging.bucket === '30+'
                                           ? 'text-amber-700 dark:text-amber-400'
-                                          : 'text-slate-400 font-normal'
+                                          : 'text-slate-500 dark:text-slate-400 font-normal'
                                     }`}
                                   >
                                     {attention.aging.label}

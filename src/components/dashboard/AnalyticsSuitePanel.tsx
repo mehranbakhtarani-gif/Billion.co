@@ -94,7 +94,7 @@ export const AnalyticsSuitePanel: React.FC<AnalyticsSuitePanelProps> = ({
         onClick={() => onExpandCard(cardId)}
         title={`نمایش «${title}» در ابعاد کامل`}
         aria-label={`نمایش در ابعاد کامل ${title}`}
-        className="h-8 w-8 rounded-lg border border-transparent text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700 inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+        className="h-8 w-8 rounded-lg border border-transparent text-slate-500 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700 inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
       >
         <Maximize2 className="w-3.5 h-3.5 shrink-0" />
       </button>
@@ -497,7 +497,7 @@ export const AnalyticsSuitePanel: React.FC<AnalyticsSuitePanelProps> = ({
             {bankBalancesData.map((b) => (
               <div key={b.code} className="flex items-center justify-between gap-2 min-w-0">
                 <span className="text-slate-600 dark:text-slate-400 truncate" title={b.fullTitle}>
-                  <span className="font-code text-[11px] text-slate-400 ml-1 tabular-nums">{b.code}</span>
+                  <span className="font-code text-[11px] text-slate-500 dark:text-slate-400 ml-1 tabular-nums">{b.code}</span>
                   {b.name}
                 </span>
                 <span className="font-code tabular-nums font-semibold text-slate-900 dark:text-white shrink-0">

@@ -331,7 +331,7 @@ export const FloatingTapeCalculator: React.FC<FloatingTapeCalculatorProps> = ({
             type="button"
             onClick={onClose}
             aria-label="بستن ماشین‌حساب"
-            className="p-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md cursor-pointer"
+            className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 rounded-md cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -367,7 +367,7 @@ export const FloatingTapeCalculator: React.FC<FloatingTapeCalculatorProps> = ({
                     type="button"
                     onClick={() => setTape([])}
                     title="پاک کردن نوار کاغذی"
-                    className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                    className="text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -377,7 +377,7 @@ export const FloatingTapeCalculator: React.FC<FloatingTapeCalculatorProps> = ({
           </div>
 
           {tape.length === 0 ? (
-            <div className="text-[10.5px] text-slate-400 dark:text-slate-500 py-1.5 text-center">
+            <div className="text-[10.5px] text-slate-500 dark:text-slate-500 py-1.5 text-center">
               نتیجه محاسبات شما به‌صورت خودکار روی این نوار ثبت می‌شود.
             </div>
           ) : (

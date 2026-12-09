@@ -255,6 +255,8 @@ export const SmartAlertsActivityDrawer: React.FC<SmartAlertsActivityDrawerProps>
           className="fixed inset-0 z-[80] bg-slate-950/45 backdrop-blur-[2px] flex justify-end no-print"
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
             key="smart-alerts-panel"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
@@ -281,7 +283,7 @@ export const SmartAlertsActivityDrawer: React.FC<SmartAlertsActivityDrawerProps>
                 type="button"
                 onClick={onClose}
                 aria-label="بستن مرکز اعلان‌ها"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -405,7 +407,7 @@ export const SmartAlertsActivityDrawer: React.FC<SmartAlertsActivityDrawerProps>
                           <div className="text-xs font-bold text-slate-900 dark:text-white">
                             {formatMoney(act.amountIrr, unit, false)}
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                             {toPersianDigits(act.date)}
                           </div>
                         </div>

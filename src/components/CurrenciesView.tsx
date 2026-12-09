@@ -799,12 +799,12 @@ export const CurrenciesView: React.FC<{
                           <span className="font-code font-bold text-slate-900 dark:text-white">
                             {snap.currency.code}
                           </span>
-                          <span className="text-slate-400 font-code">{snap.currency.symbol}</span>
+                          <span className="text-slate-500 dark:text-slate-400 font-code">{snap.currency.symbol}</span>
                           <span className="text-slate-700 dark:text-slate-300 font-medium">
                             {snap.currency.name}
                           </span>
                           {!snap.currency.active && (
-                            <span className="text-[10px] text-slate-400">(غیرفعال)</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">(غیرفعال)</span>
                           )}
                         </div>
                       </td>
@@ -846,7 +846,7 @@ export const CurrenciesView: React.FC<{
                             </span>
                           </span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500 dark:text-slate-400">—</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-left">
@@ -978,7 +978,7 @@ export const CurrenciesView: React.FC<{
                                   if (ok) void deleteExchangeRate(row.id);
                                 });
                               }}
-                              className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                              className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                               title="حذف رکورد"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1207,7 +1207,7 @@ export const CurrenciesView: React.FC<{
                             className={`text-xs font-medium hover:underline ${
                               c.active
                                 ? 'text-emerald-700 dark:text-emerald-400'
-                                : 'text-slate-400'
+                                : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
                             {c.active ? 'فعال' : 'غیرفعال'}
@@ -1216,7 +1216,7 @@ export const CurrenciesView: React.FC<{
                       </td>
                       <td className="py-3 px-4 text-left">
                         {c.isBase ? (
-                          <span className="text-[11px] text-slate-400">سیستمی</span>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">سیستمی</span>
                         ) : (
                           <div className="inline-flex items-center gap-2">
                             <button
@@ -1243,7 +1243,7 @@ export const CurrenciesView: React.FC<{
                                   if (ok) void deleteCurrency(c.id);
                                 });
                               }}
-                              className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                              className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                               title="حذف ارز"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

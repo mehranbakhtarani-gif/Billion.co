@@ -2461,6 +2461,9 @@ html .lg-glass.glisse-card-elevate[data-pressed]::after {
   .apex-strip-shell {
     background: rgba(234, 240, 250, 0.92);
     border: 1px solid rgba(203, 213, 225, 0.85);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .dark .apex-strip-shell {

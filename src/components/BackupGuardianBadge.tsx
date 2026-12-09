@@ -353,7 +353,7 @@ export const BackupGuardianBadge: React.FC = () => {
                                 {new Date(backup.createdAt).toLocaleString('fa-IR')}
                               </div>
                             </div>
-                            <span className="text-[10px] text-slate-400 shrink-0">نسخه {toPersianDigits(backup.schemaVersion)}</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">نسخه {toPersianDigits(backup.schemaVersion)}</span>
                           </div>
                           <button
                             type="button"

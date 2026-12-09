@@ -653,7 +653,7 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => toggleSingle(p.id, checked)}
-                          className="inline-flex items-center justify-center text-slate-400 hover:text-teal-700 cursor-pointer"
+                          className="inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-teal-700 cursor-pointer"
                         >
                           {checked ? (
                             <CheckSquare className="w-4 h-4 text-teal-700 dark:text-teal-400" />
@@ -728,7 +728,7 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                               type="button"
                               onClick={() => startEditReorderPoint(p)}
                               title="ویرایش سریع نقطه سفارش"
-                              className="p-1 rounded text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                              className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -852,7 +852,7 @@ export const SmartReorderDashboard: React.FC<SmartReorderDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowRequisitionPrint(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+                  className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

@@ -164,7 +164,7 @@ export const CashflowSimulatorCard: React.FC = () => {
                 value={collectionRatePct}
                 onChange={setCollectionRatePct}
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                 <span>۰٪ (بدبینانه)</span>
                 <span>۱۰۰٪ (وصول کامل)</span>
               </div>
@@ -188,7 +188,7 @@ export const CashflowSimulatorCard: React.FC = () => {
                 value={customerDelayDays}
                 onChange={setCustomerDelayDays}
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                 <span>به‌موقع (۰ روز)</span>
                 <span>۴۵ روز تأخیر</span>
               </div>
@@ -212,7 +212,7 @@ export const CashflowSimulatorCard: React.FC = () => {
                 value={plannedOutflowMlnToman}
                 onChange={setPlannedOutflowMlnToman}
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                 <span>بدون خرید جدید</span>
                 <span>۵۰۰ میلیون تومان</span>
               </div>

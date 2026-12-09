@@ -875,12 +875,12 @@ export const DashboardActionSearch: React.FC<{
                 inputRef.current?.focus();
               }}
               aria-label="پاک کردن جستجو"
-              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+              className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
-          <span className="hidden sm:inline font-code text-[11px] text-slate-400 dark:text-slate-500">
+          <span className="hidden sm:inline font-code text-[11px] text-slate-500 dark:text-slate-500">
             ↑ ↓ Enter
           </span>
         </div>
@@ -950,7 +950,7 @@ export const DashboardActionSearch: React.FC<{
       {/* Quick Recent / Frequent Strip when Dropdown is Closed */}
       {!isOpen && !normQuery && (
         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <span className="text-slate-400 dark:text-slate-500 shrink-0">
+          <span className="text-slate-500 dark:text-slate-500 shrink-0">
             {recentIds.length > 0 ? 'پرکاربرد و اخیر:' : 'دسترسی فوری:'}
           </span>
           {quickAccessItems.map((item) => (
@@ -962,7 +962,7 @@ export const DashboardActionSearch: React.FC<{
             >
               <span>{item.title}</span>
               {item.shortcut && (
-                <span className="font-code text-[10px] text-slate-400 dark:text-slate-500">
+                <span className="font-code text-[10px] text-slate-500 dark:text-slate-500">
                   ({item.shortcut})
                 </span>
               )}
@@ -1015,7 +1015,7 @@ export const DashboardActionSearch: React.FC<{
                         className={`w-4 h-4 mt-0.5 shrink-0 ${
                           isSelected
                             ? 'text-teal-700 dark:text-teal-400'
-                            : 'text-slate-400 dark:text-slate-500'
+                            : 'text-slate-500 dark:text-slate-500'
                         }`}
                       />
                       <div className="min-w-0">
@@ -1052,7 +1052,7 @@ export const DashboardActionSearch: React.FC<{
                         className={`w-3.5 h-3.5 transition-transform ${
                           isSelected
                             ? 'text-teal-700 dark:text-teal-400 -translate-x-0.5'
-                            : 'text-slate-400'
+                            : 'text-slate-500 dark:text-slate-400'
                         }`}
                       />
                     </div>

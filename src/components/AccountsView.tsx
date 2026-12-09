@@ -324,7 +324,7 @@ export const AccountsView: React.FC<{ initialIntent?: string; clearIntent?: () =
                 placeholder="ورود کد عددی سرفصل"
                 className="w-full px-3 py-2 font-code rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 disabled:opacity-60"
               />
-              <div className="mt-1 text-[10px] text-slate-400">کد یکتا در درخت کدینگ</div>
+              <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">کد یکتا در درخت کدینگ</div>
             </div>
             <div className="md:col-span-2">
               <label className="block text-slate-500 mb-1">عنوان حساب</label>
@@ -334,7 +334,7 @@ export const AccountsView: React.FC<{ initialIntent?: string; clearIntent?: () =
                 placeholder="ورود نام حساب یا بانک"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
               />
-              <div className="mt-1 text-[10px] text-slate-400">عنوان نمایشی در اسناد و دفاتر</div>
+              <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">عنوان نمایشی در اسناد و دفاتر</div>
             </div>
             <div>
               <label className="block text-slate-500 mb-1">سطح</label>
@@ -500,7 +500,7 @@ export const AccountsView: React.FC<{ initialIntent?: string; clearIntent?: () =
                       <td className="py-2.5 px-4 text-slate-500">{LEVEL_LABELS[a.level]}</td>
                       <td className="py-2.5 px-4 text-left font-code tabular-nums">
                         {bal === 0 ? (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-500 dark:text-slate-400">—</span>
                         ) : (
                           <span
                             className={
@@ -601,7 +601,7 @@ export const AccountsView: React.FC<{ initialIntent?: string; clearIntent?: () =
                         <tr key={`${row.voucherNumber}-${idx}`}>
                           <td className="py-2.5 px-3 font-code text-slate-600 dark:text-slate-300">
                             #{toPersianDigits(row.voucherNumber)}
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">
                               {toPersianDigits(row.date)}
                             </div>
                           </td>

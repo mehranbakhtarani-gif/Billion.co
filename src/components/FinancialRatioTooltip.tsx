@@ -61,7 +61,7 @@ export const FinancialRatioTooltip: React.FC<FinancialRatioTooltipProps> = ({
           setOpen((prev) => !prev);
         }}
         aria-label={`توضیح شاخص ${title}`}
-        className="inline-flex items-center justify-center text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>
@@ -88,7 +88,7 @@ export const FinancialRatioTooltip: React.FC<FinancialRatioTooltipProps> = ({
           <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
             {interpretation}
           </div>
-          <div className="text-[10.5px] text-slate-400 dark:text-slate-500 pt-0.5 border-t border-slate-100 dark:border-slate-800">
+          <div className="text-[10.5px] text-slate-500 dark:text-slate-500 pt-0.5 border-t border-slate-100 dark:border-slate-800">
             محدوده استاندارد: {benchmark}
           </div>
         </div>

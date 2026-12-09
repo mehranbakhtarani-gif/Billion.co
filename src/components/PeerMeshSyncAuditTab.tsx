@@ -308,7 +308,7 @@ export const PeerMeshSyncAuditTab: React.FC<{
                         <span>{evt.peerLabel}</span>
                       </span>
 
-                      <span className="text-[10px] font-code text-slate-400">{evt.peerId}</span>
+                      <span className="text-[10px] font-code text-slate-500 dark:text-slate-400">{evt.peerId}</span>
                     </div>
 
                     <div className="inline-flex items-center gap-1 text-[11px] font-code text-slate-500">

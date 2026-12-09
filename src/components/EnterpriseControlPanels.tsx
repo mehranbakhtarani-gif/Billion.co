@@ -697,7 +697,7 @@ export const EnterpriseControlPanels: React.FC<{ activeTab: EnterpriseControlTab
                           {formatMoney(e.linkedInvoice.grandTotalIrr, unit)}
                         </div>
                       ) : (
-                        <span className="text-slate-400">سند مستقیم حسابداری</span>
+                        <span className="text-slate-500 dark:text-slate-400">سند مستقیم حسابداری</span>
                       )}
                       {e.linkedCheques.length > 0 && (
                         <div className="text-amber-700 dark:text-amber-400 font-code">
@@ -1090,7 +1090,7 @@ export const EnterpriseControlPanels: React.FC<{ activeTab: EnterpriseControlTab
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {attachments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-slate-400">
+                    <td colSpan={5} className="py-6 text-center text-slate-500 dark:text-slate-400">
                       هنوز مدرکی در بایگانی آفلاین پیوست نشده است.
                     </td>
                   </tr>

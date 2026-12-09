@@ -210,7 +210,7 @@ export const InteractiveOnboardingTour: React.FC<InteractiveOnboardingTourProps>
             type="button"
             onClick={finishTour}
             aria-label="بستن راهنمای تعاملی"
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

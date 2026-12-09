@@ -643,7 +643,7 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
                       style={{ width: `${Math.max(card.count > 0 ? 12 : 100, card.progressPct)}%` }}
                     />
                   </div>
-                  <span className="text-[10.5px] font-medium text-slate-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 whitespace-nowrap shrink-0 transition-colors">
+                  <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 whitespace-nowrap shrink-0 transition-colors">
                     {isSelected ? 'فیلتر فعال' : 'فیلتر کارت‌ها'}
                   </span>
                 </div>
@@ -691,7 +691,7 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
                         className={`font-code tabular-nums text-[11px] ${
                           active
                             ? 'text-indigo-600 dark:text-indigo-400 font-bold'
-                            : 'text-slate-400 dark:text-slate-500'
+                            : 'text-slate-500 dark:text-slate-500'
                         }`}
                       >
                         ({toPersianDigits(tab.count)})
@@ -716,7 +716,7 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
                       type="button"
                       onClick={() => setViewerSearch('')}
                       aria-label="پاک کردن جستجو"
-                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>

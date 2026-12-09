@@ -193,7 +193,7 @@ export const FinancialVoiceSearchPanel: React.FC<FinancialVoiceSearchPanelProps>
                   onClose();
                 }}
                 aria-label="بستن جستجوی صوتی"
-                className="h-9 w-9 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                className="h-9 w-9 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -242,7 +242,7 @@ export const FinancialVoiceSearchPanel: React.FC<FinancialVoiceSearchPanelProps>
                     type="button"
                     onClick={() => onQueryChange('')}
                     aria-label="پاک کردن عبارت جستجو"
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer shrink-0"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer shrink-0"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>

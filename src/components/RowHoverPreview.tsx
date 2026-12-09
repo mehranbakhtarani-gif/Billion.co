@@ -136,7 +136,7 @@ export const InvoicePreviewContent: React.FC<{ invoice: Invoice; unit: CurrencyU
           </div>
         ))}
         {extraCount > 0 && (
-          <div className="text-[10.5px] text-slate-400">
+          <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
             و {toPersianDigits(extraCount)} قلم کالای دیگر...
           </div>
         )}
@@ -208,7 +208,7 @@ export const VoucherPreviewContent: React.FC<{ voucher: Voucher; unit: CurrencyU
           </div>
         ))}
         {extraCount > 0 && (
-          <div className="text-[10.5px] text-slate-400">
+          <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
             و {toPersianDigits(extraCount)} آرتیکل دیگر...
           </div>
         )}

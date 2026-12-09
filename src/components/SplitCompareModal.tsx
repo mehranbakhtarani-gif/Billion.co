@@ -241,7 +241,7 @@ export const SplitCompareModal: React.FC<SplitCompareModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="بستن"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -561,7 +561,7 @@ export const SplitCompareModal: React.FC<SplitCompareModalProps> = ({
                                 <td className="py-2.5 px-3 text-left font-code tabular-nums font-semibold">
                                   {row.leftPrice > 0 && row.rightPrice > 0 ? (
                                     priceDiff === 0 ? (
-                                      <span className="text-slate-400">ثابت</span>
+                                      <span className="text-slate-500 dark:text-slate-400">ثابت</span>
                                     ) : (
                                       <span
                                         className={

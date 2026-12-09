@@ -464,7 +464,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
       {/* Main Split Studio: Controls (Right) + Live Interactive Preview (Left) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Controls Column */}
-        <div className="xl:col-span-5 space-y-4">
+        <div className="xl:col-span-5 space-y-4 min-w-0">
           {/* Sub-navigation Tabs */}
           <ScrollableSegmentedStrip
             size="sm"
@@ -583,7 +583,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
                           onUpdate({ columnOrder: reorderListItem(settings.columnOrder, idx, idx - 1) })
                         }
                         title="جابه‌جایی به راست"
-                        className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -594,7 +594,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
                           onUpdate({ columnOrder: reorderListItem(settings.columnOrder, idx, idx + 1) })
                         }
                         title="جابه‌جایی به چپ"
-                        className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -657,7 +657,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
                         onClick={() =>
                           onUpdate({ sectionOrder: reorderListItem(settings.sectionOrder, idx, idx - 1) })
                         }
-                        className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -667,7 +667,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
                         onClick={() =>
                           onUpdate({ sectionOrder: reorderListItem(settings.sectionOrder, idx, idx + 1) })
                         }
-                        className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-25"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -782,7 +782,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
 
                 {/* Logo Alignment & Size */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <span className="block text-[11px] text-slate-500 mb-1">جایگاه لوگو</span>
                     <ScrollableSegmentedStrip
                       size="sm"
@@ -841,7 +841,7 @@ export const InvoiceTemplateDesigner: React.FC<InvoiceTemplateDesignerProps> = (
 
               {/* Persian Font Picker */}
               <div className="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full">
                   <span className="text-xs font-bold text-slate-900 dark:text-white">
                     انتخاب فونت فارسی فاکتور
                   </span>

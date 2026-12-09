@@ -286,7 +286,7 @@ export const HeaderMeshStatusWidget: React.FC<HeaderMeshStatusWidgetProps> = Rea
         case 'self-offline':
           return !isOnline ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400';
         default:
-          return 'text-slate-400 dark:text-slate-500';
+          return 'text-slate-500 dark:text-slate-500';
       }
     };
 
@@ -393,7 +393,7 @@ export const HeaderMeshStatusWidget: React.FC<HeaderMeshStatusWidgetProps> = Rea
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0"
+                  className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0"
                   aria-label="بستن"
                 >
                   <X className="w-4 h-4" />

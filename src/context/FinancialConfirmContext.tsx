@@ -191,7 +191,7 @@ export const FinancialConfirmProvider: React.FC<{ children: React.ReactNode }> =
               <button
                 type="button"
                 onClick={() => settle(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 aria-label="بستن"
               >
                 <X className="w-4 h-4" />

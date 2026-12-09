@@ -275,7 +275,7 @@ export const WorkspaceTabsBar: React.FC<WorkspaceTabsBarProps> = ({
                     className={`relative z-10 p-0.5 rounded transition-opacity cursor-pointer shrink-0 ${
                       tab.pinned
                         ? 'text-indigo-600 dark:text-indigo-400 opacity-100'
-                        : 'text-slate-400 opacity-0 group-hover:opacity-100 hover:text-slate-700 dark:hover:text-slate-200'
+                        : 'text-slate-500 dark:text-slate-400 opacity-0 group-hover:opacity-100 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                   >
                     {tab.pinned ? <PinOff className="w-2.5 h-2.5" /> : <Pin className="w-2.5 h-2.5" />}
@@ -286,7 +286,7 @@ export const WorkspaceTabsBar: React.FC<WorkspaceTabsBarProps> = ({
                       onClick={(e) => handleCloseTab(e, tab.id)}
                       title="بستن تب"
                       aria-label={`بستن تب ${tab.label}`}
-                      className="relative z-10 p-0.5 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 cursor-pointer shrink-0"
+                      className="relative z-10 p-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 cursor-pointer shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </button>

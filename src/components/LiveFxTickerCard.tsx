@@ -247,7 +247,7 @@ export const LiveFxTickerCard: React.FC<{
             </h2>
             {data?.sourceUrl && (
               <>
-                <span className="text-xs text-slate-400" aria-hidden="true">·</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400" aria-hidden="true">·</span>
                 <a
                   href={data.sourceUrl}
                   target="_blank"
@@ -379,7 +379,7 @@ export const LiveFxTickerCard: React.FC<{
                   <span className="font-semibold text-slate-800 dark:text-slate-100">
                     {item.name}
                   </span>
-                  <span className="font-code text-[11px] font-bold text-slate-400">
+                  <span className="font-code text-[11px] font-bold text-slate-500 dark:text-slate-400">
                     {item.code} ({item.symbol})
                   </span>
                 </div>
@@ -408,7 +408,7 @@ export const LiveFxTickerCard: React.FC<{
 
                 <div className="mt-2 flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
                   <InlineSparkline values={sparklineValues} width={92} height={26} />
-                  <div className="text-[10px] text-slate-400 dark:text-slate-500 font-code tabular-nums text-left">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-500 font-code tabular-nums text-left">
                     {item.updatedTime ? toPersianDigits(item.updatedTime) : 'روند ۷ روزه'}
                   </div>
                 </div>

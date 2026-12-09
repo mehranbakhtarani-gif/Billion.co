@@ -286,7 +286,7 @@ export const VoucherTemplateBar: React.FC<VoucherTemplateBarProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSaveModal(false)}
-                  className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   aria-label="بستن فرم ذخیره الگو"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -428,7 +428,7 @@ export const VoucherTemplateBar: React.FC<VoucherTemplateBarProps> = ({
                               onOpenManager(tpl.id);
                             }}
                             title="ویرایش الگوی شخصی"
-                            className="p-1 rounded text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40"
+                            className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40"
                             aria-label={`ویرایش الگوی ${tpl.name}`}
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -438,7 +438,7 @@ export const VoucherTemplateBar: React.FC<VoucherTemplateBarProps> = ({
                           type="button"
                           onClick={(e) => handleDeleteCustomTemplate(e, tpl)}
                           title="حذف الگوی شخصی"
-                          className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                           aria-label={`حذف الگوی ${tpl.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -457,7 +457,7 @@ export const VoucherTemplateBar: React.FC<VoucherTemplateBarProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div className="text-slate-700 dark:text-slate-300">
                   <strong className="text-slate-900 dark:text-white">{selectedTemplate.name}</strong>
-                  <span className="mx-1.5 text-slate-400" aria-hidden="true">
+                  <span className="mx-1.5 text-slate-500 dark:text-slate-400" aria-hidden="true">
                     ·
                   </span>
                   <span className="text-slate-500 dark:text-slate-400">{selectedTemplate.hint}</span>

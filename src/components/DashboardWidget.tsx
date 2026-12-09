@@ -141,7 +141,7 @@ const DailyTrendTooltip: React.FC<CustomTooltipProps> = ({
         </div>
       </div>
 
-      <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10.5px] text-slate-400 dark:text-slate-500">
+      <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10.5px] text-slate-500 dark:text-slate-500">
         مقیاس محور نمودار: {unitLabel}
       </div>
     </div>
@@ -449,7 +449,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ onNavigate }) 
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {/* Glisse Series View Segmented Control */}
           <ScrollableSegmentedStrip
             size="sm"

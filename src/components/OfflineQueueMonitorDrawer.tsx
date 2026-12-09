@@ -194,7 +194,7 @@ export const OfflineQueueMonitorDrawer: React.FC<{
                 </strong>
               </span>
               {localMesh.storagePersistence.usageBytes > 0 && (
-                <span className="text-slate-400 font-code">
+                <span className="text-slate-500 dark:text-slate-400 font-code">
                   ({formatBytes(localMesh.storagePersistence.usageBytes)} از{' '}
                   {formatBytes(localMesh.storagePersistence.quotaBytes)})
                 </span>
@@ -227,7 +227,7 @@ export const OfflineQueueMonitorDrawer: React.FC<{
           </div>
 
           {/* Filter Tabs + Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0 max-w-full">
             <ScrollableSegmentedStrip
               size="sm"
               tabWidth="98px"
@@ -314,7 +314,7 @@ export const OfflineQueueMonitorDrawer: React.FC<{
                           {st.label}
                         </span>
                         {item.retryCount > 0 && (
-                          <span className="text-[10px] font-code text-slate-400">
+                          <span className="text-[10px] font-code text-slate-500 dark:text-slate-400">
                             تلاش #{toPersianDigits(item.retryCount)}
                           </span>
                         )}

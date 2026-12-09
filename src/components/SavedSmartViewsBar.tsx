@@ -132,7 +132,7 @@ export function SavedSmartViewsBar<TFilter>({
                     className={`px-1.5 py-1 rounded-l-md transition-colors cursor-pointer ${
                       active
                         ? 'bg-teal-800 text-teal-100 hover:bg-rose-700 hover:text-white'
-                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 border-r border-slate-200 dark:border-slate-700'
+                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 border-r border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     <Trash2 className="w-3 h-3" />
@@ -181,7 +181,7 @@ export function SavedSmartViewsBar<TFilter>({
                   setNameDraft('');
                 }}
                 aria-label="انصراف از ذخیره فیلتر"
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

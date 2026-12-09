@@ -400,7 +400,7 @@ export const NativeNotificationsPanel: React.FC<NativeNotificationsPanelProps> =
                 </div>
 
                 <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className="font-code tabular-nums text-[10px] text-slate-400">
+                  <span className="font-code tabular-nums text-[10px] text-slate-500 dark:text-slate-400">
                     {toPersianDigits(item.timestamp)}
                   </span>
                   {item.target && onNavigate && (

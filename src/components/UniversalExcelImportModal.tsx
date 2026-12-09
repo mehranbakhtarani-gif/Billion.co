@@ -697,7 +697,7 @@ export const UniversalExcelImportModal: React.FC<UniversalExcelImportModalProps>
                         {field.label}
                         {field.required && <span className="text-rose-600 mr-1">*</span>}
                       </span>
-                      <span className="text-[10.5px] text-slate-400 truncate max-w-[160px]">
+                      <span className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate max-w-[160px]">
                         {field.hint}
                       </span>
                     </div>
@@ -804,7 +804,7 @@ export const UniversalExcelImportModal: React.FC<UniversalExcelImportModalProps>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {previewResult.validRows.slice(0, 10).map((r, idx) => (
                           <tr key={idx}>
-                            <td className="p-2 font-code text-slate-400">{toPersianDigits(idx + 1)}</td>
+                            <td className="p-2 font-code text-slate-500 dark:text-slate-400">{toPersianDigits(idx + 1)}</td>
                             {Object.keys(previewResult.validRows[0])
                               .filter((k) => k !== 'lines' && k !== 'items')
                               .slice(0, 6)

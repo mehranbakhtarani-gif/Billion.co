@@ -405,23 +405,24 @@ export const BrandStudioView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 max-w-full">
       <Glass
-        className="p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 flex flex-wrap items-center justify-between gap-3"
+        className="p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0 max-w-full overflow-hidden"
       >
-        <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">
-            استودیو طراحی بصری اسناد، قالب زنده فاکتور (Split-View) و هویت شرکتی
+        <div className="min-w-0 max-w-full flex-1">
+          <h1 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+            استودیو طراحی بصری اسناد، قالب زنده فاکتور و هویت شرکتی
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
             شخصی‌سازی زنده قالب چاپ فاکتور رسمی A4/A5، فونت و ترتیب ستون‌ها به‌همراه رندر آفلاین گرافیک ۱K تا ۴K
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full w-full lg:w-auto">
           <ScrollableSegmentedStrip
             aria-label="حالت استودیو برند و چاپ"
             size="sm"
             centerWhenFits={false}
+            className="w-full sm:w-auto max-w-full min-w-0"
             value={studioMode}
             onValueChange={(v) => setStudioMode(v as StudioTabMode)}
             items={[
@@ -430,7 +431,7 @@ export const BrandStudioView: React.FC = () => {
               { value: 'all', label: <span dir="rtl">نمای کامل (قالب چاپ + گرافیک)</span> },
             ]}
           />
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 rounded-lg px-3 py-1.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 rounded-lg px-3 py-1.5 shrink-0">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>پردازش ۱۰۰٪ محلی و آفلاین</span>
           </div>
@@ -618,7 +619,7 @@ export const BrandStudioView: React.FC = () => {
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] border ${
                       col.visible
                         ? 'bg-white dark:bg-slate-900 border-teal-300 dark:border-teal-800 text-slate-800 dark:text-slate-100 font-medium'
-                        : 'bg-slate-100/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-400 line-through'
+                        : 'bg-slate-100/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 line-through'
                     }`}
                   >
                     <button

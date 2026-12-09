@@ -1148,7 +1148,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                     placeholder="ورود شناسه ۱۶ رقمی صیادی"
                     className="w-full px-3 py-2 font-code rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
                   />
-                  <div className="mt-1 text-[10px] text-slate-400">کد بالای برگه چک صیادی</div>
+                  <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">کد بالای برگه چک صیادی</div>
                 </div>
                 <div>
                   <label className="block text-slate-500 mb-1">شماره سریال چک</label>
@@ -1206,7 +1206,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                     placeholder="تاریخ سررسید (مثلاً 1405/09/15)"
                     className="w-full px-3 py-2 font-code rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
                   />
-                  <div className="mt-1 text-[10px] text-slate-400">تاریخ وصول چک (شمسی)</div>
+                  <div className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">تاریخ وصول چک (شمسی)</div>
                 </div>
                 <div>
                   <label className="block text-slate-500 mb-1">تاریخ صدور</label>
@@ -1320,7 +1320,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                                 type="button"
                                 onClick={() => toggleChequeSelection(ch.id)}
                                 aria-label={`انتخاب چک ${ch.serial}`}
-                                className="text-slate-400 hover:text-teal-700 shrink-0 cursor-pointer"
+                                className="text-slate-500 dark:text-slate-400 hover:text-teal-700 shrink-0 cursor-pointer"
                               >
                                 {isChecked ? (
                                   <CheckSquare className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -1399,7 +1399,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                                     ? 'text-rose-700 dark:text-rose-400'
                                     : days <= alertPrefs.leadDays
                                       ? 'text-amber-700 dark:text-amber-400'
-                                      : 'text-slate-400 font-normal'
+                                      : 'text-slate-500 dark:text-slate-400 font-normal'
                                 }`}
                               >
                                 {days < 0
@@ -1466,7 +1466,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                               </select>
                             </>
                           ) : (
-                            <span className="text-[11px] text-slate-400">ابطال‌شده</span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">ابطال‌شده</span>
                           )}
                         </div>
                         <div className="flex items-center gap-1">
@@ -1533,7 +1533,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                         onClick={toggleAllSelectableCheques}
                         title="انتخاب همه چک‌های قابل واگذاری / وصول"
                         aria-label="انتخاب همه چک‌ها"
-                        className="inline-flex items-center justify-center text-slate-400 hover:text-teal-700 cursor-pointer"
+                        className="inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-teal-700 cursor-pointer"
                       >
                         {selectableCheques.length > 0 &&
                         selectableCheques.every((c) => selectedChequeIds.has(c.id)) ? (
@@ -1604,7 +1604,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                                   type="button"
                                   onClick={() => toggleChequeSelection(ch.id)}
                                   aria-label={`انتخاب چک ${ch.serial}`}
-                                  className="inline-flex items-center justify-center text-slate-400 hover:text-teal-700 cursor-pointer"
+                                  className="inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-teal-700 cursor-pointer"
                                 >
                                   {isChecked ? (
                                     <CheckSquare className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -1741,7 +1741,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                             );
                           }
                           return (
-                            <div className="text-[11px] font-sans font-normal text-slate-400">
+                            <div className="text-[11px] font-sans font-normal text-slate-500 dark:text-slate-400">
                               {toPersianDigits(days)} روز دیگر
                             </div>
                           );
@@ -1792,7 +1792,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                               ))}
                           </select>
                         ) : (
-                          <span className="text-slate-400">ابطال‌شده</span>
+                          <span className="text-slate-500 dark:text-slate-400">ابطال‌شده</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-center">
@@ -1900,7 +1900,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                         <strong className="font-code tabular-nums text-rose-700 dark:text-rose-400">
                           {formatMoney(filteredChequesSummary.payableTotal, unit, false)}
                         </strong>
-                        <span aria-hidden="true" className="mx-2 text-slate-400">·</span>
+                        <span aria-hidden="true" className="mx-2 text-slate-500 dark:text-slate-400">·</span>
                         خالص جریان چک:{' '}
                         <strong
                           className={`font-code tabular-nums ${
@@ -2149,7 +2149,7 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
             <div className="space-y-2">
               {rasItems.map((it, idx) => (
                 <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                  <div className="col-span-1 font-code text-slate-400">
+                  <div className="col-span-1 font-code text-slate-500 dark:text-slate-400">
                     {toPersianDigits(idx + 1)}
                   </div>
                   <div className="col-span-5">

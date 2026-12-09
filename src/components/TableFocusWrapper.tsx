@@ -832,7 +832,7 @@ export const TableFocusWrapper: React.FC<TableFocusWrapperProps> = ({
               setCellSelectMode(false);
             }}
             aria-label="پاک کردن انتخاب سلول‌ها"
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+            className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

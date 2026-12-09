@@ -70,7 +70,7 @@ export const ExitConfirmationModal: React.FC<ExitConfirmationModalProps> = ({
                 disabled={isBackingUp}
                 onClick={onCancel}
                 aria-label="بستن"
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors disabled:opacity-40"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors disabled:opacity-40"
               >
                 <X className="w-4 h-4" />
               </button>

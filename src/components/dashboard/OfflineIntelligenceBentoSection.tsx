@@ -769,7 +769,7 @@ export const OfflineIntelligenceBentoGrid: React.FC<OfflineIntelligenceBentoGrid
         {/* Direct Jump Footer */}
         {qaResult.navigateTo && (
           <div className="relative z-10 flex items-center justify-between pt-1">
-            <span className="text-[10.5px] text-slate-400 dark:text-slate-500">
+            <span className="text-[10.5px] text-slate-500 dark:text-slate-500">
               پاسخ لحظه‌ای · بدون ارسال داده به سرور
             </span>
             <button

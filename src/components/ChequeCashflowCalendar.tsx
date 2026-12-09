@@ -390,7 +390,7 @@ export const ChequeCashflowCalendar: React.FC<ChequeCashflowCalendarProps> = ({
                         aria-label="هشدار کسری نقدینگی"
                       />
                     ) : hasCheques ? (
-                      <span className="text-[10px] font-code tabular-nums font-bold text-slate-400">
+                      <span className="text-[10px] font-code tabular-nums font-bold text-slate-500 dark:text-slate-400">
                         {toPersianDigits(info.cheques.length)} چک
                       </span>
                     ) : null}

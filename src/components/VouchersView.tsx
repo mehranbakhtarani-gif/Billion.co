@@ -380,10 +380,10 @@ export const VouchersView: React.FC<{
     [parties, drawerPartyId]
   );
 
-  // Holoo Apex 9.6 Voucher Composer State
+  // Voucher Composer State
   const [date, setDate] = useState(getTodayShamsi());
-  const [atfNumber, setAtfNumber] = useState(''); // شماره عطف هلو ۹.۶
-  const [subNumber, setSubNumber] = useState(''); // شماره فرعی هلو ۹.۶
+  const [atfNumber, setAtfNumber] = useState(''); // شماره عطف سند
+  const [subNumber, setSubNumber] = useState(''); // شماره فرعی سند
   const [description, setDescription] = useState('');
   const [voucherType, setVoucherType] = useState<VoucherType>('general');
   const [currencyCode, setCurrencyCode] = useState<string>(BASE_CURRENCY_CODE);
@@ -1628,7 +1628,7 @@ export const VouchersView: React.FC<{
                   ? `ویرایش سند حسابداری موقت`
                   : `فرم ورود اطلاعات سند حسابداری`}
               </span>
-              <span className="text-slate-400 hidden sm:inline">·</span>
+              <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">·</span>
               <span className="text-[11px] text-slate-300 hidden sm:inline font-code">
                 Enter: فیلد بعدی · Insert: آرتیکل جدید · F9 / Alt+B: تراز خودکار · Alt+Z: تمرکز · Alt+S: ثبت
               </span>
@@ -2204,7 +2204,7 @@ export const VouchersView: React.FC<{
                               )
                             }
                             title="تکرار شرح سطر بالا (Ctrl+')"
-                            className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 shrink-0 cursor-pointer"
+                            className="p-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 shrink-0 cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
                           </button>
@@ -2635,9 +2635,9 @@ export const VouchersView: React.FC<{
                               <span className="font-code font-bold text-slate-900 dark:text-white">
                                 سند #{toPersianDigits(v.voucherNumber)}
                               </span>
-                              <span className="text-slate-400">·</span>
+                              <span className="text-slate-500 dark:text-slate-400">·</span>
                               <span className="font-code text-slate-500">{toPersianDigits(v.date)}</span>
-                              <span className="text-slate-400">·</span>
+                              <span className="text-slate-500 dark:text-slate-400">·</span>
                               <span className="text-amber-700 dark:text-amber-400 font-medium">
                                 {VOUCHER_TYPE_LABELS[v.voucherType]}
                               </span>
@@ -2797,7 +2797,7 @@ export const VouchersView: React.FC<{
                   if (activeVoucherViewId === viewId) setActiveVoucherViewId(null);
                 }}
               />
-              <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-slate-400 font-code">
+              <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 font-code">
                 <Keyboard className="w-3 h-3" />
                 <span>↑↓ پیمایش اسناد · / جستجو · Alt+N سند جدید</span>
               </div>
@@ -2816,7 +2816,7 @@ export const VouchersView: React.FC<{
                     className={`w-3.5 h-3.5 shrink-0 ${
                       selectedVouchersBulkSummary.count > 0
                         ? 'text-teal-700 dark:text-teal-400'
-                        : 'text-slate-400 dark:text-slate-500'
+                        : 'text-slate-500 dark:text-slate-500'
                     }`}
                   />
                   <span className="font-semibold truncate">
@@ -3136,7 +3136,7 @@ export const VouchersView: React.FC<{
                                     <span>{v.status === 'permanent' ? 'دائم' : 'موقت'}</span>
                                   </span>
                                   {firstParty && (
-                                    <span className="text-slate-400 truncate"> · {firstParty}</span>
+                                    <span className="text-slate-500 dark:text-slate-400 truncate"> · {firstParty}</span>
                                   )}
                                 </span>
                                 {(() => {

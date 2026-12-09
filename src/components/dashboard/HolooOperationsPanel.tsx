@@ -22,7 +22,7 @@ const VIEW_MODE_TABS: {
 }[] = [
   { id: 'integrated', label: 'نمای ادغامی', sublabel: 'جامع مدیریتی', icon: LayoutGrid },
   { id: 'fast', label: 'فست‌مد (Fast Mod)', sublabel: 'ثبت سریع روزانه', icon: Zap },
-  { id: 'classic', label: 'نمای کلاسیک ۹.۶', sublabel: 'ماژول‌های دسته‌بندی‌شده', icon: FolderKanban },
+  { id: 'classic', label: 'نمای کلاسیک', sublabel: 'ماژول‌های دسته‌بندی‌شده', icon: FolderKanban },
   { id: 'favorites', label: 'پرکاربردها', sublabel: 'منوی شخصی‌سازی‌شده', icon: Star },
 ];
 
@@ -104,7 +104,7 @@ export const HolooOperationsPanel: React.FC<HolooOperationsPanelProps> = ({
                 <span className="relative z-10">{tab.label}</span>
                 <span
                   className={`hidden md:inline text-[10.5px] relative z-10 ${
-                    active ? 'text-indigo-100' : 'text-slate-400 dark:text-slate-500'
+                    active ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-500'
                   }`}
                 >
                   · {tab.sublabel}
@@ -176,7 +176,7 @@ export const HolooOperationsPanel: React.FC<HolooOperationsPanelProps> = ({
                       className="w-full text-right px-2.5 py-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <span className="leading-snug">{lk.label}</span>
-                      <span className="text-slate-400 text-[10px]">←</span>
+                      <span className="text-slate-500 dark:text-slate-400 text-[10px]">←</span>
                     </button>
                   ))}
                 </div>
@@ -192,7 +192,7 @@ export const HolooOperationsPanel: React.FC<HolooOperationsPanelProps> = ({
                 {viewMode === 'favorites'
                   ? `عملیات پرکاربرد شخصی‌سازی‌شده (${toPersianDigits(visibleQuickOperations.length)} مورد)`
                   : viewMode === 'fast'
-                    ? 'میز کار سریع روزانه (Fast Mod ۹.۶)'
+                    ? 'میز کار سریع روزانه (Fast Mod)'
                     : 'دسترسی سریع عملیات روزانه'}
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">

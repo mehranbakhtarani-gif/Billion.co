@@ -154,13 +154,13 @@ export const InlineQuickEditCell: React.FC<InlineQuickEditCellProps> = ({
         disabled ? '' : 'cursor-text'
       }`}
     >
-      <span className="truncate">{displayValue ?? (value || <span className="text-slate-400 italic">{placeholder}</span>)}</span>
+      <span className="truncate">{displayValue ?? (value || <span className="text-slate-500 dark:text-slate-400 italic">{placeholder}</span>)}</span>
       {!disabled && (
         <button
           type="button"
           onClick={startEditing}
           aria-label="ویرایش سریع"
-          className="opacity-0 group-hover/qe:opacity-100 focus:opacity-100 p-0.5 rounded text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-opacity shrink-0 cursor-pointer"
+          className="opacity-0 group-hover/qe:opacity-100 focus:opacity-100 p-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-opacity shrink-0 cursor-pointer"
         >
           <Pencil className="w-3 h-3" />
         </button>

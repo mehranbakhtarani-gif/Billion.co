@@ -757,7 +757,7 @@ export const SmartIntelligenceHubPanel: React.FC<SmartIntelligenceHubPanelProps>
                         type="button"
                         onClick={() => onDeleteRule(rule.id)}
                         aria-label="حذف قانون سفارشی"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

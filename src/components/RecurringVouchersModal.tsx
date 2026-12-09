@@ -524,7 +524,7 @@ export const RecurringVouchersModal: React.FC<RecurringVouchersModalProps> = ({
                             onClick={() => handleDeleteRule(rule.id)}
                             title="حذف الگوی تکرارشونده"
                             aria-label={`حذف ${rule.title}`}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

@@ -103,7 +103,7 @@ export const AccountQuickPeek: React.FC<AccountQuickPeekProps> = ({
                       ? 'text-slate-900 dark:text-white'
                       : netBalance < 0
                         ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-slate-400'
+                        : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {netBalance === 0
@@ -202,7 +202,7 @@ export const VoucherQuickPeek: React.FC<VoucherQuickPeekProps> = ({
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-white">
                   <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>سند شماره {toPersianDigits(voucher.voucherNumber)}</span>
-                  <span className="text-slate-400 font-normal">·</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-normal">·</span>
                   <span className="font-code text-slate-500 font-normal">
                     {toPersianDigits(voucher.date)}
                   </span>
@@ -244,7 +244,7 @@ export const VoucherQuickPeek: React.FC<VoucherQuickPeekProps> = ({
                 </div>
               ))}
               {voucher.lines.length > 4 && (
-                <div className="text-[10px] text-slate-400 pt-0.5">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
                   و {toPersianDigits(voucher.lines.length - 4)} آرتیکل دیگر...
                 </div>
               )}

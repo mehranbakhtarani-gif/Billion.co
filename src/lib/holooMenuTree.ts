@@ -89,7 +89,7 @@ export const HOLOO_MENU_TREE: MenuGroup[] = [
       },
       {
         key: 'inv-reserved',
-        label: 'صف فاکتورهای رزرو موقت (۹.۶)',
+        label: 'صف فاکتورهای رزرو موقت',
         module: 'invoices',
         intent: 'reserved',
         keywords: 'رزرو فاکتور موقت صف رزرو پیش نویس فاکتور reserved',

@@ -479,7 +479,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <h2 className="text-sm font-bold truncate">
                   پیش‌نمایش چاپ هوشمند و بسته حسابرسی (A4 / اندازه فاکتور)
                 </h2>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   صفحات دلخواه را انتخاب کنید و مستقیماً با صفحه‌بندی بهینه چاپ بگیرید
                 </p>
               </div>
@@ -546,7 +546,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="بستن پیش‌نمایش چاپ"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -752,7 +752,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                               setSignatureImageData('');
                             }}
                             title="حذف تصاویر مهر و امضا"
-                            className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                            className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-600 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -836,7 +836,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
                 <div className="max-h-52 overflow-y-auto space-y-1 border border-slate-200 dark:border-slate-800 rounded-lg p-1.5">
                   {recentInvoices.length === 0 ? (
-                    <div className="py-4 text-center text-[11px] text-slate-400">
+                    <div className="py-4 text-center text-[11px] text-slate-500 dark:text-slate-400">
                       فاکتور فعالی برای چاپ وجود ندارد.
                     </div>
                   ) : (
@@ -898,7 +898,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
                 <div className="max-h-44 overflow-y-auto space-y-1 border border-slate-200 dark:border-slate-800 rounded-lg p-1.5">
                   {recentVouchers.length === 0 ? (
-                    <div className="py-3 text-center text-[11px] text-slate-400">
+                    <div className="py-3 text-center text-[11px] text-slate-500 dark:text-slate-400">
                       سند حسابداری ثبت نشده است.
                     </div>
                   ) : (
@@ -1322,7 +1322,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                 <span className="font-bold">
                                   {INVOICE_TYPE_TITLES[page.invoice.invoiceType]}
                                 </span>
-                                <span className="mx-2 text-slate-400">·</span>
+                                <span className="mx-2 text-slate-500 dark:text-slate-400">·</span>
                                 <span>
                                   خریدار/طرف‌حساب: <strong>{page.invoice.partyName}</strong>
                                 </span>
@@ -1423,7 +1423,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                 <span className="font-bold">
                                   سند حسابداری شماره {toPersianDigits(page.voucher.voucherNumber)}
                                 </span>
-                                <span className="mx-2 text-slate-400">·</span>
+                                <span className="mx-2 text-slate-500 dark:text-slate-400">·</span>
                                 <span>
                                   وضعیت:{' '}
                                   <strong>

@@ -260,7 +260,7 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
             className={`p-1 rounded transition-colors cursor-pointer ${
               voiceSearch.isListening
                 ? 'bg-rose-600 text-white hover:bg-rose-700'
-                : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                : 'text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             {voiceSearch.isListening ? (
@@ -283,7 +283,7 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
                   onQueryChange('');
                   inputRef.current?.focus();
                 }}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 title="پاک کردن فیلتر"
                 aria-label="پاک کردن فیلتر"
               >
@@ -302,7 +302,7 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
                   setOpen((prev) => !prev);
                   if (!open) inputRef.current?.focus();
                 }}
-                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 aria-label="باز کردن پیشنهادها"
               >
                 <motion.span
@@ -355,7 +355,7 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
               <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 {emptyText}
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 می‌توانید چند کلمه جداگانه (مثل نام طرف‌حساب + شماره) یا حروف اصلی را تایپ کنید.
               </div>
             </div>
@@ -442,7 +442,7 @@ export const FuzzyTableSearch: React.FC<FuzzyTableSearchProps> = ({
             </ul>
           )}
 
-          <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <div className="px-3.5 py-1.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
             <span>جستجوی فازی فارسی و انگلیسی (پشتیبانی از نیم‌فاصله، اشتباه تایپی و چندکلمه‌ای)</span>
             <span className="font-code flex items-center gap-1.5">
               <span>↑↓ انتخاب</span>

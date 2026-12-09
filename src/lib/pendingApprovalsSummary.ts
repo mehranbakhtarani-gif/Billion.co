@@ -319,7 +319,7 @@ export function buildPendingApprovalItems(
       docType: 'invoice',
       categoryKey: 'pending_invoices',
       docTypeLabel: 'فاکتور',
-      subTypeLabel: 'رزرو موقت ۹.۶',
+      subTypeLabel: 'رزرو موقت',
       referenceCode: res.label,
       title: res.partyName,
       secondaryInfo: `${res.draftItems.length} ردیف کالا · ${res.warehouse}`,

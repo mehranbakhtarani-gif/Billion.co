@@ -1031,7 +1031,7 @@ export default function App() {
               aria-expanded={isOpen}
               aria-controls={isOpen ? `menu-group-${group.id}` : undefined}
               onClick={() => toggleSectionGroup(group.id)}
-              className="w-full px-3 pb-1 flex items-center justify-between text-[10px] font-bold tracking-[0.06em] text-slate-400 dark:text-[#5F739D] hover:text-slate-600 dark:hover:text-[#8CA8FF] transition-colors cursor-pointer select-none"
+              className="w-full px-3 pb-1 flex items-center justify-between text-[10px] font-bold tracking-[0.06em] text-slate-500 dark:text-[#5F739D] hover:text-slate-600 dark:hover:text-[#8CA8FF] transition-colors cursor-pointer select-none"
             >
               <span>{group.title}</span>
               <ChevronDown
@@ -1085,7 +1085,7 @@ export default function App() {
                       className={`w-[17px] h-[17px] shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                         active
                           ? 'text-[#2554EB] dark:text-[#7FA2FF]'
-                          : 'text-slate-400 dark:text-[#667AA3] group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                          : 'text-slate-500 dark:text-[#667AA3] group-hover:text-slate-700 dark:group-hover:text-slate-200'
                       }`}
                     />
                     <span className="truncate">{item.label}</span>
@@ -1226,7 +1226,7 @@ export default function App() {
               onClick={handleToggleSidebarMode}
               title="جمع‌کردن سایدبار به حالت فقط آیکون (Alt+B)"
               aria-label="تبدیل سایدبار به حالت فقط آیکون"
-              className="h-7 w-7 rounded-lg flex items-center justify-center text-slate-400 dark:text-[#7E95C7] hover:text-[#2554EB] dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+              className="h-7 w-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#7E95C7] hover:text-[#2554EB] dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
             >
               <PanelRightClose className="w-4 h-4" />
             </button>
@@ -1379,7 +1379,7 @@ export default function App() {
                   </span>
                 )}
                 {hoveredSlimTip.item.shortcut && (
-                  <span className="font-code text-[10px] text-slate-400">
+                  <span className="font-code text-[10px] text-slate-500 dark:text-slate-400">
                     {hoveredSlimTip.item.shortcut}
                   </span>
                 )}
@@ -2001,7 +2001,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setShowToolsMenu(false)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer shrink-0"
                         aria-label="بستن منو"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -2274,7 +2274,7 @@ export default function App() {
                                 {nativeNotifications.prefs.enabled ? 'فعال' : 'متوقف'}
                               </button>
                             ) : (
-                              <span className="text-[10px] text-slate-400 whitespace-nowrap">مسدود</span>
+                              <span className="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">مسدود</span>
                             )}
                           </div>
                         )}

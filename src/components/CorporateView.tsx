@@ -282,7 +282,7 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
                 <button
                   type="button"
                   onClick={() => setShowStatutoryEditor(false)}
-                  className="p-1 text-slate-400 hover:text-slate-600"
+                  className="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-600"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -745,14 +745,14 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
                       <button
                         onClick={() => setEditingCC({ ...cc })}
                         title="ویرایش مرکز هزینه"
-                        className="p-1 rounded text-slate-400 hover:text-teal-700"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-teal-700"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => deleteCostCenter(cc.id)}
                         title="حذف مرکز هزینه"
-                        className="p-1 rounded text-slate-400 hover:text-rose-600"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-rose-600"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1128,7 +1128,7 @@ export const CorporateView: React.FC<CorporateViewProps> = ({ initialIntent, cle
                     {formatMoney(selectedPayslip.incomeTax, unit, false)}
                   </span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
                   <span>بیمه سهم کارفرما (اطلاعاتی):</span>
                   <span className="font-code tabular-nums">
                     {formatMoney(selectedPayslip.employerInsurance, unit, false)}

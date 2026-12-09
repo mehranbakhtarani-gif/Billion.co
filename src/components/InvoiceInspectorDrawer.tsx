@@ -311,7 +311,7 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
               onClick={onPrev}
               aria-label="فاکتور قبلی (K)"
               title="فاکتور قبلی (کلید K)"
-              className="p-1 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 cursor-pointer"
+              className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -346,7 +346,7 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="بستن پنل بازرسی"
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+            className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -730,9 +730,9 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
                     <span className="font-code font-semibold text-slate-800 dark:text-slate-200">
                       صیادی {toPersianDigits(ch.sayadiId)}
                     </span>
-                    <span className="text-slate-400 mx-1.5">·</span>
+                    <span className="text-slate-500 dark:text-slate-400 mx-1.5">·</span>
                     <span className="text-slate-500">سررسید {toPersianDigits(ch.dueDate)}</span>
-                    <span className="text-slate-400 mx-1.5">·</span>
+                    <span className="text-slate-500 dark:text-slate-400 mx-1.5">·</span>
                     <span
                       className={
                         ch.status === 'bounced'
@@ -880,6 +880,8 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
           className="fixed inset-0 z-[80] bg-slate-950/45 backdrop-blur-[1px] flex justify-end no-print"
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
             key={`invoice-inspector-panel-${invoice.id}`}
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
@@ -923,7 +925,7 @@ export const InvoiceInspectorDrawer: React.FC<InvoiceInspectorDrawerProps> = ({
                 </div>
                 <h2 className="text-base font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
                   <span className="font-code">{invoice.invoiceNumber}</span>
-                  <span className="text-slate-400 font-normal">—</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-normal">—</span>
                   <span className="truncate">{invoice.partyName}</span>
                 </h2>
                 {invoice.taxSerial && (

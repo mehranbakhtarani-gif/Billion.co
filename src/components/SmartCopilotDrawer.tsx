@@ -776,7 +776,7 @@ export const SmartCopilotDrawer: React.FC<{
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside dir="rtl" className="relative z-10 w-full max-w-lg min-w-0 max-h-[100dvh] h-[100dvh] overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl">
+      <aside dir="rtl" role="dialog" aria-modal="true" aria-label="دستیار هوشمند" className="relative z-10 w-full max-w-lg min-w-0 max-h-[100dvh] h-[100dvh] overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shadow-2xl">
         {/* Header + Hybrid Mode Switcher */}
         <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -815,7 +815,7 @@ export const SmartCopilotDrawer: React.FC<{
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 aria-label="بستن دستیار هوشمند"
               >
                 <X className="w-4 h-4" />

@@ -543,7 +543,7 @@ export const SyncConflictResolutionModal: React.FC<SyncConflictResolutionModalPr
                                 <span className="font-semibold">محلی: </span>
                                 {doc.localSummary}
                                 {doc.localUpdatedAt && (
-                                  <span className="block text-[10px] text-slate-400 font-code mt-0.5">
+                                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 font-code mt-0.5">
                                     بروزرسانی: {doc.localUpdatedAt}
                                     {doc.localDeviceId ? ` · ${doc.localDeviceId}` : ''}
                                   </span>
@@ -553,7 +553,7 @@ export const SyncConflictResolutionModal: React.FC<SyncConflictResolutionModalPr
                                 <span className="font-semibold">ابری/همتا: </span>
                                 {doc.remoteSummary}
                                 {doc.remoteUpdatedAt && (
-                                  <span className="block text-[10px] text-slate-400 font-code mt-0.5">
+                                  <span className="block text-[10px] text-slate-500 dark:text-slate-400 font-code mt-0.5">
                                     بروزرسانی: {doc.remoteUpdatedAt}
                                     {doc.remoteDeviceId ? ` · ${doc.remoteDeviceId}` : ''}
                                   </span>

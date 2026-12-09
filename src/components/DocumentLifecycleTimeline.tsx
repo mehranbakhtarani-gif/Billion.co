@@ -37,7 +37,7 @@ const TimelineStrip: React.FC<{ nodes: TimelineNode[]; title?: string }> = ({ no
               ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/70'
               : node.state === 'active'
                 ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/70'
-                : 'bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-800';
+                : 'bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-500 border-slate-200 dark:border-slate-800';
         return (
           <div key={node.id} className="relative flex items-start gap-2 min-w-0">
             <div

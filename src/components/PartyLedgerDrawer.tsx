@@ -433,7 +433,7 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
                             >
                               {formatMoney(Math.abs(row.runningBalance), unit, false)}
                             </span>
-                            <span className="mr-1 text-[10px] text-slate-400">
+                            <span className="mr-1 text-[10px] text-slate-500 dark:text-slate-400">
                               {row.runningBalance === 0
                                 ? ''
                                 : row.runningBalance > 0
@@ -511,7 +511,7 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
                             <div className="font-semibold text-slate-900 dark:text-slate-100">
                               {row.productName}
                             </div>
-                            <div className="text-[11px] font-code text-slate-400">
+                            <div className="text-[11px] font-code text-slate-500 dark:text-slate-400">
                               {toPersianDigits(row.sku)} · {toPersianDigits(row.occurrences)} مرتبه معامله
                             </div>
                           </td>
@@ -533,7 +533,7 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
                           </td>
                           <td className="py-2.5 px-2.5 font-code tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
                             <div>{toPersianDigits(row.lastDate)}</div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">
                               {toPersianDigits(row.lastInvoiceNumber)}
                             </div>
                           </td>
@@ -699,6 +699,9 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
           onClick={onClose}
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="کارت حساب طرف‌حساب"
             key={`party-drawer-${party.id}`}
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
@@ -756,7 +759,7 @@ export const PartyLedgerDrawer: React.FC<PartyLedgerDrawerProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="بستن کارت حساب"
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+                  className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
