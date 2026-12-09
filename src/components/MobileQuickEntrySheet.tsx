@@ -1,0 +1,516 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  Package,
+  Receipt,
+  UserCheck,
+  Wallet,
+  X,
+  Zap,
+} from 'lucide-react';
+import { useAccounting } from '../context/AccountingContext';
+import { formatMoney, getTodayShamsi, toPersianDigits } from '../lib/format';
+import { addIrr, mulQtyByIrr, percentOfIrr, toExactIrr } from '../lib/moneyMath';
+import { MoneyInput } from './ui/MoneyInput';
+import { SearchableSelectModal } from './ui/SearchableSelectModal';
+
+interface MobileQuickEntrySheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  defaultMode?: 'sale_invoice' | 'treasury';
+}
+
+export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
+  isOpen,
+  onClose,
+  defaultMode = 'sale_invoice',
+}) => {
+  const {
+    profile,
+    parties,
+    products,
+    accounts,
+    invoices,
+    createInvoice,
+    recordQuickTreasury,
+    showToast,
+  } = useAccounting();
+
+  const unit = profile.currencyUnit;
+  const [mode, setMode] = useState<'sale_invoice' | 'treasury'>(defaultMode);
+
+  // Shared Step 1: Party
+  const [selectedPartyId, setSelectedPartyId] = useState<string>('');
+
+  // Sale Invoice Mode (Step 2 & Step 3)
+  const [selectedProductId, setSelectedProductId] = useState<string>('');
+  const [quantityKg, setQuantityKg] = useState<string>('100');
+  const [customUnitPrice, setCustomUnitPrice] = useState<number>(0);
+  const [settlementType, setSettlementType] = useState<'credit' | 'bank' | 'cash'>('credit');
+
+  // Treasury Quick Mode (Step 2 & Step 3)
+  const [treasuryDirection, setTreasuryDirection] = useState<'receipt' | 'payment'>('receipt');
+  const [treasuryAccountCode, setTreasuryAccountCode] = useState<string>('10201');
+  const [treasuryAmount, setTreasuryAmount] = useState<number>(0);
+  const [treasuryNote, setTreasuryNote] = useState<string>('');
+  const [submitting, setSubmitting] = useState(false);
+  const [isPartyModalOpen, setIsPartyModalOpen] = useState(false);
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+
+  const activeParty = useMemo(
+    () => parties.find((p) => p.id === selectedPartyId) || parties[0] || null,
+    [parties, selectedPartyId]
+  );
+
+  const activeProduct = useMemo(
+    () => products.find((p) => p.id === selectedProductId) || products[0] || null,
+    [products, selectedProductId]
+  );
+
+  const liquidAccounts = useMemo(
+    () =>
+      accounts.filter(
+        (a) =>
+          (a.level === 'moein' || a.level === 'tafsili') &&
+          (a.code.startsWith('101') || a.code.startsWith('102')) &&
+          a.active !== false
+      ),
+    [accounts]
+  );
+
+  const effectiveUnitPrice =
+    customUnitPrice > 0 ? customUnitPrice : activeProduct?.sellPrice || 0;
+  const parsedQty = Math.max(0, Number(quantityKg) || 0);
+  const subtotal =
+    parsedQty > 0 && effectiveUnitPrice > 0
+      ? mulQtyByIrr(parsedQty, toExactIrr(effectiveUnitPrice))
+      : 0;
+  const vatRate =
+    profile.statutoryParamsByYear?.[profile.fiscalYear]?.vatRate ?? 0.1;
+  const vatAmount =
+    activeProduct?.vatExempt || subtotal <= 0
+      ? 0
+      : percentOfIrr(subtotal, vatRate, true);
+  const grandTotal = addIrr(subtotal, vatAmount);
+
+  if (!isOpen) return null;
+
+  const handleQuickInvoiceSubmit = async () => {
+    if (!activeParty) {
+      showToast('لطفاً ابتدا یک طرف‌حساب ثبت یا انتخاب کنید.', 'warning');
+      return;
+    }
+    if (!activeProduct) {
+      showToast('لطفاً ابتدا یک کالا انتخاب کنید.', 'warning');
+      return;
+    }
+    if (parsedQty <= 0 || effectiveUnitPrice <= 0) {
+      showToast('مقدار و قیمت واحد کالا باید بزرگ‌تر از صفر باشد.', 'warning');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const nextNum = `QF-${140500 + invoices.length + 1}`;
+      await createInvoice({
+        invoiceNumber: nextNum,
+        invoiceType: 'sale',
+        date: getTodayShamsi(),
+        partyId: activeParty.id,
+        partyName: activeParty.name,
+        warehouse: activeProduct.warehouse || 'انبار مرکزی نخ',
+        subtotal,
+        discount: 0,
+        vatAmount,
+        grandTotal,
+        paidCash: settlementType === 'cash' ? grandTotal : 0,
+        paidBank: settlementType === 'bank' ? grandTotal : 0,
+        paidCheque: 0,
+        creditAmount: settlementType === 'credit' ? grandTotal : 0,
+        status: settlementType === 'credit' ? 'issued' : 'settled',
+        items: [
+          {
+            productId: activeProduct.id,
+            sku: activeProduct.sku,
+            productName: activeProduct.name,
+            unit: activeProduct.unit || 'کیلوگرم',
+            quantity: parsedQty,
+            unitPrice: effectiveUnitPrice,
+            discount: 0,
+            vatAmount,
+            lineTotal: grandTotal,
+          },
+        ],
+      });
+      onClose();
+    } catch {
+      // createInvoice already displays descriptive accounting validation toast
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleQuickTreasurySubmit = async () => {
+    if (!activeParty) {
+      showToast('لطفاً طرف‌حساب را انتخاب کنید.', 'warning');
+      return;
+    }
+    if (treasuryAmount <= 0) {
+      showToast('لطفاً مبلغ دریافت یا پرداخت را وارد کنید.', 'warning');
+      return;
+    }
+    const targetAccCode = treasuryAccountCode || liquidAccounts[0]?.code || '10201';
+    setSubmitting(true);
+    try {
+      await recordQuickTreasury({
+        direction: treasuryDirection,
+        accountCode: targetAccCode,
+        partyId: activeParty.id,
+        amount: treasuryAmount,
+        date: getTodayShamsi(),
+        description:
+          treasuryNote.trim() ||
+          `${treasuryDirection === 'receipt' ? 'دریافت سریع موبایلی از' : 'پرداخت سریع موبایلی به'} ${activeParty.name}`,
+      });
+      setTreasuryAmount(0);
+      setTreasuryNote('');
+      onClose();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'خطا در ثبت تراکنش خزانه.', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[130] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="کشوی ثبت سریع موبایلی زیر ۱۵ ثانیه"
+    >
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+        {/* Top bar */}
+        <div className="px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/80 dark:bg-slate-900/70">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-indigo-600 text-white inline-flex items-center justify-center shrink-0">
+              <Zap className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                ثبت سریع موبایلی (زیر ۱۵ ثانیه)
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                ۳ گام تا صدور خودکار سند حسابداری دوبل
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="بستن کشوی ثبت سریع"
+            className="w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white inline-flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Mode Switcher */}
+        <div className="px-4 pt-3">
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setMode('sale_invoice')}
+              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                mode === 'sale_invoice'
+                  ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              <Receipt className="w-3.5 h-3.5 shrink-0" />
+              <span>فاکتور فروش سریع</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('treasury')}
+              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                mode === 'treasury'
+                  ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              <Wallet className="w-3.5 h-3.5 shrink-0" />
+              <span>دریافت / پرداخت خزانه</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Body Steps */}
+        <div className="p-4 space-y-3.5 overflow-y-auto text-xs">
+          {/* Step 1: Party */}
+          <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span>گام ۱: انتخاب طرف‌حساب</span>
+              </span>
+              {activeParty && (
+                <span className="text-[10.5px] font-code text-slate-500">
+                  کد {toPersianDigits(activeParty.code)}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsPartyModalOpen(true)}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <span>{activeParty ? `${activeParty.name} (${activeParty.partyType === 'customer' ? 'مشتری' : activeParty.partyType === 'vendor' ? 'تأمین‌کننده' : 'دوطرفه'})` : 'انتخاب طرف‌حساب...'}</span>
+              <span className="text-[10px] text-teal-600 font-bold">تغییر</span>
+            </button>
+
+            <SearchableSelectModal
+              open={isPartyModalOpen}
+              title="انتخاب طرف‌حساب"
+              searchPlaceholder="جستجوی نام یا کد طرف‌حساب..."
+              options={parties.map((p) => ({
+                value: p.id,
+                label: p.name,
+                subtitle: `کد: ${toPersianDigits(p.code)} · ${p.partyType === 'customer' ? 'مشتری' : p.partyType === 'vendor' ? 'تأمین‌کننده' : 'سایر'}`,
+              }))}
+              selectedValue={activeParty?.id || ''}
+              onSelect={(val) => setSelectedPartyId(val)}
+              onClose={() => setIsPartyModalOpen(false)}
+            />
+          </div>
+
+          {mode === 'sale_invoice' ? (
+            <>
+              {/* Step 2: Product & Quantity */}
+              <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                    <Package className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span>گام ۲: کالا و مقدار فروش</span>
+                  </span>
+                  {activeProduct && (
+                    <span className="text-[10.5px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                      موجودی: {toPersianDigits(activeProduct.stock)} {activeProduct.unit}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsProductModalOpen(true)}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  <span>{activeProduct ? `${activeProduct.name} — فی: ${formatMoney(activeProduct.sellPrice, unit)}` : 'انتخاب کالا...'}</span>
+                  <span className="text-[10px] text-teal-600 font-bold">تغییر</span>
+                </button>
+
+                <SearchableSelectModal
+                  open={isProductModalOpen}
+                  title="انتخاب کالا و خدمات"
+                  searchPlaceholder="جستجوی نام کالا یا بارکد..."
+                  options={products.map((pr) => ({
+                    value: pr.id,
+                    label: pr.name,
+                    subtitle: `موجودی: ${toPersianDigits(pr.stock)} ${pr.unit} · فی: ${formatMoney(pr.sellPrice, unit)}`,
+                  }))}
+                  selectedValue={activeProduct?.id || ''}
+                  onSelect={(val) => {
+                    setSelectedProductId(val);
+                    const prod = products.find((p) => p.id === val);
+                    if (prod) setCustomUnitPrice(prod.sellPrice);
+                  }}
+                  onClose={() => setIsProductModalOpen(false)}
+                />
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      مقدار ({activeProduct?.unit || 'کیلوگرم'})
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      value={quantityKg}
+                      onChange={(e) => setQuantityKg(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-code font-bold text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      فی واحد (ریال)
+                    </label>
+                    <MoneyInput
+                      value={effectiveUnitPrice}
+                      onValueChange={(val) => setCustomUnitPrice(val)}
+                      unitLabel="ریال"
+                      className="py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 3: Settlement */}
+              <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2.5">
+                <div className="font-bold text-slate-800 dark:text-slate-100">
+                  گام ۳: نحوه تسویه فاکتور
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { id: 'credit' as const, label: 'نسیه (حساب مشتری)' },
+                    { id: 'bank' as const, label: 'واریز بانکی / پوز' },
+                    { id: 'cash' as const, label: 'نقدی صندوق' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSettlementType(opt.id)}
+                      className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                        settlementType === opt.id
+                          ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                          : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-slate-500">جمع کل قابل پرداخت (با مالیات):</span>
+                  <span className="text-sm font-extrabold font-code text-indigo-700 dark:text-indigo-300">
+                    {formatMoney(grandTotal, unit)}
+                  </span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Treasury Step 2: Direction & Account & Amount */}
+              <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2.5">
+                <div className="font-bold text-slate-800 dark:text-slate-100">
+                  گام ۲: نوع تراکنش و مبلغ
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTreasuryDirection('receipt')}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold border cursor-pointer ${
+                      treasuryDirection === 'receipt'
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <ArrowDownLeft className="w-3.5 h-3.5" />
+                    <span>دریافت وجه از طرف‌حساب</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTreasuryDirection('payment')}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold border cursor-pointer ${
+                      treasuryDirection === 'payment'
+                        ? 'bg-rose-600 border-rose-600 text-white'
+                        : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <span>پرداخت وجه به طرف‌حساب</span>
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-500 mb-1">
+                    حساب بانک یا صندوق
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsAccountModalOpen(true)}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    <span>{liquidAccounts.find((a) => a.code === treasuryAccountCode)?.title || treasuryAccountCode}</span>
+                    <span className="text-[10px] text-teal-600 font-bold">تغییر</span>
+                  </button>
+
+                  <SearchableSelectModal
+                    open={isAccountModalOpen}
+                    title="انتخاب حساب بانک یا صندوق"
+                    searchPlaceholder="جستجوی نام حساب یا کد معین..."
+                    options={liquidAccounts.map((acc) => ({
+                      value: acc.code,
+                      label: acc.title,
+                      subtitle: `کد معین: ${toPersianDigits(acc.code)}`,
+                    }))}
+                    selectedValue={treasuryAccountCode}
+                    onSelect={(val) => setTreasuryAccountCode(val)}
+                    onClose={() => setIsAccountModalOpen(false)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-500 mb-1">
+                    مبلغ تراکنش (ریال)
+                  </label>
+                  <MoneyInput
+                    value={treasuryAmount}
+                    onValueChange={(n) => setTreasuryAmount(n)}
+                    placeholder="مبلغ دریافت یا پرداخت..."
+                    unitLabel="ریال"
+                    className="py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-500 mb-1">
+                    شرح کوتاه (اختیاری)
+                  </label>
+                  <input
+                    value={treasuryNote}
+                    onChange={(e) => setTreasuryNote(e.target.value)}
+                    placeholder="بابت تسویه فاکتور / علی‌الحساب..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Footer Submit */}
+        <div className="px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+          >
+            انصراف
+          </button>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={
+              mode === 'sale_invoice'
+                ? handleQuickInvoiceSubmit
+                : handleQuickTreasurySubmit
+            }
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm cursor-pointer"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>
+              {submitting
+                ? 'در حال ثبت...'
+                : mode === 'sale_invoice'
+                  ? 'ثبت فوری فاکتور و سند'
+                  : 'ثبت فوری دریافت / پرداخت'}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
