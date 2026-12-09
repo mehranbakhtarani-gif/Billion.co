@@ -4,17 +4,17 @@
 
 ## نسخه عملیاتی
 
-- برنامه: https://mehranbakhtarani-gif.github.io/Billion-last/
-- مخزن: https://github.com/mehranbakhtarani-gif/Billion-app
-- گزارش CI: https://github.com/mehranbakhtarani-gif/Billion-last/actions/workflows/ci.yml
-- انتشار PWA: https://github.com/mehranbakhtarani-gif/Billion-last/actions/workflows/pages.yml
+- برنامه: https://mehranbakhtarani-gif.github.io/Billion.co/
+- مخزن: https://github.com/mehranbakhtarani-gif/Billion.co
+- گزارش CI: https://github.com/mehranbakhtarani-gif/Billion.co/actions/workflows/ci.yml
+- انتشار PWA: https://github.com/mehranbakhtarani-gif/Billion.co/actions/workflows/pages.yml
 
 ## قابلیت‌های اصلی
 
 - حسابداری، اسناد، فاکتورها، خزانه‌داری و مدیریت طرف‌حساب‌ها
 - کارکرد آفلاین و ذخیره‌سازی محلی
 - نصب روی موبایل و دسکتاپ از طریق PWA
-- همگام‌سازی ابری مستقل با کنترل تعارض و ثبت رویداد
+- همگام‌سازی مستقیم دستگاه‌ها با کنترل تعارض و ثبت رویداد
 - پشتیبان‌گیری و ابزارهای ممیزی فقط‌خواندنی
 
 ## توسعه محلی
@@ -43,4 +43,4 @@ npm run build
 
 برای جلوگیری از از دست رفتن اطلاعات، Restore یا همگام‌سازی اولیه نباید جایگزین پشتیبان‌گیری و بررسی اختلاف داده‌ها شود. ابزار ممیزی پشتیبان در مسیر زیر در دسترس است:
 
-https://mehranbakhtarani-gif.github.io/Billion-last/safety-backup-content-audit.html
+https://mehranbakhtarani-gif.github.io/Billion.co/safety-backup-content-audit.html
