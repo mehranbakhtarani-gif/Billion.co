@@ -41,11 +41,18 @@ import {
   MODAL_TOP_EXIT,
   MODAL_TOP_INITIAL,
 } from '../lib/modalMotion';
+import { UxMotionPrinciplesLabModal } from './ui/UxPhysicsPrimitives';
+import {
+  SPATIAL_UI_CONCEPTS,
+  type SpatialUiConceptId,
+  SpatialUiShowcaseModal,
+} from './ui/SpatialUiShowcaseModal';
 
 export type AppearancePalette = 'indigo' | 'navy' | 'emerald' | 'oled';
 export type AppearanceTextScale = 'sm' | 'md' | 'lg';
 export type AppearanceGlassDepth = 'solid' | 'soft' | 'deep';
 export type AppearanceCornerStyle = 'rounded' | 'sharp';
+export type AppearanceSpatialMode = SpatialUiConceptId | 'classic_2d';
 
 export interface AppearancePreferences {
   palette: AppearancePalette;
@@ -56,6 +63,7 @@ export interface AppearancePreferences {
   highContrastNumerals: boolean;
   cornerStyle: AppearanceCornerStyle;
   reducedMotion: boolean;
+  spatialMode?: AppearanceSpatialMode;
 }
 
 const APPEARANCE_KEY = 'apex_appearance_studio_v1';
@@ -66,12 +74,13 @@ const PRIVACY_EVENT = 'apex:privacy-blur-change';
 const DEFAULT_APPEARANCE: AppearancePreferences = {
   palette: 'indigo',
   textScale: 'md',
-  glowIntensity: 75,
-  backdropBlurPx: 24,
-  glassDepth: 'soft',
+  glowIntensity: 80,
+  backdropBlurPx: 28,
+  glassDepth: 'deep',
   highContrastNumerals: false,
   cornerStyle: 'rounded',
   reducedMotion: false,
+  spatialMode: 'visionos_optical_glass',
 };
 
 export function loadAppearancePreferences(): AppearancePreferences {
@@ -107,6 +116,14 @@ export function loadAppearancePreferences(): AppearancePreferences {
       parsed.cornerStyle === 'sharp' || parsed.cornerStyle === 'rounded'
         ? parsed.cornerStyle
         : 'rounded';
+    const spatialMode: AppearanceSpatialMode =
+      parsed.spatialMode === 'visionos_optical_glass' ||
+      parsed.spatialMode === 'z_axis_depth_cockpit' ||
+      parsed.spatialMode === 'orbital_command_hub' ||
+      parsed.spatialMode === 'daylight_ceramic_tactile' ||
+      parsed.spatialMode === 'classic_2d'
+        ? parsed.spatialMode
+        : DEFAULT_APPEARANCE.spatialMode!;
 
     return {
       palette,
@@ -117,6 +134,7 @@ export function loadAppearancePreferences(): AppearancePreferences {
       highContrastNumerals: Boolean(parsed.highContrastNumerals),
       cornerStyle,
       reducedMotion: Boolean(parsed.reducedMotion),
+      spatialMode,
     };
   } catch {
     return DEFAULT_APPEARANCE;
@@ -187,6 +205,7 @@ export function applyAppearanceToDom(prefs: AppearancePreferences): void {
   root.dataset.numeralsFocus = prefs.highContrastNumerals ? 'on' : 'off';
   root.dataset.cornerStyle = prefs.cornerStyle;
   root.dataset.reduceMotion = prefs.reducedMotion ? 'on' : 'off';
+  root.dataset.spatialConcept = prefs.spatialMode || 'visionos_optical_glass';
 }
 
 export function saveAppearancePreferences(prefs: AppearancePreferences): void {
@@ -365,6 +384,8 @@ export const AppearanceStudioPopover: React.FC<{
   onOpenChange,
 }) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const [showUxPhysicsLab, setShowUxPhysicsLab] = useState(false);
+  const [showSpatialUiShowcase, setShowSpatialUiShowcase] = useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolledOpen;
   const setOpen = useCallback(
@@ -907,8 +928,110 @@ export const AppearanceStudioPopover: React.FC<{
               />
             </div>
 
-            {onOpenAdvancedTheme && (
-              <div className="pt-2 border-t border-slate-200/60 dark:border-white/[0.08]">
+            <div className="pt-2 border-t border-slate-200/60 dark:border-white/[0.08] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                  <span>معماری فضایی زنده (Spatial UI)</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => updatePrefs({ spatialMode: 'classic_2d' })}
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-lg border transition-colors cursor-pointer ${
+                    prefs.spatialMode === 'classic_2d'
+                      ? 'bg-slate-800 text-white border-slate-700 dark:bg-white dark:text-slate-900'
+                      : 'border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  حالت کلاسیک ۲ بعدی
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {SPATIAL_UI_CONCEPTS.map((concept) => {
+                  const isActive = (prefs.spatialMode || 'visionos_optical_glass') === concept.id;
+                  const shortTitle =
+                    concept.id === 'visionos_optical_glass'
+                      ? '۱. شیشه اپتیکال VisionOS'
+                      : concept.id === 'z_axis_depth_cockpit'
+                        ? '۲. کابین عمق Z-Axis'
+                        : concept.id === 'orbital_command_hub'
+                          ? '۳. فرماندهی مداری Orbital'
+                          : '۴. سرامیک روزتاب Daylight';
+                  return (
+                    <button
+                      key={concept.id}
+                      type="button"
+                      onClick={() => {
+                        const mappedPalette: AppearancePalette =
+                          concept.id === 'visionos_optical_glass'
+                            ? 'indigo'
+                            : concept.id === 'z_axis_depth_cockpit'
+                              ? 'oled'
+                              : concept.id === 'orbital_command_hub'
+                                ? 'navy'
+                                : 'emerald';
+                        const mappedDepth: AppearanceGlassDepth =
+                          concept.materialTokens.glassDepth === 'crystal' ? 'deep' : 'soft';
+                        updatePrefs({
+                          spatialMode: concept.id,
+                          palette: mappedPalette,
+                          backdropBlurPx: concept.materialTokens.backdropBlurPx,
+                          glassDepth: mappedDepth,
+                          glowIntensity: concept.id === 'daylight_ceramic_tactile' ? 40 : 85,
+                          cornerStyle: 'rounded',
+                        });
+                        if (concept.materialTokens.themeMode === 'light') {
+                          onSelectThemeMode?.('paper');
+                        } else {
+                          onSelectThemeMode?.('dark');
+                          onSwitchToDark?.();
+                        }
+                      }}
+                      className={`text-right px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
+                        isActive
+                          ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300 shadow-xs'
+                          : 'border-slate-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.07]'
+                      }`}
+                    >
+                      <span className="truncate">{shortTitle}</span>
+                      {isActive && <Check className="w-3.5 h-3.5 text-sky-500 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setShowSpatialUiShowcase(true);
+                }}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-sky-200/80 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/35 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100/80 dark:hover:bg-sky-950/60 transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Layers className="w-3.5 h-3.5 shrink-0" />
+                  <span>گالری و شبیه‌ساز زنده ۴ معماری Spatial UI</span>
+                </span>
+                <span className="text-[10.5px] opacity-80">مشاهده ۳ بعدی</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setShowUxPhysicsLab(true);
+                }}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/35 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Zap className="w-3.5 h-3.5 shrink-0" />
+                  <span>آزمایشگاه زنده ۱۹ اصل حرکت و فیزیک تعامل</span>
+                </span>
+                <span className="text-[10.5px] opacity-80">اجرا</span>
+              </button>
+
+              {onOpenAdvancedTheme && (
                 <button
                   type="button"
                   onClick={() => {
@@ -923,12 +1046,48 @@ export const AppearanceStudioPopover: React.FC<{
                   </span>
                   <span className="text-[10.5px] opacity-80">تنظیمات</span>
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <SpatialUiShowcaseModal
+        open={showSpatialUiShowcase}
+        onClose={() => setShowSpatialUiShowcase(false)}
+        onApplySpatialConcept={(concept) => {
+          const mappedPalette: AppearancePalette =
+            concept.id === 'visionos_optical_glass'
+              ? 'indigo'
+              : concept.id === 'z_axis_depth_cockpit'
+                ? 'oled'
+                : concept.id === 'orbital_command_hub'
+                  ? 'navy'
+                  : 'emerald';
+          const mappedDepth: AppearanceGlassDepth =
+            concept.materialTokens.glassDepth === 'crystal' ? 'deep' : 'soft';
+          updatePrefs({
+            spatialMode: concept.id,
+            palette: mappedPalette,
+            backdropBlurPx: concept.materialTokens.backdropBlurPx,
+            glassDepth: mappedDepth,
+            glowIntensity: concept.id === 'daylight_ceramic_tactile' ? 40 : 85,
+            cornerStyle: 'rounded',
+          });
+          if (concept.materialTokens.themeMode === 'light') {
+            onSelectThemeMode?.('paper');
+          } else {
+            onSelectThemeMode?.('dark');
+            onSwitchToDark?.();
+          }
+        }}
+      />
+
+      <UxMotionPrinciplesLabModal
+        open={showUxPhysicsLab}
+        onClose={() => setShowUxPhysicsLab(false)}
+      />
     </div>
   );
 };

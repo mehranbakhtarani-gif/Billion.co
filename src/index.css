@@ -2834,3 +2834,234 @@ html[data-reduce-motion="on"] .apex-mobile-accordion {
   box-shadow: inset 0 2px 0 0 rgba(251, 113, 133, 0.5), 0 12px 28px -16px rgba(0, 0, 0, 0.65) !important;
 }
 
+/* ============================================================================
+   19-PRINCIPLE UX MOTION & INTERACTION PHYSICS SYSTEM
+   ============================================================================ */
+
+/* Principle 5: Origin Awareness — modals & popovers grow from click/tap point */
+dialog.lg-dialog[open],
+dialog.lg-modal[open],
+.apex-glass-popover,
+.apex-origin-aware {
+  transform-origin: var(--apex-origin-x, 50%) var(--apex-origin-y, 50%);
+}
+
+/* Principle 7: Scroll Snap — flicked carousels always lock on a whole card */
+.apex-scroll-snap-x {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.75rem;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.apex-scroll-snap-item {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Principle 8 (Squash & Stretch) & Principle 12 (Anticipation) on press */
+.apex-squash-press {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.apex-squash-press:active:not(:disabled) {
+  transform: scaleX(1.045) scaleY(0.93) translateY(1px);
+}
+
+/* Principle 14 (Fitts's Law) & Principle 15 (Von Restorff Isolation Effect) */
+.apex-von-restorff-cta {
+  position: relative;
+  min-height: 44px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.32) inset,
+    0 8px 20px -4px rgba(59, 102, 245, 0.42),
+    0 0 0 1px rgba(59, 102, 245, 0.28);
+}
+
+/* Principle 16 (Change Blindness) + Principle 3 (Exaggeration): Target badge impact pop */
+@keyframes apexFlyTargetImpact {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scaleX(1.22) scaleY(0.84);
+  }
+  58% {
+    transform: scaleX(0.91) scaleY(1.16);
+  }
+  82% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.apex-fly-target-hit {
+  animation: apexFlyTargetImpact 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.28) !important;
+}
+
+/* ============================================================================
+   SPATIAL UI 3D ARCHITECTURE SYSTEM (4 LIVE SPATIAL MODES)
+   1. visionos_optical_glass  — VisionOS Translucent Quartz & Specular Rim
+   2. z_axis_depth_cockpit    — 3D Z-Axis Perspective Stage & Inward Wings
+   3. orbital_command_hub     — Orbital Volumetric Nucleus & Radial Arc
+   4. daylight_ceramic_tactile — Multi-Tiered Daylight Ceramic & Acrylic
+   ============================================================================ */
+
+/* Shared Spatial Stage perspective & smooth 3D card transitions */
+html[data-spatial-concept]:not([data-spatial-concept="classic_2d"]) #main-accounting-viewport {
+  perspective: 1450px;
+}
+
+html[data-spatial-concept]:not([data-spatial-concept="classic_2d"]) [data-bento-slot="true"] > .apex-bento-motion-item,
+html[data-spatial-concept]:not([data-spatial-concept="classic_2d"]) .glisse-card-elevate {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+  will-change: transform;
+}
+
+/* ----------------------------------------------------------------------------
+   MODE 1: VisionOS Optical Glass (شیشه اپتیکال چندلایه)
+   ---------------------------------------------------------------------------- */
+html[data-spatial-concept="visionos_optical_glass"] body {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 44%),
+    radial-gradient(circle at 82% 20%, rgba(99, 102, 241, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 50% 88%, rgba(20, 184, 166, 0.10) 0%, transparent 50%);
+}
+
+html.dark[data-spatial-concept="visionos_optical_glass"] .glisse-card-elevate,
+html.dark[data-spatial-concept="visionos_optical_glass"] .glisse-panel,
+html.dark[data-spatial-concept="visionos_optical_glass"] .apex-hero-chart-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 41, 68, 0.66) 0%,
+    rgba(15, 23, 42, 0.56) 55%,
+    rgba(18, 28, 52, 0.64) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.12),
+    0 20px 44px -16px rgba(2, 6, 23, 0.62);
+}
+
+html[data-spatial-concept="visionos_optical_glass"]:not(.dark) .glisse-card-elevate,
+html[data-spatial-concept="visionos_optical_glass"]:not(.dark) .glisse-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(241, 245, 255, 0.76) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.95),
+    0 18px 38px -16px rgba(37, 84, 235, 0.16),
+    0 0 0 1px rgba(59, 102, 245, 0.12);
+}
+
+html[data-spatial-concept="visionos_optical_glass"] [data-bento-slot="true"]:not([data-hover-elevate="off"]):hover > .apex-bento-motion-item {
+  transform: translate3d(0, -4px, 14px) scale(1.006);
+}
+
+/* ----------------------------------------------------------------------------
+   MODE 2: Z-Axis Depth Cockpit (کابین چندلایه محور Z با بال‌های کناری زاویه‌دار)
+   ---------------------------------------------------------------------------- */
+html[data-spatial-concept="z_axis_depth_cockpit"] body {
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(99, 102, 241, 0.20) 0%, transparent 56%),
+    radial-gradient(circle at 12% 72%, rgba(16, 185, 129, 0.12) 0%, transparent 45%);
+}
+
+@media (min-width: 1280px) {
+  html[data-spatial-concept="z_axis_depth_cockpit"] .apex-spatial-bento-stage {
+    perspective: 1350px;
+    transform-style: preserve-3d;
+  }
+
+  /* Odd cards (right wing in RTL) cant gently inward toward the viewer */
+  html[data-spatial-concept="z_axis_depth_cockpit"] .apex-spatial-bento-stage > [data-bento-slot="true"]:nth-child(2n + 1):not([data-hover-elevate="off"]) > .apex-bento-motion-item {
+    transform: perspective(1350px) rotateY(-2.4deg) translateZ(4px);
+  }
+
+  /* Even cards (left wing in RTL) cant gently inward from the opposite wing */
+  html[data-spatial-concept="z_axis_depth_cockpit"] .apex-spatial-bento-stage > [data-bento-slot="true"]:nth-child(2n):not([data-hover-elevate="off"]) > .apex-bento-motion-item {
+    transform: perspective(1350px) rotateY(2.4deg) translateZ(4px);
+  }
+
+  /* Full-width 12-col focal cards sit squarely forward at Z = +14px */
+  html[data-spatial-concept="z_axis_depth_cockpit"] .apex-spatial-bento-stage > [data-bento-slot="true"].xl\:col-span-12:not([data-hover-elevate="off"]) > .apex-bento-motion-item {
+    transform: perspective(1350px) rotateY(0deg) translateZ(14px);
+  }
+
+  /* Hovering any wing card brings it squarely to the Z = +22px focal plane */
+  html[data-spatial-concept="z_axis_depth_cockpit"] .apex-spatial-bento-stage > [data-bento-slot="true"]:not([data-hover-elevate="off"]):hover > .apex-bento-motion-item {
+    transform: perspective(1350px) rotateY(0deg) translate3d(0, -4px, 22px) scale(1.01) !important;
+  }
+}
+
+html.dark[data-spatial-concept="z_axis_depth_cockpit"] .glisse-card-elevate,
+html.dark[data-spatial-concept="z_axis_depth_cockpit"] .glisse-panel {
+  border-color: rgba(129, 140, 248, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(165, 180, 252, 0.35),
+    0 24px 48px -18px rgba(0, 0, 0, 0.78);
+}
+
+/* ----------------------------------------------------------------------------
+   MODE 3: Orbital Command Hub (مرکز فرماندهی مداری با هاله حجمی نقدینگی)
+   ---------------------------------------------------------------------------- */
+html[data-spatial-concept="orbital_command_hub"] body {
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(245, 158, 11, 0.16) 0%, rgba(20, 184, 166, 0.10) 34%, transparent 64%);
+}
+
+html.dark[data-spatial-concept="orbital_command_hub"] .glisse-card-elevate,
+html.dark[data-spatial-concept="orbital_command_hub"] .glisse-panel,
+html.dark[data-spatial-concept="orbital_command_hub"] .apex-hero-chart-surface {
+  border-color: rgba(251, 191, 36, 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgba(251, 191, 36, 0.34),
+    inset 0 -1px 0 0 rgba(45, 212, 191, 0.18),
+    0 20px 44px -16px rgba(2, 6, 23, 0.72);
+}
+
+html[data-spatial-concept="orbital_command_hub"] [data-bento-slot="true"]:not([data-hover-elevate="off"]):hover > .apex-bento-motion-item {
+  transform: translate3d(0, -5px, 18px) scale(1.008);
+  box-shadow:
+    inset 0 1px 0 0 rgba(251, 191, 36, 0.55),
+    0 24px 50px -14px rgba(245, 158, 11, 0.22);
+}
+
+/* ----------------------------------------------------------------------------
+   MODE 4: Daylight Tactile Ceramic (سرامیک و اکریلیک روزتاب چندپله‌ای)
+   ---------------------------------------------------------------------------- */
+html[data-spatial-concept="daylight_ceramic_tactile"]:not(.dark) body {
+  background-color: #f3efe6;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.9) 0%, transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(13, 148, 136, 0.07) 0%, transparent 48%);
+}
+
+html[data-spatial-concept="daylight_ceramic_tactile"]:not(.dark) .glisse-card-elevate,
+html[data-spatial-concept="daylight_ceramic_tactile"]:not(.dark) .glisse-panel,
+html[data-spatial-concept="daylight_ceramic_tactile"]:not(.dark) .apex-hero-chart-surface {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(248, 245, 238, 0.93) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 1),
+    0 18px 34px -14px rgba(15, 23, 42, 0.11),
+    0 4px 10px -3px rgba(15, 23, 42, 0.05);
+}
+
+
+

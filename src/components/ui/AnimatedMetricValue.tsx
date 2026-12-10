@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAdaptivePerformance } from '../../lib/smartMotion';
 
@@ -8,9 +8,28 @@ interface AnimatedMetricValueProps {
   className?: string;
 }
 
+const PERSIAN_DIGIT_SET = new Set(['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']);
+const ASCII_DIGIT_SET = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+
+function isDigitChar(ch: string): boolean {
+  return PERSIAN_DIGIT_SET.has(ch) || ASCII_DIGIT_SET.has(ch);
+}
+
+function extractNumericMagnitude(str: string): number {
+  const normalized = str
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[^0-9.-]/g, '');
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 /**
- * Smooth vertical morph transition for financial KPI numbers inspired by live analytics tickers.
- * - Uses compositor-only transform + opacity (zero layout thrash).
+ * Principle 1: Rolling Numbers (Roll Changing Digits)
+ * - Splits formatted financial strings into individual character columns.
+ * - Separators (`،`, `,`, `.`, `/`, `%`, `٪`, `+`, `-`) remain rock-steady.
+ * - Only the digits that actually change roll vertically on an odometer-style spring wheel,
+ *   with a subtle right-to-left stagger across digit place values!
+ * - Uses compositor-only `transform` (`y`, `scaleY`) and `opacity` (zero layout thrash).
  * - Automatically snaps instantaneously in `max_performance` / `eco` mode or reduced-motion.
  */
 export const AnimatedMetricValue: React.FC<AnimatedMetricValueProps> = ({
@@ -28,10 +47,26 @@ export const AnimatedMetricValue: React.FC<AnimatedMetricValueProps> = ({
 
   useEffect(() => {
     if (prevValueRef.current !== value) {
-      // Subtle directional hint based on string length / lexicographic shift
-      setDirection(value.length >= prevValueRef.current.length ? 1 : -1);
+      const prevNum = extractNumericMagnitude(prevValueRef.current);
+      const nextNum = extractNumericMagnitude(value);
+      setDirection(nextNum >= prevNum ? 1 : -1);
       prevValueRef.current = value;
     }
+  }, [value]);
+
+  const columns = useMemo(() => {
+    const chars = Array.from(value);
+    const totalLen = chars.length;
+    return chars.map((ch, idx) => {
+      // Key by place-from-right so ones/tens/hundreds columns match even when digit count grows
+      const placeFromRight = totalLen - 1 - idx;
+      return {
+        ch,
+        isDigit: isDigitChar(ch),
+        placeKey: `col-${placeFromRight}`,
+        staggerDelay: Math.min(0.09, placeFromRight * 0.012),
+      };
+    });
   }, [value]);
 
   if (skipMotion) {
@@ -39,19 +74,61 @@ export const AnimatedMetricValue: React.FC<AnimatedMetricValueProps> = ({
   }
 
   return (
-    <span className="relative inline-flex overflow-hidden align-baseline">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={value}
-          initial={{ opacity: 0, y: direction * 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: direction * -6 }}
-          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className={className}
-        >
-          {value}
-        </motion.span>
-      </AnimatePresence>
+    <span
+      dir="ltr"
+      aria-label={value}
+      className={`inline-flex items-baseline tabular-nums ${className}`}
+    >
+      {columns.map((col) => {
+        if (!col.isDigit) {
+          return (
+            <span key={`${col.placeKey}-sep-${col.ch}`} className="inline-block">
+              {col.ch}
+            </span>
+          );
+        }
+
+        return (
+          <span
+            key={col.placeKey}
+            className="relative inline-flex overflow-hidden align-baseline"
+            style={{ height: '1.15em', lineHeight: '1.15em' }}
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={`${col.placeKey}-${col.ch}`}
+                initial={{
+                  opacity: 0,
+                  y: direction > 0 ? '75%' : '-75%',
+                  scaleY: 1.18,
+                  scaleX: 0.92,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: '0%',
+                  scaleY: 1,
+                  scaleX: 1,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: direction > 0 ? '-75%' : '75%',
+                  scaleY: 0.85,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 460,
+                  damping: 28,
+                  mass: 0.62,
+                  delay: col.staggerDelay,
+                }}
+                className="inline-block will-change-transform"
+              >
+                {col.ch}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        );
+      })}
     </span>
   );
 };

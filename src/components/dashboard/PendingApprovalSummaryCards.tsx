@@ -38,6 +38,8 @@ import {
 import { formatCompactMoney, formatMoney, toPersianDigits } from '../../lib/format';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import type { PreApprovalRiskAudit } from '../../lib/smartAutomationEngine';
+import { triggerFlyToTarget } from '../../lib/uxMotionPrinciples';
+import { AnimatedMetricValue } from '../ui/AnimatedMetricValue';
 
 const snappyTransition = {
   duration: 0.18,
@@ -354,6 +356,11 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
           `حواله ${toPersianDigits(item.referenceCode)} تأیید و به فاکتور فروش رسمی تبدیل شد.`
         );
       }
+      triggerFlyToTarget({
+        label: `تأیید قطعی ${toPersianDigits(item.referenceCode)}`,
+        sublabel: formatCompactMoney(item.amountIrr, unit),
+        tone: 'emerald',
+      });
     } finally {
       setBusyItemId(null);
     }
@@ -384,6 +391,11 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
             ? `${toPersianDigits(count)} سند موقت بدون خطا دائم‌سازی شد و ${toPersianDigits(skipped)} سند دارای هشدار ممیزی برای بررسی دستی باقی ماند.`
             : `${toPersianDigits(count)} سند موقت بدون خطا با موفقیت دائم‌سازی شد.`
         );
+        triggerFlyToTarget({
+          label: `${toPersianDigits(count)} سند موقت دائم‌سازی شد`,
+          sublabel: 'دفتر کل',
+          tone: 'emerald',
+        });
       }
     } finally {
       setIsBatchApprovingSafe(false);
@@ -408,6 +420,7 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
               ·
             </span>
             <span
+              data-fly-target="cartable"
               className={`text-xs font-semibold tabular-nums ${
                 summary.urgencyLevel === 'action_required'
                   ? 'text-amber-700 dark:text-amber-400'
@@ -416,9 +429,13 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
                     : 'text-emerald-700 dark:text-emerald-400'
               }`}
             >
-              {summary.totalPendingCount > 0
-                ? `${toPersianDigits(summary.totalPendingCount)} سند فعال در کارتابل`
-                : 'کارتابل تأیید پاک است'}
+              {summary.totalPendingCount > 0 ? (
+                <>
+                  <AnimatedMetricValue value={toPersianDigits(summary.totalPendingCount)} /> سند فعال در کارتابل
+                </>
+              ) : (
+                'کارتابل تأیید پاک است'
+              )}
             </span>
           </div>
 
@@ -426,7 +443,7 @@ export const PendingApprovalSummaryCards: React.FC<PendingApprovalSummaryCardsPr
             <span>
               ارزش کل در جریان:{' '}
               <strong className="font-code font-semibold text-slate-700 dark:text-slate-200">
-                {formatCompactMoney(summary.totalPendingValueIrr, unit)}
+                <AnimatedMetricValue value={formatCompactMoney(summary.totalPendingValueIrr, unit)} />
               </strong>
             </span>
             <span aria-hidden="true">·</span>

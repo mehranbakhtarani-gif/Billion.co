@@ -28,6 +28,7 @@ import {
   MODAL_DRAWER_RIGHT_INITIAL,
   MODAL_SHEET_SPRING_TRANSITION,
 } from '../lib/modalMotion';
+import { shouldDismissOnFling } from '../lib/uxMotionPrinciples';
 
 type QueueFilter = 'all' | 'p2p_mesh' | 'local_folder' | 'failed';
 
@@ -138,6 +139,14 @@ export const OfflineQueueMonitorDrawer: React.FC<{
             animate={MODAL_DRAWER_ANIMATE}
             exit={MODAL_DRAWER_RIGHT_EXIT}
             transition={MODAL_SHEET_SPRING_TRANSITION}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0.14, right: 0.5 }}
+            onDragEnd={(_, info) => {
+              if (shouldDismissOnFling(info, 'x', 1)) {
+                onClose();
+              }
+            }}
             className="relative z-10 w-full max-w-[min(42rem,100vw)] min-w-0 h-[100dvh] max-h-[100dvh] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col"
           >
         {/* Header */}

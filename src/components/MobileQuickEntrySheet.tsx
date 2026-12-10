@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CheckCircle2,
   Package,
   Receipt,
   UserCheck,
@@ -26,8 +25,14 @@ import {
   MODAL_SHEET_SPRING_TRANSITION,
 } from '../lib/modalMotion';
 import { addIrr, mulQtyByIrr, percentOfIrr, toExactIrr } from '../lib/moneyMath';
+import {
+  ACCOUNTING_LABOUR_STEPS,
+  shouldDismissOnFling,
+} from '../lib/uxMotionPrinciples';
+import { AnimatedMetricValue } from './ui/AnimatedMetricValue';
 import { MoneyInput } from './ui/MoneyInput';
 import { SearchableSelectModal } from './ui/SearchableSelectModal';
+import { MorphActionButton } from './ui/UxPhysicsPrimitives';
 
 interface MobileQuickEntrySheetProps {
   isOpen: boolean;
@@ -168,9 +173,9 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
           },
         ],
       });
-      onClose();
+      window.setTimeout(() => onClose(), 520);
     } catch {
-      // createInvoice already displays descriptive accounting validation toast
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -200,9 +205,10 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
       });
       setTreasuryAmount(0);
       setTreasuryNote('');
-      onClose();
+      window.setTimeout(() => onClose(), 520);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'خطا در ثبت تراکنش خزانه.', 'error');
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -229,9 +235,24 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
             animate={MODAL_BOTTOM_SHEET_ANIMATE}
             exit={MODAL_BOTTOM_SHEET_EXIT}
             transition={MODAL_SHEET_SPRING_TRANSITION}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.14, bottom: 0.55 }}
+            onDragEnd={(_, info) => {
+              if (shouldDismissOnFling(info, 'y', 1)) {
+                onClose();
+              }
+            }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+            className="apex-origin-aware w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
           >
+            {/* Fling & Rubber-banding grab handle */}
+            <div
+              className="pt-2 pb-0.5 flex justify-center cursor-grab active:cursor-grabbing select-none bg-slate-50/80 dark:bg-slate-900/70"
+              title="با یک حرکت سریع به پایین (Fling) بسته می‌شود"
+            >
+              <span className="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
+            </div>
             {/* Top bar */}
         <div className="px-4 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/80 dark:bg-slate-900/70">
           <div className="flex items-center gap-2 min-w-0">
@@ -257,30 +278,44 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
           </button>
         </div>
 
-        {/* Mode Switcher */}
+        {/* Mode Switcher with Principle 4: Shared Element Transition layoutId */}
         <div className="px-4 pt-3">
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setMode('sale_invoice')}
-              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`relative z-10 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 mode === 'sale_invoice'
-                  ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm'
+                  ? 'text-indigo-700 dark:text-indigo-300'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
+              {mode === 'sale_invoice' && (
+                <motion.span
+                  layoutId="quick-entry-mode-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 30 }}
+                  className="absolute inset-0 rounded-xl bg-white dark:bg-slate-800 shadow-sm -z-10"
+                />
+              )}
               <Receipt className="w-3.5 h-3.5 shrink-0" />
               <span>فاکتور فروش سریع</span>
             </button>
             <button
               type="button"
               onClick={() => setMode('treasury')}
-              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`relative z-10 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 mode === 'treasury'
-                  ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                  ? 'text-emerald-700 dark:text-emerald-300'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
+              {mode === 'treasury' && (
+                <motion.span
+                  layoutId="quick-entry-mode-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 30 }}
+                  className="absolute inset-0 rounded-xl bg-white dark:bg-slate-800 shadow-sm -z-10"
+                />
+              )}
               <Wallet className="w-3.5 h-3.5 shrink-0" />
               <span>دریافت / پرداخت خزانه</span>
             </button>
@@ -424,7 +459,7 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                 <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-slate-500">جمع کل قابل پرداخت (با مالیات):</span>
                   <span className="text-sm font-extrabold font-code text-indigo-700 dark:text-indigo-300">
-                    {formatMoney(grandTotal, unit)}
+                    <AnimatedMetricValue value={formatMoney(grandTotal, unit)} />
                   </span>
                 </div>
               </div>
@@ -520,34 +555,46 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
           )}
         </div>
 
-        {/* Footer Submit */}
+        {/* Footer Submit with Morph, Labour Illusion, Interruptible Motion, Von Restorff & Fly-to-Target */}
         <div className="px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/70 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
           >
             انصراف
           </button>
-          <button
-            type="button"
+          <MorphActionButton
             disabled={submitting}
+            loading={submitting}
+            vonRestorff
+            tone={mode === 'sale_invoice' ? 'indigo' : 'emerald'}
+            label={
+              mode === 'sale_invoice'
+                ? 'ثبت فوری فاکتور و سند'
+                : 'ثبت فوری دریافت / پرداخت'
+            }
+            loadingSteps={
+              mode === 'sale_invoice'
+                ? ACCOUNTING_LABOUR_STEPS.quick_invoice
+                : ACCOUNTING_LABOUR_STEPS.quick_treasury
+            }
+            successLabel={
+              mode === 'sale_invoice'
+                ? 'فاکتور و سند دوبل ثبت شد ✓'
+                : 'تراکنش خزانه ثبت شد ✓'
+            }
+            flyPayload={{
+              label: mode === 'sale_invoice' ? 'فاکتور فروش جدید ثبت شد' : 'سند خزانه ثبت شد',
+              sublabel: formatMoney(mode === 'sale_invoice' ? grandTotal : treasuryAmount, unit),
+              tone: mode === 'sale_invoice' ? 'indigo' : 'emerald',
+            }}
             onClick={
               mode === 'sale_invoice'
                 ? handleQuickInvoiceSubmit
                 : handleQuickTreasurySubmit
             }
-            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm cursor-pointer"
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>
-              {submitting
-                ? 'در حال ثبت...'
-                : mode === 'sale_invoice'
-                  ? 'ثبت فوری فاکتور و سند'
-                  : 'ثبت فوری دریافت / پرداخت'}
-            </span>
-          </button>
+          />
         </div>
           </motion.div>
         </motion.div>

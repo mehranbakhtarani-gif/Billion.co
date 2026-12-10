@@ -259,6 +259,8 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
         ref={scrollerRef}
         onScroll={measureOverflow}
         onWheel={handleWheel}
+        onPointerDownCapture={(e) => e.stopPropagation()}
+        onTouchMoveCapture={(e) => e.stopPropagation()}
         style={
           edgeFadeMask
             ? {
@@ -267,7 +269,7 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
               }
             : undefined
         }
-        className={`apex-hscroll-strip no-scrollbar min-w-0 flex-1 overflow-x-auto overflow-y-hidden ${
+        className={`apex-hscroll-strip snap-x snap-proximity no-scrollbar min-w-0 flex-1 overflow-x-auto overflow-y-hidden ${
           centerWhenFits && !overflowState.isOverflowing ? 'flex justify-center' : 'flex justify-start'
         }`}
       >
@@ -277,7 +279,7 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
           aria-label={ariaLabel}
           className={`relative inline-flex shrink-0 items-center ${sizeTokens.track}`}
         >
-          {/* GPU-Composited Sliding Active Capsule */}
+          {/* GPU-Composited Sliding Active Capsule (replaces .lg-tab[data-selected] lens) */}
           <span
             ref={pillRef}
             aria-hidden="true"
@@ -305,7 +307,7 @@ export const ScrollableSegmentedStrip: React.FC<ScrollableSegmentedStripProps> =
                   }
                 }}
                 style={tabWidth ? { minWidth: tabWidth } : undefined}
-                className={`relative z-10 inline-flex items-center justify-center whitespace-nowrap select-none font-medium transition-colors duration-150 ${sizeTokens.tab} ${
+                className={`snap-start apex-squash-press relative z-10 inline-flex items-center justify-center whitespace-nowrap select-none font-medium transition-colors duration-150 ${sizeTokens.tab} ${
                   isSelected
                     ? 'text-[#2554EB] dark:text-white font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'

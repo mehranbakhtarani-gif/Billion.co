@@ -32,6 +32,7 @@ import {
   MODAL_DRAWER_RIGHT_INITIAL,
   MODAL_SHEET_SPRING_TRANSITION,
 } from '../lib/modalMotion';
+import { shouldDismissOnFling } from '../lib/uxMotionPrinciples';
 import { useAccounting } from '../context/AccountingContext';
 import { useWorkspaceExtensions } from '../context/WorkspaceExtensionsContext';
 import { ActiveModule } from '../types/accounting';
@@ -797,6 +798,14 @@ export const SmartCopilotDrawer: React.FC<{
             animate={MODAL_DRAWER_ANIMATE}
             exit={MODAL_DRAWER_RIGHT_EXIT}
             transition={MODAL_SHEET_SPRING_TRANSITION}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0.14, right: 0.5 }}
+            onDragEnd={(_, info) => {
+              if (shouldDismissOnFling(info, 'x', 1)) {
+                onClose();
+              }
+            }}
             role="dialog"
             aria-modal="true"
             aria-label="دستیار هوشمند"

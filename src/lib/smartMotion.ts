@@ -497,12 +497,16 @@ export function buildBentoEntranceVariants(
   const transition: Transition =
     fpsTier === 120
       ? {
-          duration: 0.14,
-          ease: [0.22, 1, 0.36, 1],
+          type: 'spring',
+          stiffness: 440,
+          damping: 29,
+          mass: 0.72,
         }
       : {
-          duration: 0.15,
-          ease: [0.22, 1, 0.36, 1],
+          type: 'spring',
+          stiffness: 400,
+          damping: 28,
+          mass: 0.76,
         };
 
   return {
@@ -511,19 +515,21 @@ export function buildBentoEntranceVariants(
       visible: {
         opacity: 1,
         transition: {
-          staggerChildren: 0.012,
-          delayChildren: 0,
+          staggerChildren: 0.034,
+          delayChildren: 0.012,
         },
       },
     },
     item: {
       hidden: {
         opacity: 0,
-        y: 6,
+        y: 12,
+        scale: 0.982,
       },
       visible: {
         opacity: 1,
         y: 0,
+        scale: 1,
         transition,
       },
     },

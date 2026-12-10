@@ -12,6 +12,7 @@ import {
   MODAL_DRAWER_LEFT_INITIAL,
   MODAL_SHEET_SPRING_TRANSITION,
 } from '../lib/modalMotion';
+import { shouldDismissOnFling } from '../lib/uxMotionPrinciples';
 
 export type FollowupStatus = 'pending' | 'promised' | 'retry' | 'collected';
 
@@ -200,6 +201,14 @@ export const ReceivablesFollowupDrawer: React.FC<ReceivablesFollowupDrawerProps>
             animate={MODAL_DRAWER_ANIMATE}
             exit={MODAL_DRAWER_LEFT_EXIT}
             transition={MODAL_SHEET_SPRING_TRANSITION}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0.5, right: 0.14 }}
+            onDragEnd={(_, info) => {
+              if (shouldDismissOnFling(info, 'x', -1)) {
+                onClose();
+              }
+            }}
             role="dialog"
             aria-modal="true"
             aria-label="پیگیری هوشمند وصول مطالبات"

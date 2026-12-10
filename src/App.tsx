@@ -137,6 +137,8 @@ const OfflineSmartGuideDrawer = lazy(loadOfflineSmartGuideDrawer);
 const UniversalExcelImportModal = lazy(loadUniversalExcelImportModal);
 const PrintPreviewModal = lazy(loadPrintPreviewModal);
 import { ExitConfirmationModal } from './components/ui/ExitConfirmationModal';
+import { FlyToTargetOverlay } from './components/ui/UxPhysicsPrimitives';
+import { initGlobalOriginAwarenessTracker } from './lib/uxMotionPrinciples';
 
 function mapActiveModuleToExcelEntity(
   mod: ActiveModule
@@ -1973,6 +1975,7 @@ export default function App() {
             {topBarPrefs.showAlerts && (
               <button
                 type="button"
+                data-fly-target="notifications"
                 onClick={() => {
                   window.dispatchEvent(new Event('apex:close-topbar-popovers'));
                   setShowCloudPopover(false);
@@ -3209,7 +3212,10 @@ export default function App() {
         onConfirmWithoutBackup={performCleanExit}
         onCancel={handleCancelExit}
       />
+      <FlyToTargetOverlay />
     </div>
     </MotionConfig>
   );
 }
+
+initGlobalOriginAwarenessTracker();
