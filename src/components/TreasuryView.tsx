@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SmoothSlider } from './ui/SmoothSlider';
 import { AnimatedTabPanel } from './ui/AnimatedTabPanel';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
+import { ConnectedStatusStepper, InlineActiveUserHint } from './ui/DesignLawsPrimitives';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -1401,6 +1402,47 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                           </div>
                         </div>
 
+                        {/* Law 16 (Uniform Connectedness): Continuous cheque lifecycle timeline */}
+                        <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
+                          <ConnectedStatusStepper
+                            compact
+                            steps={[
+                              {
+                                id: 'in_box',
+                                label: 'در صندوق',
+                                state: ch.status === 'in_box' ? 'active' : 'done',
+                              },
+                              {
+                                id: 'deposited',
+                                label: ch.direction === 'payable' ? 'در جریان' : 'واگذاری',
+                                state:
+                                  ch.status === 'bounced' || ch.status === 'cancelled'
+                                    ? 'danger'
+                                    : ch.status === 'in_box'
+                                      ? 'pending'
+                                      : ch.status === 'cleared'
+                                        ? 'done'
+                                        : 'active',
+                              },
+                              {
+                                id: 'cleared',
+                                label:
+                                  ch.status === 'bounced'
+                                    ? 'برگشتی'
+                                    : ch.status === 'cancelled'
+                                      ? 'ابطال'
+                                      : 'وصول‌شده',
+                                state:
+                                  ch.status === 'bounced' || ch.status === 'cancelled'
+                                    ? 'danger'
+                                    : ch.status === 'cleared'
+                                      ? 'done'
+                                      : 'pending',
+                              },
+                            ]}
+                          />
+                        </div>
+
                         <div className="pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-end justify-between gap-2">
                           <div>
                             <div className="text-[10.5px] text-slate-500">مبلغ چک</div>
@@ -1513,29 +1555,38 @@ export const TreasuryView: React.FC<TreasuryViewProps> = ({ initialIntent, clear
                 })}
                 {filteredCheques.length === 0 && (
                   <div className="col-span-full">
-                    <EmptyState
-                      icon={Landmark}
-                      title="چکی مطابق جستجو یا فیلتر انتخاب‌شده یافت نشد"
-                      description="می‌توانید فیلترهای وضعیت و سررسید چک‌ها را پاک کنید تا همه چک‌های صیادی نمایش داده شوند."
-                      hasActiveFilters={Boolean(
-                        chequeSearch.trim() ||
-                          dirFilter !== 'all' ||
-                          statusFilter !== 'all' ||
-                          maturityBucket !== 'all' ||
-                          onlyNeedsActionCheques ||
-                          minChequeAmount > 0
-                      )}
-                      onResetFilters={() => {
-                        setChequeSearch('');
-                        setDirFilter('all');
-                        setStatusFilter('all');
-                        setMaturityBucket('all');
-                        setOnlyNeedsActionCheques(false);
-                        setMinChequeAmount(0);
-                        setActiveChequeViewId('ch-all');
-                      }}
-                      compact
-                    />
+                    {Boolean(
+                      chequeSearch.trim() ||
+                        dirFilter !== 'all' ||
+                        statusFilter !== 'all' ||
+                        maturityBucket !== 'all' ||
+                        onlyNeedsActionCheques ||
+                        minChequeAmount > 0
+                    ) ? (
+                      <EmptyState
+                        icon={Landmark}
+                        title="چکی مطابق جستجو یا فیلتر انتخاب‌شده یافت نشد"
+                        description="می‌توانید فیلترهای وضعیت و سررسید چک‌ها را پاک کنید تا همه چک‌های صیادی نمایش داده شوند."
+                        hasActiveFilters
+                        onResetFilters={() => {
+                          setChequeSearch('');
+                          setDirFilter('all');
+                          setStatusFilter('all');
+                          setMaturityBucket('all');
+                          setOnlyNeedsActionCheques(false);
+                          setMinChequeAmount(0);
+                          setActiveChequeViewId('ch-all');
+                        }}
+                        compact
+                      />
+                    ) : (
+                      <InlineActiveUserHint
+                        emptyTitle="هنوز چک صیادی در این لیست ثبت نشده است"
+                        hintText="برای ثبت سریع چک دریافتی یا پرداختی کلیک کنید"
+                        actionLabel="ثبت چک صیادی جدید"
+                        onAction={() => setShowBatchChequeModal(true)}
+                      />
+                    )}
                   </div>
                 )}
               </div>

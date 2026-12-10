@@ -63,6 +63,12 @@ import { DashboardView } from './components/DashboardView';
 import { MeshInitialSetupModal } from './components/MeshInitialSetupModal';
 import { HeaderMeshStatusWidget } from './components/HeaderMeshStatusWidget';
 import { SyncConflictResolutionModal } from './components/SyncConflictResolutionModal';
+import { SessionLockModal } from './components/SessionLockModal';
+import {
+  hasConfiguredSessionPin,
+  loadSessionLockConfig,
+  SESSION_LOCK_CONFIG_EVENT,
+} from './lib/sessionLock';
 import { OfflineIndicator, PwaInstallPromptBanner, PwaUpdateBanner } from './components/PWAInstallButton';
 import { TableDensityToggle } from './components/TableDensityToggle';
 import { WorkspaceTabsBar } from './components/WorkspaceTabsBar';
@@ -533,16 +539,14 @@ export default function App() {
     { module: 'dashboard', subKey: null, label: 'داشبورد اجرایی و نمای کل' },
   ]);
   const toggleSidebarCollapsed = useCallback(() => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('apex_sidebar_collapsed_v1', String(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    try {
+      window.localStorage.setItem('apex_sidebar_collapsed_v1', String(next));
+    } catch {
+      // ignore
+    }
+  }, [sidebarCollapsed]);
   const handleToggleSidebarMode = useCallback(() => {
     if (isOverlaySidebarViewport) {
       setMobileMenuOpen((prev) => !prev);
@@ -553,21 +557,19 @@ export default function App() {
   const isSideRailCollapsed = isOverlaySidebarViewport || sidebarCollapsed;
   const isSidebarMenuExpanded = isOverlaySidebarViewport ? mobileMenuOpen : !sidebarCollapsed;
   const toggleZenTableMode = useCallback(() => {
-    setZenTableMode((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('holoo_zen_table_mode_v1', String(next));
-      } catch {
-        // ignore
-      }
-      showToast(
-        next
-          ? 'حالت تمام‌عرض جداول فعال شد (Alt+F برای بازگشت به نمای استاندارد).'
-          : 'نوار کناری و عرض استاندارد صفحه بازیابی شد.'
-      );
-      return next;
-    });
-  }, [showToast]);
+    const next = !zenTableMode;
+    setZenTableMode(next);
+    try {
+      window.localStorage.setItem('holoo_zen_table_mode_v1', String(next));
+    } catch {
+      // ignore
+    }
+    showToast(
+      next
+        ? 'حالت تمام‌عرض جداول فعال شد (Alt+F برای بازگشت به نمای استاندارد).'
+        : 'نوار کناری و عرض استاندارد صفحه بازیابی شد.'
+    );
+  }, [zenTableMode, showToast]);
   const [hoveredSlimTip, setHoveredSlimTip] = useState<{
     item: SidebarNavItem;
     badge: number;
@@ -726,20 +728,19 @@ export default function App() {
   );
 
   const cycleThemeMode = useCallback(() => {
+    const next: 'dark' | 'light' | 'paper' =
+      themeMode === 'dark' ? 'light' : themeMode === 'light' ? 'paper' : 'dark';
     runThemeTransition(() => {
-      setThemeMode((prev) => {
-        const next = prev === 'dark' ? 'light' : prev === 'light' ? 'paper' : 'dark';
-        showToast(
-          next === 'paper'
-            ? 'پوسته «کاغذ حسابداری» (مناسب کار طولانی) فعال شد.'
-            : next === 'light'
-              ? 'پوسته روشن فعال شد.'
-              : 'پوسته تاریک فعال شد.'
-        );
-        return next;
-      });
+      setThemeMode(next);
     });
-  }, [showToast, runThemeTransition]);
+    showToast(
+      next === 'paper'
+        ? 'پوسته «کاغذ حسابداری» (مناسب کار طولانی) فعال شد.'
+        : next === 'light'
+          ? 'پوسته روشن فعال شد.'
+          : 'پوسته تاریک فعال شد.'
+    );
+  }, [themeMode, showToast, runThemeTransition]);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showActionPalette, setShowActionPalette] = useState(false);
@@ -756,8 +757,40 @@ export default function App() {
   const [showQuickCreateMenu, setShowQuickCreateMenu] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [showCloudPopover, setShowCloudPopover] = useState(false);
+  const [sessionLocked, setSessionLocked] = useState(false);
+  const [sessionLockReason, setSessionLockReason] = useState<'idle' | 'manual'>('idle');
+  const [sessionLockConfig, setSessionLockConfig] = useState(() => loadSessionLockConfig());
   const [avatarError, setAvatarError] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const syncLockConfig = () => setSessionLockConfig(loadSessionLockConfig());
+    window.addEventListener(SESSION_LOCK_CONFIG_EVENT, syncLockConfig);
+    return () => window.removeEventListener(SESSION_LOCK_CONFIG_EVENT, syncLockConfig);
+  }, []);
+
+  useEffect(() => {
+    if (sessionLocked) return;
+    if (sessionLockConfig.idleMinutes <= 0 || !hasConfiguredSessionPin(sessionLockConfig)) return;
+    const timeoutMs = sessionLockConfig.idleMinutes * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      setSessionLockReason('idle');
+      setSessionLocked(true);
+    }, timeoutMs);
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setSessionLockReason('idle');
+        setSessionLocked(true);
+      }, timeoutMs);
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [sessionLocked, sessionLockConfig]);
 
   const handleAvatarFileChange = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -990,6 +1023,13 @@ export default function App() {
       if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key.toLowerCase() === 'f' || e.key === 'ب')) {
         e.preventDefault();
         toggleZenTableMode();
+        return;
+      }
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key.toLowerCase() === 'l' || e.key === 'م')) {
+        e.preventDefault();
+        setSessionLockReason('manual');
+        setSessionLocked(true);
         return;
       }
 
@@ -1567,16 +1607,25 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* Ultra-Clean Minimal User Profile Footer (mirrors video frames 00:00 & 00:20–00:24) */}
-        <div className="relative z-10 border-t border-[#E2EAF7] dark:border-[#1A2748]/90 bg-[#EFF4FD]/75 dark:bg-[#070C1C]/90 shrink-0 p-2.5">
+        {/* Law 7 (Serial Position Effect): Anchor primary CTA at the bottom end of navigation */}
+        <div className="relative z-10 border-t border-slate-200/90 dark:border-slate-800/90 bg-slate-50/85 dark:bg-[#0B1120]/95 shrink-0 p-2.5 space-y-2">
           {isSideRailCollapsed ? (
-            <div className="flex justify-center py-0.5">
+            <div className="flex flex-col items-center gap-2 py-0.5">
+              <button
+                type="button"
+                onClick={() => navigate('invoices', 'new-sale', 'inv-sale')}
+                title="ثبت سریع فاکتور فروش (F2)"
+                aria-label="ثبت سریع فاکتور فروش"
+                className="apex-law-von-restorff w-9 h-9 rounded-xl inline-flex items-center justify-center cursor-pointer shrink-0 active:scale-95"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={() => navigate('settings', 'rbac', 'tool-rbac')}
                 title={`${activeOperator.fullName} — پروفایل و تنظیمات`}
                 aria-label="پروفایل کاربر"
-                className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#3B66F5]/30 hover:ring-[#3B66F5] transition-all cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#2563EB]/30 hover:ring-[#2563EB] transition-all cursor-pointer shrink-0"
               >
                 {profile.profilePhotoData && !avatarError ? (
                   <img
@@ -1592,50 +1641,65 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="w-full h-full bg-[#3B66F5] text-white flex items-center justify-center text-xs font-bold">
+                  <span className="w-full h-full bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold">
                     {activeOperator.fullName.slice(0, 1)}
                   </span>
                 )}
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => navigate('settings', 'rbac', 'tool-rbac')}
-              className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/[0.05] transition-colors text-right cursor-pointer"
-            >
-              <span className="block w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#3B66F5]/25 shrink-0">
-                {profile.profilePhotoData && !avatarError ? (
-                  <img
-                    src={profile.profilePhotoData}
-                    alt={activeOperator.fullName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : !avatarError ? (
-                  <img
-                    src={financeDirectorAvatar}
-                    alt={activeOperator.fullName}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="w-full h-full bg-[#3B66F5] text-white flex items-center justify-center text-xs font-bold">
-                    {activeOperator.fullName.slice(0, 1)}
-                  </span>
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[#0F172A] dark:text-white truncate leading-tight">
-                  {activeOperator.fullName}
+            <>
+              <button
+                type="button"
+                onClick={() => navigate('invoices', 'new-sale', 'inv-sale')}
+                className="apex-law-von-restorff w-full min-h-[42px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-white cursor-pointer active:scale-[0.985]"
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Plus className="w-4 h-4 shrink-0" />
+                  <span className="truncate">ثبت سریع فاکتور</span>
+                </span>
+                <span className="font-code text-[10px] px-1.5 py-0.5 rounded bg-white/20 text-white shrink-0">
+                  F2
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('settings', 'rbac', 'tool-rbac')}
+                className="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/[0.05] transition-colors text-right cursor-pointer"
+              >
+                <span className="block w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#2563EB]/25 shrink-0">
+                  {profile.profilePhotoData && !avatarError ? (
+                    <img
+                      src={profile.profilePhotoData}
+                      alt={activeOperator.fullName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : !avatarError ? (
+                    <img
+                      src={financeDirectorAvatar}
+                      alt={activeOperator.fullName}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="w-full h-full bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold">
+                      {activeOperator.fullName.slice(0, 1)}
+                    </span>
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-[#0F172A] dark:text-white truncate leading-tight">
+                    {activeOperator.fullName}
+                  </div>
+                  <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {RBAC_ROLE_LABELS[activeOperator.role].split('(')[0].trim()}
+                    {localMesh.connectedPeerCount > 0
+                      ? ` · ${toPersianDigits(localMesh.connectedPeerCount)} همگام`
+                      : ''}
+                  </div>
                 </div>
-                <div className="text-[10.5px] text-slate-500 dark:text-[#667AA3] truncate mt-0.5">
-                  {RBAC_ROLE_LABELS[activeOperator.role].split('(')[0].trim()}
-                  {localMesh.connectedPeerCount > 0
-                    ? ` · ${toPersianDigits(localMesh.connectedPeerCount)} همگام`
-                    : ''}
-                </div>
-              </div>
-            </button>
+              </button>
+            </>
           )}
         </div>
       </aside>
@@ -1685,7 +1749,19 @@ export default function App() {
           <nav className="apex-mobile-drawer-scroll flex-1 min-h-0 overflow-y-auto p-2.5">
             {renderMobileDrawerNav()}
           </nav>
-          <div className="p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] border-t border-[#E2EAF7] dark:border-[#1A2748] bg-[#EFF4FD]/90 dark:bg-[#070C1C]/95 space-y-2 shrink-0">
+          <div className="p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] border-t border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-[#0B1120]/95 space-y-2 shrink-0">
+            <button
+              type="button"
+              tabIndex={mobileMenuOpen ? undefined : -1}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate('invoices', 'new-sale', 'inv-sale');
+              }}
+              className="apex-law-von-restorff w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-white active:scale-[0.985] cursor-pointer touch-manipulation"
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>ثبت سریع فاکتور جدید</span>
+            </button>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -3168,6 +3244,16 @@ export default function App() {
         )}
       </Suspense>
       <MeshInitialSetupModal localMesh={localMesh} />
+      <SessionLockModal
+        open={sessionLocked}
+        reason={sessionLockReason}
+        onUnlock={(info) => {
+          setSessionLocked(false);
+          if (info?.switchedOperatorName) {
+            showToast(`کاربر فعال به «${info.switchedOperatorName}» تغییر یافت.`);
+          }
+        }}
+      />
       <SyncConflictResolutionModal
         conflict={localMesh.pendingMeshConflict}
         pendingOutboxCount={localMesh.pendingOutboxCount}

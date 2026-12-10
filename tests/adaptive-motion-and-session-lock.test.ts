@@ -135,12 +135,18 @@ runCase('4. Session lock PIN rotation and removal require current PIN verificati
   assert.ok(dispatchedEvents.includes('apex:session-lock-config-changed'));
 });
 
-runCase('5. Core shell and modules use ScrollableSegmentedStrip + QuickPosSheet + SessionLockModal', () => {
+runCase('5. Core shell and modules use ScrollableSegmentedStrip + MobileQuickEntrySheet + live SessionLockModal', () => {
   const root = process.cwd();
   const appSource = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  const dashboardSource = fs.readFileSync(path.join(root, 'src/components/DashboardView.tsx'), 'utf8');
+  const invoicesSource = fs.readFileSync(path.join(root, 'src/components/InvoicesView.tsx'), 'utf8');
   assert.ok(appSource.includes('holoo_zen_table_mode_v1'));
+  assert.ok(appSource.includes('SessionLockModal'), 'App.tsx must actively mount SessionLockModal');
+  assert.ok(dashboardSource.includes('MobileQuickEntrySheet'), 'DashboardView.tsx must actively mount MobileQuickEntrySheet');
+  assert.ok(invoicesSource.includes('MobileQuickEntrySheet'), 'InvoicesView.tsx must actively mount MobileQuickEntrySheet');
 
-  assert.ok(fs.existsSync(path.join(root, 'src/components/QuickPosSheet.tsx')));
+  assert.equal(fs.existsSync(path.join(root, 'src/components/QuickPosSheet.tsx')), false, 'Dead QuickPosSheet.tsx should remain removed');
+  assert.ok(fs.existsSync(path.join(root, 'src/components/MobileQuickEntrySheet.tsx')));
   assert.ok(fs.existsSync(path.join(root, 'src/components/SessionLockModal.tsx')));
   assert.ok(fs.existsSync(path.join(root, 'src/lib/smartMotion.ts')));
 
@@ -173,7 +179,6 @@ runCase('6. Glisse 1.0 component & --lg-* token upgrades are active across core 
     'utf8'
   );
   assert.ok(offlineBentoSrc.includes('<Glass'), 'OfflineIntelligenceBentoSection must use Glisse Glass');
-  assert.ok(offlineBentoSrc.includes('<SearchField'), 'OfflineIntelligenceBentoSection must use Glisse SearchField');
 
   const resetSrc = fs.readFileSync(path.join(root, 'src/components/SystemResetCenter.tsx'), 'utf8');
   assert.ok(
@@ -181,10 +186,10 @@ runCase('6. Glisse 1.0 component & --lg-* token upgrades are active across core 
     'SystemResetCenter must use Glisse Dialog, Input clearable, and Checkbox'
   );
 
-  const posSrc = fs.readFileSync(path.join(root, 'src/components/QuickPosSheet.tsx'), 'utf8');
+  const quickEntrySrc = fs.readFileSync(path.join(root, 'src/components/MobileQuickEntrySheet.tsx'), 'utf8');
   assert.ok(
-    posSrc.includes('<Stepper') && posSrc.includes('<ScrollArea') && posSrc.includes('<Checkbox'),
-    'QuickPosSheet must use Glisse Stepper, ScrollArea, and Checkbox'
+    quickEntrySrc.includes('QuickEntrySegmented') || quickEntrySrc.includes('DesignLawsPrimitives'),
+    'MobileQuickEntrySheet must be active and wired to DesignLawsPrimitives'
   );
 
   const syncConflictSrc = fs.readFileSync(

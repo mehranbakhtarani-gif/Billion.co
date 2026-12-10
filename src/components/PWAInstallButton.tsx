@@ -208,6 +208,7 @@ export const PwaUpdateBanner: React.FC<{
   onCreatePreUpdateBackup?: () => Promise<boolean> | boolean;
 }> = ({ onCreatePreUpdateBackup }) => {
   const [needRefresh, setNeedRefresh] = React.useState(false);
+  const prevNeedRefreshRef = React.useRef(false);
   const [applying, setApplying] = React.useState(false);
   const [dismissed, setDismissed] = React.useState(false);
   const [updateError, setUpdateError] = React.useState<string | null>(null);
@@ -217,12 +218,11 @@ export const PwaUpdateBanner: React.FC<{
     let unsub: (() => void) | undefined;
     void import('../lib/offlineStatus').then(({ subscribeOfflineSwState }) => {
       unsub = subscribeOfflineSwState((st) => {
-        setNeedRefresh((prev) => {
-          if (st.needRefresh && !prev) {
-            setDismissed(false);
-          }
-          return st.needRefresh;
-        });
+        if (st.needRefresh && !prevNeedRefreshRef.current) {
+          setDismissed(false);
+        }
+        prevNeedRefreshRef.current = st.needRefresh;
+        setNeedRefresh(st.needRefresh);
       });
     });
     return () => {

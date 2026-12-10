@@ -88,15 +88,13 @@ export const MonthEndCloseModal: React.FC<MonthEndCloseModalProps> = ({
   }, [open, onClose]);
 
   const toggleManualStep = (stepId: string) => {
-    setManualChecked((prev) => {
-      const next = { ...prev, [stepId]: !prev[stepId] };
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    const next = { ...manualChecked, [stepId]: !manualChecked[stepId] };
+    setManualChecked(next);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
   };
 
   const checkpoints = useMemo<CloseCheckpoint[]>(() => {

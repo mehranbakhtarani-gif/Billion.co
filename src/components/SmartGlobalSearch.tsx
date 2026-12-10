@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   BookOpen,
+  Clock,
   Coins,
   Command,
   Compass,
@@ -43,6 +44,47 @@ const springCurve = {
   damping: 34,
   mass: 0.8,
 };
+
+/** Law 12: Recognition over Recall — Persistent recent search queries & quick picks */
+const RECENT_SEARCHES_KEY = 'apex_recent_searches_v1';
+const DEFAULT_RECENT_SEARCHES: Array<{ label: string; query: string }> = [
+  { label: 'فاکتور فروش جدید', query: 'فاکتور فروش' },
+  { label: 'تراز آزمایشی و سود و زیان', query: 'تراز آزمایشی' },
+  { label: 'چک‌های صیادی در جریان', query: 'چک صیادی' },
+];
+
+function loadRecentSearches(): Array<{ label: string; query: string }> {
+  if (typeof window === 'undefined') return DEFAULT_RECENT_SEARCHES;
+  try {
+    const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+    if (!raw) return DEFAULT_RECENT_SEARCHES;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed
+        .filter((x) => x && typeof x.label === 'string' && typeof x.query === 'string')
+        .slice(0, 6);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_RECENT_SEARCHES;
+}
+
+function saveRecentSearch(label: string, query: string): Array<{ label: string; query: string }> {
+  const cleanLabel = label.trim();
+  const cleanQuery = query.trim() || cleanLabel;
+  if (!cleanLabel) return loadRecentSearches();
+  const current = loadRecentSearches().filter(
+    (entry) => entry.label !== cleanLabel && entry.query !== cleanQuery
+  );
+  const next = [{ label: cleanLabel, query: cleanQuery }, ...current].slice(0, 6);
+  try {
+    window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+  return next;
+}
 
 const CATEGORY_TABS: { id: SmartSearchCategory; label: string }[] = [
   { id: 'all', label: 'همه' },
@@ -137,6 +179,9 @@ export const SmartGlobalSearchModal: React.FC<{
   const debouncedQuery = useDebouncedValue(query, 70);
   const [category, setCategory] = useState<SmartSearchCategory>('all');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [recentSearches, setRecentSearches] = useState<Array<{ label: string; query: string }>>(
+    () => loadRecentSearches()
+  );
   const totalMenuCount = useMemo(() => getIndexedHolooMenus().length, []);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -158,6 +203,7 @@ export const SmartGlobalSearchModal: React.FC<{
     }
     setActiveIndex(0);
     setCategory('all');
+    setRecentSearches(loadRecentSearches());
     const timer = window.setTimeout(() => {
       inputRef.current?.focus();
     }, 30);
@@ -186,6 +232,7 @@ export const SmartGlobalSearchModal: React.FC<{
 
   const handleSelectItem = (item: SmartSearchResultItem) => {
     speech.stopListening();
+    setRecentSearches(saveRecentSearch(item.title, query.trim() || item.title));
     onNavigate(item.module, item.intent, item.subKey);
     onClose();
     setQuery('');
@@ -411,6 +458,44 @@ export const SmartGlobalSearchModal: React.FC<{
                       <span className="font-code text-[10px] text-slate-500 dark:text-slate-400">Alt+D</span>
                     </button>
                   </div>
+                  {/* Law 12: Recognition over Recall — Instant Recent Picks */}
+                  {recentSearches.length > 0 && (
+                    <div className="pt-1 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span>جستجوها و مراجعات اخیر</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRecentSearches([]);
+                            try {
+                              window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify([]));
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                          className="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        >
+                          پاک‌سازی
+                        </button>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        {recentSearches.slice(0, 4).map((recent) => (
+                          <button
+                            key={recent.label}
+                            type="button"
+                            onClick={() => setQuery(recent.query)}
+                            className="w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-right flex items-center justify-between gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                          >
+                            <span className="inline-flex items-center gap-2 min-w-0 truncate">
+                              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span className="truncate">{recent.label}</span>
+                            </span>
+                            <ArrowLeft className="w-3 h-3 text-slate-400 shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
                     <span>
                       {category === 'menu'
@@ -550,6 +635,9 @@ export const SmartDashboardSearchBox: React.FC<{
   const debouncedValue = useDebouncedValue(value, 70);
   const [isFocused, setIsFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [recentSearches, setRecentSearches] = useState<Array<{ label: string; query: string }>>(
+    () => loadRecentSearches()
+  );
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const response = useMemo(
@@ -557,7 +645,8 @@ export const SmartDashboardSearchBox: React.FC<{
     [debouncedValue, dataset]
   );
 
-  const showDropdown = isFocused && value.trim().length > 0;
+  const showRecentMode = isFocused && value.trim().length === 0 && recentSearches.length > 0;
+  const showDropdown = isFocused && (value.trim().length > 0 || showRecentMode);
   const results = response.results;
   const safeActiveIndex = results.length > 0 ? Math.min(activeIndex, results.length - 1) : 0;
 
@@ -567,6 +656,7 @@ export const SmartDashboardSearchBox: React.FC<{
 
   useEffect(() => {
     if (!isFocused) return;
+    setRecentSearches(loadRecentSearches());
     const onPointerDown = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsFocused(false);
@@ -577,6 +667,7 @@ export const SmartDashboardSearchBox: React.FC<{
   }, [isFocused]);
 
   const handleSelect = (item: SmartSearchResultItem) => {
+    setRecentSearches(saveRecentSearch(item.title, value.trim() || item.title));
     setIsFocused(false);
     onNavigate(item.module, item.intent, item.subKey);
   };
@@ -657,14 +748,36 @@ export const SmartDashboardSearchBox: React.FC<{
           >
             <div className="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
               <span>
-                {results.length > 0
-                  ? `${toPersianDigits(response.counts.all)} نتیجه هوشمند (${toPersianDigits(response.counts.menu)} منو)`
-                  : 'نتیجه‌ای یافت نشد'}
+                {showRecentMode
+                  ? 'جستجوهای اخیر (انتخاب سریع)'
+                  : results.length > 0
+                    ? `${toPersianDigits(response.counts.all)} نتیجه هوشمند (${toPersianDigits(response.counts.menu)} منو)`
+                    : 'نتیجه‌ای یافت نشد'}
               </span>
-              <span className="font-code">Enter برای ورود</span>
+              <span className="font-code">{showRecentMode ? 'اخیر' : 'Enter برای ورود'}</span>
             </div>
 
-            {results.length === 0 ? (
+            {showRecentMode ? (
+              <div className="py-1.5 divide-y divide-slate-100 dark:divide-slate-800/80">
+                {recentSearches.slice(0, 5).map((recent) => (
+                  <button
+                    key={recent.label}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      onChange(recent.query);
+                    }}
+                    className="w-full min-h-[42px] px-3.5 py-2 flex items-center justify-between gap-2.5 text-right hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
+                      <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="truncate">{recent.label}</span>
+                    </span>
+                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  </button>
+                ))}
+              </div>
+            ) : results.length === 0 ? (
               <div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                 منو، سند یا حسابی مطابق با «{value.trim()}» پیدا نشد.
               </div>

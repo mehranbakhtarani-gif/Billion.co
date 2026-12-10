@@ -33,6 +33,11 @@ import { AnimatedMetricValue } from './ui/AnimatedMetricValue';
 import { MoneyInput } from './ui/MoneyInput';
 import { SearchableSelectModal } from './ui/SearchableSelectModal';
 import { MorphActionButton } from './ui/UxPhysicsPrimitives';
+import {
+  PeakEndCompletionCard,
+  ProgressiveDisclosurePanel,
+  TeslerAutoDefaultsStrip,
+} from './ui/DesignLawsPrimitives';
 
 interface MobileQuickEntrySheetProps {
   isOpen: boolean;
@@ -77,6 +82,13 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
   const [isPartyModalOpen, setIsPartyModalOpen] = useState(false);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  // Law 20 (Peak-End Rule): Hold the completion summary to render the celebratory completion card
+  const [completedSummary, setCompletedSummary] = useState<{
+    title: string;
+    amountIrr: number;
+    counterpartyLabel: string;
+    referenceText: string;
+  } | null>(null);
 
   const activeParty = useMemo(
     () => parties.find((p) => p.id === selectedPartyId) || parties[0] || null,
@@ -115,7 +127,10 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
   const grandTotal = addIrr(subtotal, vatAmount);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCompletedSummary(null);
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isPartyModalOpen && !isProductModalOpen && !isAccountModalOpen) {
         e.preventDefault();
@@ -173,7 +188,12 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
           },
         ],
       });
-      window.setTimeout(() => onClose(), 520);
+      setCompletedSummary({
+        title: 'فاکتور فروش و سند حسابداری با موفقیت ثبت شد',
+        amountIrr: grandTotal,
+        counterpartyLabel: `به نام ${activeParty.name}`,
+        referenceText: `شماره فاکتور: ${toPersianDigits(nextNum)} · تاریخ: ${toPersianDigits(getTodayShamsi())}`,
+      });
     } catch {
       return false;
     } finally {
@@ -191,21 +211,34 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
       return;
     }
     const targetAccCode = treasuryAccountCode || liquidAccounts[0]?.code || '10201';
+    const savedAmount = treasuryAmount;
+    const savedDirection = treasuryDirection;
     setSubmitting(true);
     try {
       await recordQuickTreasury({
-        direction: treasuryDirection,
+        direction: savedDirection,
         accountCode: targetAccCode,
         partyId: activeParty.id,
-        amount: treasuryAmount,
+        amount: savedAmount,
         date: getTodayShamsi(),
         description:
           treasuryNote.trim() ||
-          `${treasuryDirection === 'receipt' ? 'دریافت سریع موبایلی از' : 'پرداخت سریع موبایلی به'} ${activeParty.name}`,
+          `${savedDirection === 'receipt' ? 'دریافت سریع موبایلی از' : 'پرداخت سریع موبایلی به'} ${activeParty.name}`,
       });
       setTreasuryAmount(0);
       setTreasuryNote('');
-      window.setTimeout(() => onClose(), 520);
+      setCompletedSummary({
+        title:
+          savedDirection === 'receipt'
+            ? 'دریافت وجه با موفقیت ثبت شد'
+            : 'پرداخت وجه با موفقیت ثبت شد',
+        amountIrr: savedAmount,
+        counterpartyLabel:
+          savedDirection === 'receipt'
+            ? `دریافت از ${activeParty.name}`
+            : `پرداخت به ${activeParty.name}`,
+        referenceText: `حساب معین: ${toPersianDigits(targetAccCode)} · تاریخ: ${toPersianDigits(getTodayShamsi())}`,
+      });
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'خطا در ثبت تراکنش خزانه.', 'error');
       return false;
@@ -278,6 +311,23 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
           </button>
         </div>
 
+        {completedSummary ? (
+          <div className="p-4 overflow-y-auto">
+            <PeakEndCompletionCard
+              title={completedSummary.title}
+              amountIrr={completedSummary.amountIrr}
+              unit={unit}
+              counterpartyLabel={completedSummary.counterpartyLabel}
+              referenceText={completedSummary.referenceText}
+              onDone={() => {
+                setCompletedSummary(null);
+                onClose();
+              }}
+              onCreateAnother={() => setCompletedSummary(null)}
+            />
+          </div>
+        ) : (
+          <>
         {/* Mode Switcher with Principle 4: Shared Element Transition layoutId */}
         <div className="px-4 pt-3">
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
@@ -286,7 +336,7 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
               onClick={() => setMode('sale_invoice')}
               className={`relative z-10 min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 mode === 'sale_invoice'
-                  ? 'text-indigo-700 dark:text-indigo-300'
+                  ? 'text-[#2563EB] dark:text-blue-400'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -322,14 +372,29 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
           </div>
         </div>
 
-        {/* Body Steps */}
-        <div className="p-4 space-y-3.5 overflow-y-auto text-xs">
-          {/* Step 1: Party */}
-          <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2">
+        {/* Body Steps (Law 2: Law of Proximity — clear grouped regions with breathing space) */}
+        <div className="p-4 space-y-4 overflow-y-auto text-xs">
+          {/* Law 5: Tesler's Law — Auto-detected defaults shown calmly with emerald checkmarks */}
+          <TeslerAutoDefaultsStrip
+            items={[
+              { label: 'تاریخ شمسی', value: toPersianDigits(getTodayShamsi()) },
+              { label: 'واحد نمایش', value: unit === 'IRT' ? 'تومان' : 'ریال' },
+              {
+                label: mode === 'sale_invoice' ? 'انبار پیش‌فرض' : 'حساب خزانه',
+                value:
+                  mode === 'sale_invoice'
+                    ? activeProduct?.warehouse || 'انبار مرکزی'
+                    : liquidAccounts.find((a) => a.code === treasuryAccountCode)?.title || 'بانک مرکزی',
+              },
+            ]}
+          />
+
+          {/* Group 1 (Law of Proximity): Counterparty + Law 15 Parkinson One-Tap Frequent Parties */}
+          <div className="apex-law-common-region p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
-                <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>گام ۱: انتخاب طرف‌حساب</span>
+              <span className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                <UserCheck className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
+                <span>گام ۱: طرف‌حساب</span>
               </span>
               {activeParty && (
                 <span className="text-[10.5px] font-code text-slate-500">
@@ -340,11 +405,37 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
             <button
               type="button"
               onClick={() => setIsPartyModalOpen(true)}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 transition-colors cursor-pointer"
+              className="w-full min-h-[42px] flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:border-[#2563EB] transition-colors cursor-pointer"
             >
-              <span>{activeParty ? `${activeParty.name} (${activeParty.partyType === 'customer' ? 'مشتری' : activeParty.partyType === 'vendor' ? 'تأمین‌کننده' : 'دوطرفه'})` : 'انتخاب طرف‌حساب...'}</span>
-              <span className="text-[10px] text-teal-600 font-bold">تغییر</span>
+              <span className="truncate">
+                {activeParty
+                  ? `${activeParty.name} (${activeParty.partyType === 'customer' ? 'مشتری' : activeParty.partyType === 'vendor' ? 'تأمین‌کننده' : 'دوطرفه'})`
+                  : 'انتخاب طرف‌حساب...'}
+              </span>
+              <span className="text-[11px] text-[#2563EB] dark:text-blue-400 font-bold shrink-0">تغییر</span>
             </button>
+
+            {parties.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {parties.slice(0, 3).map((p) => {
+                  const selected = activeParty?.id === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setSelectedPartyId(p.id)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-blue-50 dark:bg-blue-950/60 border-[#2563EB] text-[#1D4ED8] dark:text-blue-300'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-300'
+                      }`}
+                    >
+                      {p.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <SearchableSelectModal
               open={isPartyModalOpen}
@@ -363,11 +454,11 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
 
           {mode === 'sale_invoice' ? (
             <>
-              {/* Step 2: Product & Quantity */}
-              <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2.5">
+              {/* Group 2: Product & Quantity + Parkinson Quick Qty Chips */}
+              <div className="apex-law-common-region p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
-                    <Package className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                    <Package className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
                     <span>گام ۲: کالا و مقدار فروش</span>
                   </span>
                   {activeProduct && (
@@ -379,10 +470,14 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsProductModalOpen(true)}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="w-full min-h-[42px] flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:border-[#2563EB] transition-colors cursor-pointer"
                 >
-                  <span>{activeProduct ? `${activeProduct.name} — فی: ${formatMoney(activeProduct.sellPrice, unit)}` : 'انتخاب کالا...'}</span>
-                  <span className="text-[10px] text-teal-600 font-bold">تغییر</span>
+                  <span className="truncate">
+                    {activeProduct
+                      ? `${activeProduct.name} — فی: ${formatMoney(activeProduct.sellPrice, unit)}`
+                      : 'انتخاب کالا...'}
+                  </span>
+                  <span className="text-[11px] text-[#2563EB] dark:text-blue-400 font-bold shrink-0">تغییر</span>
                 </button>
 
                 <SearchableSelectModal
@@ -414,7 +509,7 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                       dir="ltr"
                       value={quantityKg}
                       onChange={(e) => setQuantityKg(normalizeDigitsToAscii(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-code font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-code font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
                     />
                   </div>
                   <div>
@@ -429,36 +524,94 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                     />
                   </div>
                 </div>
-              </div>
 
-              {/* Step 3: Settlement */}
-              <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2.5">
-                <div className="font-bold text-slate-800 dark:text-slate-100">
-                  گام ۳: نحوه تسویه فاکتور
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[
-                    { id: 'credit' as const, label: 'نسیه (حساب مشتری)' },
-                    { id: 'bank' as const, label: 'واریز بانکی / پوز' },
-                    { id: 'cash' as const, label: 'نقدی صندوق' },
-                  ].map((opt) => (
+                {/* Law 15: Parkinson's Law — One-tap quick quantity presets */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10.5px] text-slate-500">مقدار سریع:</span>
+                  {['10', '50', '100', '250'].map((preset) => (
                     <button
-                      key={opt.id}
+                      key={preset}
                       type="button"
-                      onClick={() => setSettlementType(opt.id)}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
-                        settlementType === opt.id
-                          ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                          : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                      onClick={() => setQuantityKg(preset)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition-colors cursor-pointer ${
+                        quantityKg === preset
+                          ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
                       }`}
                     >
-                      {opt.label}
+                      {toPersianDigits(preset)}
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Group 3: Law 19 (Default Effect) — Highlighted pre-selected default settlement option */}
+              <div className="apex-law-common-region p-3.5 space-y-2.5">
+                <div className="font-bold text-slate-900 dark:text-white">
+                  گام ۳: نحوه تسویه فاکتور
+                </div>
+                <div className="space-y-2">
+                  {[
+                    {
+                      id: 'credit' as const,
+                      label: 'نسیه (حساب مشتری)',
+                      hint: 'پیش‌فرض · ثبت خودکار در دفتر معین مشتری',
+                      isDefault: true,
+                    },
+                    {
+                      id: 'bank' as const,
+                      label: 'واریز بانکی / کارتخوان',
+                      hint: 'تسویه آنی به حساب بانکی',
+                      isDefault: false,
+                    },
+                    {
+                      id: 'cash' as const,
+                      label: 'نقدی صندوق',
+                      hint: 'واریز مستقیم به صندوق نقدی',
+                      isDefault: false,
+                    },
+                  ].map((opt) => {
+                    const active = settlementType === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSettlementType(opt.id)}
+                        className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-right transition-all cursor-pointer ${
+                          active
+                            ? 'bg-blue-50/80 dark:bg-blue-950/40 border-[#2563EB] ring-1 ring-[#2563EB]/30'
+                            : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                              active ? 'border-[#2563EB]' : 'border-slate-300 dark:border-slate-600'
+                            }`}
+                          >
+                            {active && <span className="w-2 h-2 rounded-full bg-[#2563EB]" />}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-xs font-bold text-slate-900 dark:text-white">
+                              {opt.label}
+                            </span>
+                            <span className="block text-[10.5px] text-slate-500 dark:text-slate-400">
+                              {opt.hint}
+                            </span>
+                          </span>
+                        </span>
+                        {opt.isDefault && (
+                          <span className="text-[10px] font-bold text-[#2563EB] dark:text-blue-400 shrink-0">
+                            پیش‌فرض
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-slate-500">جمع کل قابل پرداخت (با مالیات):</span>
-                  <span className="text-sm font-extrabold font-code text-indigo-700 dark:text-indigo-300">
+                  <span className="text-sm font-extrabold font-code tabular-nums text-[#2563EB] dark:text-blue-400">
                     <AnimatedMetricValue value={formatMoney(grandTotal, unit)} />
                   </span>
                 </div>
@@ -466,35 +619,35 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
             </>
           ) : (
             <>
-              {/* Treasury Step 2: Direction & Account & Amount */}
-              <div className="p-3 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2.5">
-                <div className="font-bold text-slate-800 dark:text-slate-100">
+              {/* Treasury Step 2: Direction & Account & Amount + Parkinson Quick Amount Chips */}
+              <div className="apex-law-common-region p-3.5 space-y-2.5">
+                <div className="font-bold text-slate-900 dark:text-white">
                   گام ۲: نوع تراکنش و مبلغ
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setTreasuryDirection('receipt')}
-                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold border cursor-pointer ${
+                    className={`min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold border cursor-pointer ${
                       treasuryDirection === 'receipt'
                         ? 'bg-emerald-600 border-emerald-600 text-white'
                         : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <ArrowDownLeft className="w-3.5 h-3.5" />
-                    <span>دریافت وجه از طرف‌حساب</span>
+                    <span>دریافت وجه</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTreasuryDirection('payment')}
-                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold border cursor-pointer ${
+                    className={`min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold border cursor-pointer ${
                       treasuryDirection === 'payment'
                         ? 'bg-rose-600 border-rose-600 text-white'
                         : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <ArrowUpRight className="w-3.5 h-3.5" />
-                    <span>پرداخت وجه به طرف‌حساب</span>
+                    <span>پرداخت وجه</span>
                   </button>
                 </div>
 
@@ -505,10 +658,12 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsAccountModalOpen(true)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="w-full min-h-[42px] flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-900 dark:text-white hover:border-[#2563EB] transition-colors cursor-pointer"
                   >
-                    <span>{liquidAccounts.find((a) => a.code === treasuryAccountCode)?.title || treasuryAccountCode}</span>
-                    <span className="text-[10px] text-teal-600 font-bold">تغییر</span>
+                    <span className="truncate">
+                      {liquidAccounts.find((a) => a.code === treasuryAccountCode)?.title || treasuryAccountCode}
+                    </span>
+                    <span className="text-[11px] text-[#2563EB] dark:text-blue-400 font-bold shrink-0">تغییر</span>
                   </button>
 
                   <SearchableSelectModal
@@ -539,17 +694,47 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
-                    شرح کوتاه (اختیاری)
-                  </label>
-                  <input
-                    value={treasuryNote}
-                    onChange={(e) => setTreasuryNote(e.target.value)}
-                    placeholder="بابت تسویه فاکتور / علی‌الحساب..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
-                  />
+                {/* Law 15: Parkinson's Law — One-tap quick amount chips */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10.5px] text-slate-500">مبلغ آماده:</span>
+                  {[
+                    { label: '۱ میلیون ت', irr: 10_000_000 },
+                    { label: '۵ میلیون ت', irr: 50_000_000 },
+                    { label: '۱۰ میلیون ت', irr: 100_000_000 },
+                    { label: '۵۰ میلیون ت', irr: 500_000_000 },
+                  ].map((chip) => (
+                    <button
+                      key={chip.irr}
+                      type="button"
+                      onClick={() => setTreasuryAmount(chip.irr)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                        treasuryAmount === chip.irr
+                          ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
                 </div>
+
+                {/* Law 8: Progressive Disclosure — Hide optional notes behind "گزینه‌های بیشتر" */}
+                <ProgressiveDisclosurePanel
+                  label="گزینه‌های بیشتر (افزودن شرح دلخواه سند)"
+                  openLabel="بستن شرح دلخواه"
+                >
+                  <div>
+                    <label className="block text-[11px] text-slate-500 mb-1">
+                      شرح کوتاه (اختیاری)
+                    </label>
+                    <input
+                      value={treasuryNote}
+                      onChange={(e) => setTreasuryNote(e.target.value)}
+                      placeholder="بابت تسویه فاکتور / علی‌الحساب..."
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </ProgressiveDisclosurePanel>
               </div>
             </>
           )}
@@ -596,6 +781,8 @@ export const MobileQuickEntrySheet: React.FC<MobileQuickEntrySheetProps> = ({
             }
           />
         </div>
+          </>
+        )}
           </motion.div>
         </motion.div>
       )}

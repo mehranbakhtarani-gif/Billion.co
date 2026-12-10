@@ -43,6 +43,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MobileQuickEntrySheet } from './MobileQuickEntrySheet';
+import { ConnectedStatusStepper, InlineActiveUserHint } from './ui/DesignLawsPrimitives';
 import { useAccounting } from '../context/AccountingContext';
 import { useWorkspaceExtensions } from '../context/WorkspaceExtensionsContext';
 import { Invoice, InvoiceItem, InvoiceType } from '../types/accounting';
@@ -4771,16 +4772,25 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
         {invoiceListViewMode === 'cards' && (
           <div className="apex-autohide-scroll max-h-[640px] overflow-y-auto p-3 sm:p-4">
             {filteredInvoices.length === 0 ? (
-              <EmptyState
-                icon={FileSpreadsheet}
-                title="هیچ فاکتوری مطابق فیلترهای انتخابی یافت نشد"
-                description="فیلترهای جستجو یا وضعیت را پاک کنید یا یک فاکتور فروش جدید صادر نمایید."
-                hasActiveFilters={Boolean(tableQuickFilter || search || onlyNeedsAction || onlyCreditOpen || onlyFx)}
-                onResetFilters={resetAllTableFilters}
-                primaryActionLabel="صدور فاکتور فروش جدید"
-                onPrimaryAction={() => openComposerWithType('sale')}
-                compact
-              />
+              Boolean(tableQuickFilter || search || onlyNeedsAction || onlyCreditOpen || onlyFx) ? (
+                <EmptyState
+                  icon={FileSpreadsheet}
+                  title="هیچ فاکتوری مطابق فیلترهای انتخابی یافت نشد"
+                  description="فیلترهای جستجو یا وضعیت را پاک کنید یا یک فاکتور فروش جدید صادر نمایید."
+                  hasActiveFilters
+                  onResetFilters={resetAllTableFilters}
+                  primaryActionLabel="صدور فاکتور فروش جدید"
+                  onPrimaryAction={() => openComposerWithType('sale')}
+                  compact
+                />
+              ) : (
+                <InlineActiveUserHint
+                  emptyTitle="هنوز فاکتوری در این بخش ثبت نشده است"
+                  hintText="برای صدور اولین فاکتور رسمی اینجا بزنید"
+                  actionLabel="صدور فاکتور فروش جدید"
+                  onAction={() => openComposerWithType('sale')}
+                />
+              )
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 {filteredInvoices.map((inv) => {
@@ -4893,6 +4903,40 @@ export const InvoicesView: React.FC<{ initialIntent?: string; clearIntent?: () =
                             )}
                           </div>
                         </div>
+                      </div>
+
+                      {/* Law 16 (Uniform Connectedness): Continuous connected invoice lifecycle stepper */}
+                      <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/80">
+                        <ConnectedStatusStepper
+                          compact
+                          steps={[
+                            {
+                              id: 'draft',
+                              label: isProforma ? 'پیش‌فاکتور' : 'ثبت اولیه',
+                              state: isCancelled ? 'done' : isProforma ? 'active' : 'done',
+                            },
+                            {
+                              id: 'issued',
+                              label: 'صدور سند',
+                              state: isCancelled
+                                ? 'danger'
+                                : isProforma
+                                  ? 'pending'
+                                  : inv.status === 'settled'
+                                    ? 'done'
+                                    : 'active',
+                            },
+                            {
+                              id: 'settled',
+                              label: isCancelled ? 'ابطال‌شده' : 'تسویه کامل',
+                              state: isCancelled
+                                ? 'danger'
+                                : inv.status === 'settled'
+                                  ? 'done'
+                                  : 'pending',
+                            },
+                          ]}
+                        />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs">
