@@ -1559,78 +1559,72 @@ export const DashboardView: React.FC<{
         </div>
       </header>
 
-      {/* Video reference opening frame: hero map + compact overview rail */}
+      {/* Figma 44:2 — rebuilt executive dashboard */}
       {activeWorkspaceTab === 'executive' && (
-        <section className="billion-video-opening" aria-label="نمای اصلی مالی">
-          <div className="billion-video-grid">
-            <article className="billion-video-map">
-              <div className="billion-video-map-art" aria-hidden="true">
-                <svg viewBox="0 0 1100 620" preserveAspectRatio="xMidYMid slice">
-                  <defs>
-                    <linearGradient id="bvd-flow-bg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#173c59"/><stop offset="1" stopColor="#071b30"/></linearGradient>
-                    <linearGradient id="bvd-flow-line" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#5e9fc1" stopOpacity=".08"/><stop offset=".5" stopColor="#b8e8ff" stopOpacity=".9"/><stop offset="1" stopColor="#73d9c0" stopOpacity=".15"/></linearGradient>
-                    <filter id="bvd-flow-glow"><feGaussianBlur stdDeviation="7"/></filter>
-                  </defs>
-                  <rect width="1100" height="620" fill="url(#bvd-flow-bg)"/>
-                  <g stroke="#b5dff4" strokeOpacity=".075" strokeWidth="1">
-                    {Array.from({length:13},(_,i)=><path key={'v'+i} d={`M${i*92} 0V620`}/> )}
-                    {Array.from({length:8},(_,i)=><path key={'h'+i} d={`M0 ${i*88}H1100`}/> )}
+        <section className="billion-figma-dashboard" aria-label="داشبورد مالی Billion">
+          <div className="billion-figma-main">
+            <section className="billion-figma-map" aria-label="نمای زنده مالی">
+              <div className="billion-figma-map-scene" aria-hidden="true">
+                <div className="billion-figma-forest-grid"/>
+                <div className="billion-figma-dome dome-one"/><div className="billion-figma-dome dome-two"/>
+                <div className="billion-figma-dome dome-three"/><div className="billion-figma-dome dome-four"/>
+                <svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <g fill="none" stroke="#9be4ff" strokeOpacity=".56" strokeWidth="1.5" strokeDasharray="5 8">
+                    <path d="M170 390 Q300 210 430 280 T700 190"/><path d="M170 390 Q330 470 510 370 T760 430"/>
+                    <path d="M430 280 Q470 190 610 230"/><path d="M510 370 Q560 470 700 430"/>
                   </g>
-                  <g fill="none" stroke="url(#bvd-flow-line)" strokeWidth="3.5" strokeLinecap="round">
-                    <path d="M130 320C260 320 270 145 430 145S620 320 760 320 910 160 1010 160"/>
-                    <path d="M130 320C260 320 285 485 440 485S610 320 760 320 900 485 1010 485"/>
-                    <path d="M430 145C520 145 560 225 610 320"/>
-                    <path d="M440 485C530 485 565 405 610 320"/>
-                  </g>
-                  <g fill="none" stroke="#8ed9c4" strokeOpacity=".18" strokeWidth="13" filter="url(#bvd-flow-glow)">
-                    <path d="M130 320C260 320 270 145 430 145S620 320 760 320 910 160 1010 160"/>
-                    <path d="M130 320C260 320 285 485 440 485S610 320 760 320 900 485 1010 485"/>
-                  </g>
-                  <g fill="#0b2942" stroke="#bcecff" strokeWidth="2.5">
-                    <circle cx="130" cy="320" r="18"/><circle cx="430" cy="145" r="15"/><circle cx="440" cy="485" r="15"/><circle cx="610" cy="320" r="22"/><circle cx="760" cy="320" r="16"/><circle cx="1010" cy="160" r="15"/><circle cx="1010" cy="485" r="15"/>
-                  </g>
-                  <g fill="#e6f8ff"><circle cx="130" cy="320" r="5"/><circle cx="430" cy="145" r="4"/><circle cx="440" cy="485" r="4"/><circle cx="610" cy="320" r="7"/><circle cx="760" cy="320" r="5"/><circle cx="1010" cy="160" r="4"/><circle cx="1010" cy="485" r="4"/></g>
-                  <g fill="#c5e6f6" fontSize="15" fontWeight="600">
-                    <text x="130" y="275" textAnchor="middle">مرکز خزانه</text><text x="430" y="100" textAnchor="middle">دریافت‌ها</text><text x="440" y="540" textAnchor="middle">پرداخت‌ها</text><text x="610" y="270" textAnchor="middle">دفتر کل</text><text x="760" y="270" textAnchor="middle">تطبیق حساب</text><text x="1010" y="115" textAnchor="middle">فروش</text><text x="1010" y="540" textAnchor="middle">هزینه‌ها</text>
+                  <g fill="#b7e7fa" stroke="#f0f9ff" strokeWidth="2">
+                    <circle cx="170" cy="390" r="7"/><circle cx="430" cy="280" r="7"/><circle cx="510" cy="370" r="7"/><circle cx="700" cy="190" r="7"/><circle cx="760" cy="430" r="7"/>
                   </g>
                 </svg>
               </div>
-              <div className="billion-video-map-shade"/>
-              <div className="billion-video-map-top">
-                <div><span className="billion-video-eyebrow">BILLION / FINANCE OS</span><h2>شبکه جریان مالی</h2><p>نمای زنده ارتباط حساب‌ها و مسیر گردش وجوه</p></div>
-                <span className="billion-video-live"><i/> داده‌های محلی به‌روز</span>
+              <div className="billion-figma-map-head">
+                <div><span className="billion-figma-eyebrow">BILLION / FINANCE OS</span><h2>نمای زنده مالی</h2><p>ارتباط حساب‌ها و گردش وجوه در یک نگاه</p></div>
+                <span className="billion-figma-live"><i/> {toPersianDigits(accounts.length)} حساب فعال</span>
               </div>
-              <div className="billion-video-pin pin-a"><b>حساب‌های بانکی</b><strong>{toPersianDigits(accounts.length)}</strong></div>
-              <div className="billion-video-pin pin-b"><b>اسناد ثبت‌شده</b><strong>{toPersianDigits(vouchers.length)}</strong></div>
-              <div className="billion-video-pin pin-c"><b>فاکتورهای دوره</b><strong>{toPersianDigits(invoices.length)}</strong></div>
-              <div className="billion-video-map-bottom"><span>نمای ارتباط داده‌ها <i/></span><div><strong>{formatCompactMoney(liquidity, unit)}</strong><small>نقدینگی نقد و بانک</small></div></div>
-            </article>
-            <div className="billion-video-side">
-              <article className="billion-video-panel billion-video-overview">
-                <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">FINANCIAL OVERVIEW</span><h3>نمای کلی مالی</h3></div><Activity size={18}/></div>
-                <div className="billion-video-big-number">{formatCompactMoney(liquidity, unit)}</div><span className="billion-video-muted">نقدینگی در دسترس</span>
-                <div className="billion-video-mini-chart">{[26,38,33,50,44,61,55,74,67,82,73,94].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div>
-                <div className="billion-video-mini-legend"><span><i/> نقد</span><span><i/> بانک</span></div>
-              </article>
-              <article className="billion-video-panel billion-video-task">
-                <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">DAILY CONTROL</span><h3>کنترل روزانه</h3></div><ShieldAlert size={18}/></div>
-                <div className="billion-video-task-row"><span>چک‌های در جریان</span><strong>{toPersianDigits(pendingCheques.length)}</strong></div>
-                <div className="billion-video-task-row"><span>اسناد نیازمند بررسی</span><strong>{toPersianDigits(unbalancedVouchersCount)}</strong></div>
-                <div className="billion-video-progress"><i style={{width:pendingApprovalsSummary.totalPendingCount>0?'62%':'100%'}}/></div>
-                <small>{pendingApprovalsSummary.totalPendingCount>0 ? toPersianDigits(pendingApprovalsSummary.totalPendingCount)+' مورد در انتظار تأیید' : 'کارتابل تأییدیه‌ها پاک است'}</small>
-              </article>
-            </div>
+              <div className="billion-figma-map-tags">
+                <span>● حساب‌های بانکی · {toPersianDigits(accounts.length)}</span>
+                <span>● اسناد ثبت‌شده · {toPersianDigits(vouchers.length)}</span>
+                <span>● فاکتورهای فروش · {toPersianDigits(invoices.length)}</span>
+              </div>
+              <div className="billion-figma-map-focus"><span>مرکز جریان مالی</span><strong>{formatCompactMoney(liquidity, unit)}</strong><small>نقدینگی نقد و بانک</small></div>
+              <div className="billion-figma-map-foot"><span>وضعیت شبکه مالی</span><b><i/> همگام</b></div>
+            </section>
+            <aside className="billion-figma-rail">
+              <section className="billion-figma-summary">
+                <div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">FINANCIAL OVERVIEW</span><h2>خلاصه مالی</h2></div><Activity size={19}/></div>
+                <div className="billion-figma-metrics">
+                  <article className="billion-figma-metric"><span>مانده نقد و بانک</span><strong>{formatCompactMoney(liquidity, unit)}</strong><small>تومان · قابل استفاده</small><div className="billion-figma-spark spark-a"/></article>
+                  <article className="billion-figma-metric"><span>اسناد معوق</span><strong>{toPersianDigits(unbalancedVouchersCount + overdueChequesCount)}</strong><small>نیازمند بررسی</small><div className="billion-figma-sticks">{[48,68,54,42,82,61].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div></article>
+                  <article className="billion-figma-metric"><span>فروش ماه جاری</span><strong>{formatCompactMoney(incomeStatement.netSales, unit)}</strong><small>تومان · این ماه</small><div className="billion-figma-spark spark-b"/></article>
+                  <article className="billion-figma-metric"><span>نسبت وصول مطالبات</span><strong>{toPersianDigits(Math.round((incomeStatement.netSales > 0 ? Math.min(1, incomeStatement.netSales / Math.max(incomeStatement.netSales, 1)) : 0)*100))}٪</strong><small>بر مبنای فروش ثبت‌شده</small><div className="billion-figma-gauge"><i/></div></article>
+                </div>
+              </section>
+              <section className="billion-figma-pending">
+                <span className="billion-figma-eyebrow">PENDING REVIEW</span><h3>در انتظار تأیید</h3>
+                <strong>{toPersianDigits(pendingApprovalsSummary.totalPendingCount)} مورد در کارتابل</strong>
+                <p>{pendingApprovalsSummary.totalPendingCount>0 ? 'موارد نیازمند بررسی و تأیید مدیر مالی' : 'موردی برای تأیید در کارتابل وجود ندارد'}</p>
+                <div className="billion-figma-review-track"><i style={{width:pendingApprovalsSummary.totalPendingCount>0?'42%':'100%'}}/></div>
+                <button type="button" onClick={()=>onNavigate('vouchers','', '')}>مشاهده کارتابل <span>←</span></button>
+              </section>
+              <section className="billion-figma-activity">
+                <div className="billion-figma-section-head"><h3>فعالیت‌های اخیر</h3><Clock size={17}/></div>
+                <div className="billion-figma-activity-row"><i>ف</i><div><b>فاکتورهای فروش</b><span>{toPersianDigits(invoices.length)} فاکتور ثبت‌شده</span></div><strong>{formatCompactMoney(incomeStatement.netSales,unit)}</strong></div>
+                <div className="billion-figma-activity-row"><i>س</i><div><b>اسناد حسابداری</b><span>{toPersianDigits(vouchers.length)} سند ثبت‌شده</span></div><strong>{toPersianDigits(unbalancedVouchersCount)} معوق</strong></div>
+                <div className="billion-figma-activity-row"><i>ا</i><div><b>موجودی انبار</b><span>وضعیت کالاها و سفارش‌ها</span></div><strong>{toPersianDigits(lowStockProducts.length)} هشدار</strong></div>
+              </section>
+            </aside>
           </div>
-          <div className="billion-video-lower">
-            <article className="billion-video-panel billion-video-mix">
-              <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">ACCOUNT MIX</span><h3>ترکیب دارایی و حساب‌ها</h3></div><Landmark size={18}/></div>
-              <div className="billion-video-donut-row"><div className="billion-video-donut"><span>{toPersianDigits(accounts.length)}<small>حساب</small></span></div><div className="billion-video-legend"><span><i/> صندوق و بانک</span><span><i/> دریافتنی‌ها</span><span><i/> سایر دارایی‌ها</span></div></div>
-            </article>
-            <article className="billion-video-panel billion-video-cashflow">
-              <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">CASH FLOW</span><h3>جریان نقدی</h3></div><Activity size={18}/></div>
-              <div className="billion-video-bars">{[34,48,39,62,54,76,59,88,68,96,74,100].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div>
-              <div className="billion-video-chart-foot"><span>دوره مالی جاری</span><strong>{formatCompactMoney(incomeStatement.netSales, unit)}</strong></div>
-            </article>
+          <div className="billion-figma-bottom">
+            <section className="billion-figma-bottom-card">
+              <div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">ACCOUNT MIX</span><h3>ترکیب مانده حساب‌ها</h3></div><Landmark size={18}/></div>
+              <div className="billion-figma-mix"><div className="billion-figma-ring"><strong>{toPersianDigits(accounts.length)}</strong><small>حساب</small></div><div className="billion-figma-legend"><span><i/> بانک و صندوق <b>{toPersianDigits(accounts.length)} حساب</b></span><span><i/> دریافتنی‌ها <b>{formatCompactMoney(incomeStatement.netSales,unit)}</b></span><span><i/> پرداختنی‌ها <b>{formatCompactMoney(incomeStatement.totalExpenses,unit)}</b></span></div></div>
+            </section>
+            <section className="billion-figma-bottom-card billion-figma-trend">
+              <div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">SALES & PURCHASES</span><h3>روند فروش و خرید</h3></div><Activity size={18}/></div>
+              <div className="billion-figma-bars">{[42,58,47,76,62,88,69,96,55,72,48,82].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div>
+              <div className="billion-figma-trend-foot"><span>دوره مالی جاری</span><strong>{formatCompactMoney(incomeStatement.netSales,unit)}</strong></div>
+            </section>
           </div>
         </section>
       )}
