@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH || '/Billion.co/',
+    base: '/Billion.co/',
     plugins: [
       react(),
       tailwindcss(),
