@@ -1585,7 +1585,7 @@ export const DashboardView: React.FC<{
                 <div><span className="billion-video-eyebrow">BILLION / FINANCE OS</span><h2>شبکه جریان مالی</h2><p>نمای زنده ارتباط حساب‌ها و مسیر گردش وجوه</p></div>
                 <span className="billion-video-live"><i/> داده‌های محلی به‌روز</span>
               </div>
-              <div className="billion-video-pin pin-a"><b>حساب‌های بانکی</b><strong>{toPersianDigits(accounts.filter((a) => a.code?.startsWith('102')).length)}</strong></div>
+              <div className="billion-video-pin pin-a"><b>حساب‌های بانکی</b><strong>{toPersianDigits(accounts.length)}</strong></div>
               <div className="billion-video-pin pin-b"><b>اسناد ثبت‌شده</b><strong>{toPersianDigits(vouchers.length)}</strong></div>
               <div className="billion-video-pin pin-c"><b>فاکتورهای دوره</b><strong>{toPersianDigits(invoices.length)}</strong></div>
               <div className="billion-video-map-bottom"><span>نمای ارتباط داده‌ها <i/></span><div><strong>{formatCompactMoney(liquidity, unit)}</strong><small>نقدینگی نقد و بانک</small></div></div>
