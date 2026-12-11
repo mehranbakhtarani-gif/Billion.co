@@ -1559,6 +1559,67 @@ export const DashboardView: React.FC<{
         </div>
       </header>
 
+      {/* Video reference opening frame: hero map + compact overview rail */}
+      {activeWorkspaceTab === 'executive' && (
+        <section className="billion-video-opening" aria-label="نمای اصلی مالی">
+          <div className="billion-video-grid">
+            <article className="billion-video-map">
+              <div className="billion-video-map-art" aria-hidden="true">
+                <svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="bvd-land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d9edf6" stopOpacity=".82"/><stop offset=".48" stopColor="#7da9c2" stopOpacity=".56"/><stop offset="1" stopColor="#183d5b" stopOpacity=".92"/></linearGradient>
+                    <linearGradient id="bvd-road" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#d9f3ff" stopOpacity=".04"/><stop offset=".5" stopColor="#d9f3ff" stopOpacity=".82"/><stop offset="1" stopColor="#d9f3ff" stopOpacity=".04"/></linearGradient>
+                    <filter id="bvd-blur"><feGaussianBlur stdDeviation="18"/></filter>
+                  </defs>
+                  <rect width="900" height="520" fill="url(#bvd-land)"/>
+                  <g opacity=".25" fill="#e9f7ff" filter="url(#bvd-blur)"><path d="M-40 80L180 10 310 95 450 22 620 112 820 30 960 110 930 250 740 205 590 300 420 205 250 290 60 210Z"/><path d="M-20 360L160 260 300 350 470 275 640 390 820 270 950 380 940 560H-20Z"/></g>
+                  <g fill="none" stroke="#e8f7ff" strokeOpacity=".22" strokeWidth="2"><path d="M-20 112C120 40 190 190 330 110S560 40 700 125 850 160 930 85"/><path d="M-20 155C120 83 190 233 330 153S560 83 700 168 850 203 930 128"/><path d="M-20 198C120 126 190 276 330 196S560 126 700 211 850 246 930 171"/><path d="M-20 340C120 268 190 418 330 338S560 268 700 353 850 388 930 313"/><path d="M-20 383C120 311 190 461 330 381S560 311 700 396 850 431 930 356"/></g>
+                  <g fill="none" stroke="url(#bvd-road)" strokeWidth="10" strokeLinecap="round"><path d="M40 470C170 390 160 300 300 285S470 325 560 220 720 145 860 40"/><path d="M140 20C210 120 300 160 410 150S590 80 760 240 820 370 900 410"/></g>
+                  <g fill="none" stroke="#d8f2ff" strokeOpacity=".58" strokeWidth="1.5"><path d="M40 470C170 390 160 300 300 285S470 325 560 220 720 145 860 40"/></g>
+                  <g fill="#0b2942" fillOpacity=".72" stroke="#c8edff" strokeOpacity=".72"><circle cx="300" cy="285" r="10"/><circle cx="560" cy="220" r="10"/><circle cx="710" cy="150" r="10"/><circle cx="430" cy="150" r="8"/></g>
+                  <g fill="#dff6ff"><circle cx="300" cy="285" r="3"/><circle cx="560" cy="220" r="3"/><circle cx="710" cy="150" r="3"/><circle cx="430" cy="150" r="3"/></g>
+                </svg>
+              </div>
+              <div className="billion-video-map-shade"/>
+              <div className="billion-video-map-top">
+                <div><span className="billion-video-eyebrow">BILLION / FINANCE OS</span><h2>شبکه جریان مالی</h2><p>نمای زنده ارتباط حساب‌ها و مسیر گردش وجوه</p></div>
+                <span className="billion-video-live"><i/> داده‌های محلی به‌روز</span>
+              </div>
+              <div className="billion-video-pin pin-a"><b>حساب‌های بانکی</b><strong>{toPersianDigits(accounts.filter((a) => a.code?.startsWith('102')).length)}</strong></div>
+              <div className="billion-video-pin pin-b"><b>اسناد ثبت‌شده</b><strong>{toPersianDigits(vouchers.length)}</strong></div>
+              <div className="billion-video-pin pin-c"><b>فاکتورهای دوره</b><strong>{toPersianDigits(invoices.length)}</strong></div>
+              <div className="billion-video-map-bottom"><span>نمای ارتباط داده‌ها <i/></span><div><strong>{formatCompactMoney(liquidity, unit)}</strong><small>نقدینگی نقد و بانک</small></div></div>
+            </article>
+            <div className="billion-video-side">
+              <article className="billion-video-panel billion-video-overview">
+                <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">FINANCIAL OVERVIEW</span><h3>نمای کلی مالی</h3></div><Activity size={18}/></div>
+                <div className="billion-video-big-number">{formatCompactMoney(liquidity, unit)}</div><span className="billion-video-muted">نقدینگی در دسترس</span>
+                <div className="billion-video-mini-chart">{[26,38,33,50,44,61,55,74,67,82,73,94].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div>
+                <div className="billion-video-mini-legend"><span><i/> نقد</span><span><i/> بانک</span></div>
+              </article>
+              <article className="billion-video-panel billion-video-task">
+                <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">DAILY CONTROL</span><h3>کنترل روزانه</h3></div><ShieldAlert size={18}/></div>
+                <div className="billion-video-task-row"><span>چک‌های در جریان</span><strong>{toPersianDigits(pendingCheques.length)}</strong></div>
+                <div className="billion-video-task-row"><span>اسناد نیازمند بررسی</span><strong>{toPersianDigits(unbalancedVouchersCount)}</strong></div>
+                <div className="billion-video-progress"><i style={{width:pendingApprovalsSummary.totalPendingCount>0?'62%':'100%'}}/></div>
+                <small>{pendingApprovalsSummary.totalPendingCount>0 ? toPersianDigits(pendingApprovalsSummary.totalPendingCount)+' مورد در انتظار تأیید' : 'کارتابل تأییدیه‌ها پاک است'}</small>
+              </article>
+            </div>
+          </div>
+          <div className="billion-video-lower">
+            <article className="billion-video-panel billion-video-mix">
+              <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">ACCOUNT MIX</span><h3>ترکیب دارایی و حساب‌ها</h3></div><Landmark size={18}/></div>
+              <div className="billion-video-donut-row"><div className="billion-video-donut"><span>{toPersianDigits(accounts.length)}<small>حساب</small></span></div><div className="billion-video-legend"><span><i/> صندوق و بانک</span><span><i/> دریافتنی‌ها</span><span><i/> سایر دارایی‌ها</span></div></div>
+            </article>
+            <article className="billion-video-panel billion-video-cashflow">
+              <div className="billion-video-panel-head"><div><span className="billion-video-eyebrow">CASH FLOW</span><h3>جریان نقدی</h3></div><Activity size={18}/></div>
+              <div className="billion-video-bars">{[34,48,39,62,54,76,59,88,68,96,74,100].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div>
+              <div className="billion-video-chart-foot"><span>دوره مالی جاری</span><strong>{formatCompactMoney(incomeStatement.netSales, unit)}</strong></div>
+            </article>
+          </div>
+        </section>
+      )}
+
       {/* Priority Workspace Tab Switcher (Unified Rounded Strip + Minimalist Toggle Chips) */}
       <nav
         aria-label="بخش‌های اولویت‌بندی‌شده داشبورد"
