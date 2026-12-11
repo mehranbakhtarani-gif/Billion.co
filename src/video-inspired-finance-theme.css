@@ -1,0 +1,83 @@
+/*
+ * Billion · Video-inspired Finance OS skin
+ * Presentation-only overrides. Accounting state, navigation, persistence,
+ * offline sync, permissions and all module interactions remain untouched.
+ */
+.dark {
+  --apex-canvas: #071626;
+  --apex-surface: rgba(15, 35, 56, .82);
+  --apex-surface-subtle: rgba(20, 45, 68, .76);
+  --apex-border: rgba(159, 207, 238, .16);
+  --apex-ink: #edf6ff;
+  --apex-ink-muted: #9eb4c9;
+  --apex-primary: #9bdcff;
+  --apex-analytics: #9bdcff;
+}
+
+.dark body,
+.dark #root {
+  background:
+    radial-gradient(ellipse at 68% 0%, rgba(52, 116, 164, .20), transparent 38%),
+    radial-gradient(ellipse at 8% 82%, rgba(38, 91, 135, .12), transparent 34%),
+    linear-gradient(145deg, #071626 0%, #091b2d 52%, #061321 100%);
+}
+
+.dark aside[data-sidebar-mode] {
+  background: linear-gradient(180deg, rgba(10, 29, 47, .96), rgba(7, 22, 38, .94)) !important;
+  border-color: rgba(159, 207, 238, .13) !important;
+  box-shadow: inset -1px 0 rgba(255,255,255,.025), 12px 0 42px rgba(0,0,0,.12);
+  backdrop-filter: blur(22px);
+}
+
+.dark header[data-bar-glass] {
+  background: linear-gradient(110deg, rgba(13, 34, 54, .82), rgba(18, 43, 65, .68));
+  border-color: rgba(159, 207, 238, .12);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.dark #main-accounting-viewport {
+  background:
+    radial-gradient(ellipse at 54% 0%, rgba(86, 155, 201, .075), transparent 46%),
+    transparent;
+}
+
+.dark .apex-surface,
+.dark #main-accounting-viewport .apex-surface {
+  background: linear-gradient(145deg, rgba(24, 49, 72, .82), rgba(10, 28, 46, .88));
+  border-color: rgba(159, 207, 238, .16);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.dark #main-accounting-viewport [class*="shadow-"] {
+  --tw-shadow-color: rgba(0, 0, 0, .22);
+}
+
+.dark :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #9bdcff;
+  box-shadow: 0 0 0 4px rgba(155, 220, 255, .13);
+}
+
+.dark .apex-mesh-pulse-wave,
+.dark .apex-mesh-pulse-wave-fast {
+  --apex-mesh-ring-color: rgba(155, 220, 255, .42);
+}
+
+@media (max-width: 767px) {
+  .dark nav[aria-label="منوی اصلی Billion"] {
+    scrollbar-width: none;
+  }
+  .dark #main-accounting-viewport {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(86, 155, 201, .09), transparent 54%),
+      transparent;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dark aside[data-sidebar-mode],
+  .dark header[data-bar-glass],
+  .dark .apex-surface {
+    backdrop-filter: none;
+  }
+}
