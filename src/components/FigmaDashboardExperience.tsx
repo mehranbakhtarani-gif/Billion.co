@@ -94,7 +94,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
           <main className="min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
-              <section className="relative min-h-[430px] overflow-hidden rounded-[24px] border border-white/10 bg-[#112a3bd1] p-4 shadow-2xl backdrop-blur-md md:min-h-[590px] md:p-6">
+              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-white/10 bg-[#112a3bd1] p-4 shadow-2xl backdrop-blur-md md:min-h-[590px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#102638e8] px-4 py-2 text-xs font-semibold text-[#b7e7fa]">نمای زنده مالی · {toPersianDigits(totals.accounts)} حساب فعال</span>
                   <span className="rounded-full bg-[#102638e8] px-3 py-2 text-[11px] text-[#b7e7fa]">● همگام</span>
@@ -113,7 +113,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
                 </div>
               </section>
 
-              <section className="hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md md:p-5">
+              <section className="xl:hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md md:p-5">
                 <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">خلاصه مالی</h2><span className="text-[10px] text-[#9fc3d9]">به‌روزرسانی زنده</span></div>
                 <div className="grid grid-cols-2 gap-3">
                   <Metric title="مانده نقد و بانک" value={moneyShort(totals.cash)} foot="تومان · مانده قابل استفاده" kind="line"/>
@@ -129,7 +129,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </section>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[.8fr_1.2fr]">
+            <div className="hidden grid-cols-1 gap-4 xl:grid-cols-[.8fr_1.2fr] md:grid">
               <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <h3 className="text-lg font-bold">ترکیب مانده حساب‌ها</h3><p className="mt-1 text-xs text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
                 <div className="mt-5 flex items-center justify-between gap-4">
@@ -173,7 +173,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </aside>
         </div>
 
-        <nav className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 rounded-[24px] border border-white/15 bg-[#102638ed] p-2 shadow-2xl backdrop-blur-xl md:hidden">
+        <nav className="hidden">
           {[
             {label:'خانه',icon:LayoutDashboard,action:()=>onNavigate('dashboard')},
             {label:'مالی',icon:Wallet,action:()=>onNavigate('invoices')},
