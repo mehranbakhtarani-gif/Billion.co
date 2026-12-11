@@ -61,6 +61,10 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: ./site
+      # GitHub's Actions artifact index can lag behind upload finalization.
+      # Wait before deploy-pages queries the internal artifact service.
+      - name: Wait for Pages artifact indexing
+        run: sleep 60
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
