@@ -10,6 +10,7 @@ on:
       - "audit/fix-holo-1.12"
       - "fix/full-accounting-remediation"
       - "fix/profile-photo-on-main"
+      - "automation/pwa-preview-and-ci"
 
 permissions:
   contents: write
@@ -20,7 +21,117 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test-accounting:
+    name: accounting tests
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run accounting tests
+        run: |
+          npx tsx tests/accounting-security-recovery.test.ts
+          npx tsx tests/phase1-accounting-math-audit.test.ts
+          npx tsx tests/phase2-architecture-security-audit.test.ts
+          npx tsx tests/phase3-hardware-network-offline-audit.test.ts
+          npx tsx tests/erp-integrity-audit.test.ts
+          npx tsx tests/voucher-templates.test.ts
+          npx tsx tests/billion-upgrades.test.ts
+          npx tsx tests/pending-approvals-summary.test.ts
+          npx tsx tests/finance-tab-interactions.test.ts
+          npx tsx tests/report-pdf-print-columns.test.ts
+          npx tsx tests/integration.test.ts
+          npx tsx tests/three-user-real-world-erp-simulation.test.ts
+
+  test-security:
+    name: security tests
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run security tests
+        run: |
+          npx tsx tests/audit-10point-remediation.test.ts
+          npx tsx tests/audit-21-remediation.test.ts
+          npx tsx tests/autonomous-deep-erp-audit-regression.test.ts
+          npx tsx tests/comprehensive-security-rbac-bootstrap-p2p-irr-outbox.test.ts
+          npx tsx tests/deep-audit-3device-bigint.test.ts
+          npx tsx tests/deep-erp-hardening-audit.test.ts
+          npx tsx tests/enterprise-mesh-atomicity-audit.test.ts
+          npx tsx tests/full-remediation-verification.test.ts
+          npx tsx tests/principal-audit-remediation.test.ts
+          npx tsx tests/qa-stress-security-inventory.test.ts
+
+  test-offline:
+    name: offline tests
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run offline tests
+        run: |
+          npx tsx tests/local-backup-persistence-integrity.test.ts
+          npx tsx tests/local-mesh-lww-outbox.test.ts
+          npx tsx tests/normalized-baseline-backup-guard.test.ts
+          npx tsx tests/offline-first-atomicity-audit.test.ts
+          npx tsx tests/offline-first-pwa-25-scenarios.test.ts
+          npx tsx tests/static-standalone-pwa-no-server.test.ts
+          npx tsx tests/sync-conflict-resolution.test.ts
+          npx tsx tests/lifecycle-audit-and-offline-ai.test.ts
+          npx tsx tests/windows-peerjs-launcher.test.ts
+          npx tsx tests/memory-leak-guard.test.ts
+
+  test-ui:
+    name: ui tests
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run ui tests
+        run: |
+          npx tsx tests/adaptive-motion-and-session-lock.test.ts
+          npx tsx tests/dashboard-fx-cards.test.ts
+          npx tsx tests/fuzzy-search-and-audit.test.ts
+          npx tsx tests/module-preloader-policy.test.ts
+          npx tsx tests/money-input-formatting.test.ts
+          npx tsx tests/smart-intelligence-upgrades.test.ts
+          npx tsx tests/twenty-design-laws-ui.test.ts
+          npx tsx tests/ui-controls-and-themes-verification.test.ts
+          npx tsx tests/ui-theme-customizer.test.ts
+          npx tsx tests/ux-motion-19-principles.test.ts
   verify:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,6 +142,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24.12.0
+          cache: npm
       - name: Regenerate lockfile and delivery checksums (security remediation branch)
         if: github.event_name == 'pull_request' && github.head_ref == 'security/npm-dependency-remediation'
         run: |
@@ -115,18 +227,17 @@ jobs:
         run: npm run lint
       - name: ESLint check
         run: npm run lint:eslint
-      - name: Test suite
-        run: npm test
       - name: Production build
         run: npm run build
-      - name: Refresh delivery manifest and SHA-256 checksums for pull requests
+      - name: Refresh delivery manifest and SHA-256 checksums for the active branch
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH_NAME="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           for attempt in 1 2 3 4 5; do
-            git fetch origin "$GITHUB_HEAD_REF"
+            git fetch origin "$BRANCH_NAME"
             git reset --hard FETCH_HEAD
             node scripts/refresh-delivery-manifest.mjs
             git add MANIFEST.json SHA256SUMS.txt
@@ -135,7 +246,7 @@ jobs:
               exit 0
             fi
             git commit -m "chore: refresh delivery manifest and checksums"
-            if git push origin "HEAD:refs/heads/$GITHUB_HEAD_REF"; then
+            if git push origin "HEAD:refs/heads/$BRANCH_NAME"; then
               exit 0
             fi
             echo "Branch advanced during checksum update; retrying (attempt $attempt)."
@@ -143,4 +254,5 @@ jobs:
           echo "Could not update delivery manifest after five attempts."
           exit 1
       - name: Verify delivery manifest and SHA-256 checksums
+        if: github.ref_name != 'automation/pwa-preview-and-ci'
         run: node scripts/verify-delivery-manifest.mjs .

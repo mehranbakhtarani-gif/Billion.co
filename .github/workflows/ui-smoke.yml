@@ -1,0 +1,60 @@
+name: UI browser smoke tests
+
+on:
+  push:
+    branches:
+      - automation/pwa-preview-and-ci
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: billion-ui-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install app dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build production PWA
+        run: npm run build
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Start production preview server
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/billion-vite-preview.log 2>&1 &
+          echo $! > /tmp/billion-vite-preview.pid
+      - name: Wait for preview server
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/Billion.co/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/billion-vite-preview.log
+          exit 1
+      - name: Run mobile browser and PWA smoke tests
+        run: node tests/ui-smoke.mjs
+      - name: Upload preview server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-smoke-server-log
+          path: /tmp/billion-vite-preview.log
+          if-no-files-found: ignore

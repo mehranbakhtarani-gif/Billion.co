@@ -1467,14 +1467,13 @@ export const DashboardView: React.FC<{
   const balanceGlowClass = getBalanceGlowClass(balanceGlowLevel);
 
   return (
-    <div className="space-y-4">
+    <div dir="rtl" lang="fa" className="billion-video-dashboard space-y-5 sm:space-y-7">
       {/* Clean Executive Header Row */}
-      <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <header className="billion-figma-topbar flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              <span className="sm:hidden">داشبورد مالی</span>
-              <span className="hidden sm:inline">داشبورد مدیریت مالی Billion</span>
+              <span>Billion.co</span>
             </h1>
             {showOfflineIndicator && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/50 px-2.5 py-1 rounded-lg">
@@ -1502,7 +1501,7 @@ export const DashboardView: React.FC<{
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 min-w-0 w-full xl:max-w-[760px]">
+        <div className="billion-figma-topbar-actions grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 min-w-0 w-full xl:max-w-[760px]">
           <div className="col-span-2 sm:col-span-1 min-w-0">
           <SmartDashboardSearchBox
             value={quickSearch}
@@ -1558,6 +1557,55 @@ export const DashboardView: React.FC<{
           )}
         </div>
       </header>
+
+      {/* Billion executive workspace — single responsive composition */}
+      {activeWorkspaceTab === 'executive' && (
+        <section className="billion-figma-dashboard" aria-label="داشبورد مالی Billion">
+          <nav className="billion-figma-navrail" aria-label="میانبرهای اصلی">
+            <button type="button" className="is-active" aria-label="داشبورد" title="داشبورد"><LayoutDashboard size={19}/></button>
+            <button type="button" aria-label="دفتر کل" title="دفتر کل" onClick={() => onNavigate('vouchers')}><BookOpen size={19}/></button>
+            <button type="button" aria-label="حساب‌ها" title="حساب‌ها" onClick={() => onNavigate('accounts')}><Landmark size={19}/></button>
+            <button type="button" aria-label="فعالیت‌ها" title="فعالیت‌ها" onClick={() => onNavigate('reports')}><Activity size={19}/></button>
+            <button type="button" aria-label="اشخاص" title="اشخاص" onClick={() => onNavigate('parties')}><Users size={19}/></button>
+            <button type="button" aria-label="تنظیمات" title="تنظیمات" onClick={() => onNavigate('settings')}><SlidersHorizontal size={19}/></button>
+          </nav>
+          <div className="billion-figma-main">
+            <section className="billion-figma-map" aria-label="نمای زنده مالی">
+              <div className="billion-figma-map-scene" aria-hidden="true">
+                <div className="billion-figma-forest-grid"/>
+                <div className="billion-figma-dome dome-one"/><div className="billion-figma-dome dome-two"/>
+                <div className="billion-figma-dome dome-three"/><div className="billion-figma-dome dome-four"/>
+                <svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <g fill="none" stroke="#9be4ff" strokeOpacity=".56" strokeWidth="1.5" strokeDasharray="5 8">
+                    <path d="M170 390 Q300 210 430 280 T700 190"/><path d="M170 390 Q330 470 510 370 T760 430"/><path d="M430 280 Q470 190 610 230"/><path d="M510 370 Q560 470 700 430"/>
+                  </g><g fill="#b7e7fa" stroke="#f0f9ff" strokeWidth="2"><circle cx="170" cy="390" r="7"/><circle cx="430" cy="280" r="7"/><circle cx="510" cy="370" r="7"/><circle cx="700" cy="190" r="7"/><circle cx="760" cy="430" r="7"/></g>
+                </svg>
+              </div>
+              <div className="billion-figma-map-head"><div><span className="billion-figma-eyebrow">BILLION / FINANCE OS</span><h2>نمای زنده مالی</h2><p>ارتباط حساب‌ها و گردش وجوه در یک نگاه</p></div><span className="billion-figma-live"><i/> {toPersianDigits(accounts.length)} حساب فعال</span></div>
+              <div className="billion-figma-map-tags"><span>● حساب ۱۰۱ · فعال</span><span>● بانک اصلی · فعال</span><span>● صندوق فروش · فعال</span></div>
+              <div className="billion-figma-map-focus"><span>مرکز جریان مالی</span><strong>{formatCompactMoney(liquidity, unit)}</strong><small>نقدینگی نقد و بانک</small></div>
+              <div className="billion-figma-map-foot"><span>وضعیت شبکه مالی</span><b><i/> همگام</b></div>
+            </section>
+            <aside className="billion-figma-rail">
+              <section className="billion-figma-summary">
+                <div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">FINANCIAL OVERVIEW</span><h2>خلاصه مالی</h2></div><Activity size={19}/></div>
+                <div className="billion-figma-metrics">
+                  <article className="billion-figma-metric"><span>مانده نقد و بانک</span><strong>{formatCompactMoney(liquidity, unit)}</strong><small>تومان · قابل استفاده</small><div className="billion-figma-spark spark-a"/></article>
+                  <article className="billion-figma-metric"><span>اسناد معوق</span><strong>{toPersianDigits(unbalancedVouchersCount + overdueChequesCount)}</strong><small>نیازمند بررسی</small><div className="billion-figma-sticks">{[48,68,54,42,82,61].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div></article>
+                  <article className="billion-figma-metric"><span>فروش ماه جاری</span><strong>{formatCompactMoney(incomeStatement.netSales, unit)}</strong><small>تومان · این ماه</small><div className="billion-figma-spark spark-b"/></article>
+                  <article className="billion-figma-metric"><span>نسبت وصول مطالبات</span><strong>{toPersianDigits(Math.round(incomeStatement.netSales > 0 ? Math.max(0, Math.min(100, ((incomeStatement.netSales - totalReceivables) / incomeStatement.netSales) * 100)) : 0))}٪</strong><small>بر مبنای فروش ثبت‌شده</small><div className="billion-figma-gauge"><i/></div></article>
+                </div>
+              </section>
+              <section className="billion-figma-pending"><span className="billion-figma-eyebrow">PENDING REVIEW</span><h3>در انتظار تأیید</h3><strong>{toPersianDigits(pendingApprovalsSummary.totalPendingCount)} مورد در کارتابل</strong><p>{pendingApprovalsSummary.totalPendingCount>0 ? 'موارد نیازمند بررسی و تأیید مدیر مالی' : 'موردی برای تأیید در کارتابل وجود ندارد'}</p><div className="billion-figma-review-track"><i style={{width:pendingApprovalsSummary.totalPendingCount>0?'42%':'100%'}}/></div><button type="button" onClick={()=>onNavigate('vouchers')}>مشاهده کارتابل <span>←</span></button></section>
+              <section className="billion-figma-activity"><div className="billion-figma-section-head"><h3>فعالیت‌های اخیر</h3><Clock size={17}/></div><div className="billion-figma-activity-row"><i>ف</i><div><b>فاکتورهای فروش</b><span>{toPersianDigits(invoices.length)} فاکتور ثبت‌شده</span></div><strong>{formatCompactMoney(incomeStatement.netSales,unit)}</strong></div><div className="billion-figma-activity-row"><i>س</i><div><b>اسناد حسابداری</b><span>{toPersianDigits(vouchers.length)} سند ثبت‌شده</span></div><strong>{toPersianDigits(unbalancedVouchersCount)} معوق</strong></div></section>
+            </aside>
+          </div>
+          <div className="billion-figma-bottom">
+            <section className="billion-figma-bottom-card"><div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">ACCOUNT MIX</span><h3>ترکیب مانده حساب‌ها</h3></div><Landmark size={18}/></div><div className="billion-figma-mix"><div className="billion-figma-ring"><strong>{toPersianDigits(accounts.length)}</strong><small>حساب</small></div><div className="billion-figma-legend"><span><i/> بانک و صندوق <b>{toPersianDigits(accounts.length)} حساب</b></span><span><i/> دریافتنی‌ها <b>{formatCompactMoney(totalReceivables,unit)}</b></span><span><i/> پرداختنی‌ها <b>{formatCompactMoney(trialBalance.filter((r) => r.accountCode.startsWith('2')).reduce((sum, r) => sum + r.balanceCredit - r.balanceDebit, 0),unit)}</b></span></div></div></section>
+            <section className="billion-figma-bottom-card billion-figma-trend"><div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">SALES & PURCHASES</span><h3>روند فروش و خرید</h3></div><Activity size={18}/></div><div className="billion-figma-bars">{[42,58,47,76,62,88,69,96,55,72,48,82].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div><div className="billion-figma-trend-foot"><span>دوره مالی جاری</span><strong>{formatCompactMoney(incomeStatement.netSales,unit)}</strong></div></section>
+          </div>
+        </section>
+      )}
 
       {/* Priority Workspace Tab Switcher (Unified Rounded Strip + Minimalist Toggle Chips) */}
       <nav
