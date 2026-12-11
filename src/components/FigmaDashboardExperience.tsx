@@ -71,12 +71,19 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </label>
           <div className="flex items-center gap-2 sm:gap-3">
             <button onClick={() => onNavigate('audit', undefined, 'audit-center')} aria-label="اعلان‌ها" className="relative hidden h-10 w-10 place-items-center rounded-full bg-[#132839e0] hover:bg-white/10 md:grid"><Bell size={18}/><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#9be4ff]"/></button>
+            <button onClick={() => setMenuOpen(!menuOpen)} aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-full bg-[#172d42] md:hidden"><Search size={17}/></button>
             <button onClick={() => setMenuOpen(!menuOpen)} className="flex h-11 items-center gap-2 rounded-full bg-[#132839e0] py-1 pl-3 pr-1">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-[#b7e7fa] font-bold text-[#102130]">{(activeOperator?.fullName || 'م').slice(0,1)}</span>
               <span className="hidden text-right sm:block"><span className="block text-xs font-semibold">{activeOperator?.fullName || 'مدیر مالی'}</span><span className="block text-[10px] text-[#b7cbdc]">مدیر سیستم</span></span>
               <ChevronDown size={14} className="hidden sm:block"/>
             </button>
-            {menuOpen && <div className="absolute left-4 top-[66px] z-50 rounded-xl border border-white/15 bg-[#102638] p-2 shadow-2xl"><button onClick={onSwitchToClassic} className="rounded-lg px-4 py-2 text-xs hover:bg-white/10">بازگشت به داشبورد پیشرفته</button></div>}
+            {menuOpen && <div className="absolute left-4 right-4 top-[66px] z-50 space-y-2 rounded-xl border border-white/15 bg-[#102638] p-3 shadow-2xl sm:left-auto sm:right-8 sm:w-64">
+              <label className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2"><Search size={14}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="جستجو..." className="w-full bg-transparent text-xs outline-none"/></label>
+              <button onClick={()=>onNavigate('vouchers',undefined,'voucher-list')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">اسناد حسابداری</button>
+              <button onClick={()=>onNavigate('accounts',undefined,'accounts-tree')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">کدینگ حساب‌ها</button>
+              <button onClick={()=>onNavigate('inventory',undefined,'inv-products')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">انبار و کالا</button>
+              <button onClick={onSwitchToClassic} className="block w-full rounded-lg px-3 py-2 text-right text-xs text-[#9be4ff] hover:bg-white/10">بازگشت به داشبورد پیشرفته</button>
+            </div>}
           </div>
         </header>
 
