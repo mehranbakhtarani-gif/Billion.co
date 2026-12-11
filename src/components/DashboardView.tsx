@@ -1565,19 +1565,34 @@ export const DashboardView: React.FC<{
           <div className="billion-video-grid">
             <article className="billion-video-map">
               <div className="billion-video-map-art" aria-hidden="true">
-                <svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice">
+                <svg viewBox="0 0 1100 620" preserveAspectRatio="xMidYMid slice">
                   <defs>
-                    <linearGradient id="bvd-land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d9edf6" stopOpacity=".82"/><stop offset=".48" stopColor="#7da9c2" stopOpacity=".56"/><stop offset="1" stopColor="#183d5b" stopOpacity=".92"/></linearGradient>
-                    <linearGradient id="bvd-road" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#d9f3ff" stopOpacity=".04"/><stop offset=".5" stopColor="#d9f3ff" stopOpacity=".82"/><stop offset="1" stopColor="#d9f3ff" stopOpacity=".04"/></linearGradient>
-                    <filter id="bvd-blur"><feGaussianBlur stdDeviation="18"/></filter>
+                    <linearGradient id="bvd-flow-bg" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#173c59"/><stop offset="1" stopColor="#071b30"/></linearGradient>
+                    <linearGradient id="bvd-flow-line" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#5e9fc1" stopOpacity=".08"/><stop offset=".5" stopColor="#b8e8ff" stopOpacity=".9"/><stop offset="1" stopColor="#73d9c0" stopOpacity=".15"/></linearGradient>
+                    <filter id="bvd-flow-glow"><feGaussianBlur stdDeviation="7"/></filter>
                   </defs>
-                  <rect width="900" height="520" fill="url(#bvd-land)"/>
-                  <g opacity=".25" fill="#e9f7ff" filter="url(#bvd-blur)"><path d="M-40 80L180 10 310 95 450 22 620 112 820 30 960 110 930 250 740 205 590 300 420 205 250 290 60 210Z"/><path d="M-20 360L160 260 300 350 470 275 640 390 820 270 950 380 940 560H-20Z"/></g>
-                  <g fill="none" stroke="#e8f7ff" strokeOpacity=".22" strokeWidth="2"><path d="M-20 112C120 40 190 190 330 110S560 40 700 125 850 160 930 85"/><path d="M-20 155C120 83 190 233 330 153S560 83 700 168 850 203 930 128"/><path d="M-20 198C120 126 190 276 330 196S560 126 700 211 850 246 930 171"/><path d="M-20 340C120 268 190 418 330 338S560 268 700 353 850 388 930 313"/><path d="M-20 383C120 311 190 461 330 381S560 311 700 396 850 431 930 356"/></g>
-                  <g fill="none" stroke="url(#bvd-road)" strokeWidth="10" strokeLinecap="round"><path d="M40 470C170 390 160 300 300 285S470 325 560 220 720 145 860 40"/><path d="M140 20C210 120 300 160 410 150S590 80 760 240 820 370 900 410"/></g>
-                  <g fill="none" stroke="#d8f2ff" strokeOpacity=".58" strokeWidth="1.5"><path d="M40 470C170 390 160 300 300 285S470 325 560 220 720 145 860 40"/></g>
-                  <g fill="#0b2942" fillOpacity=".72" stroke="#c8edff" strokeOpacity=".72"><circle cx="300" cy="285" r="10"/><circle cx="560" cy="220" r="10"/><circle cx="710" cy="150" r="10"/><circle cx="430" cy="150" r="8"/></g>
-                  <g fill="#dff6ff"><circle cx="300" cy="285" r="3"/><circle cx="560" cy="220" r="3"/><circle cx="710" cy="150" r="3"/><circle cx="430" cy="150" r="3"/></g>
+                  <rect width="1100" height="620" fill="url(#bvd-flow-bg)"/>
+                  <g stroke="#b5dff4" strokeOpacity=".075" strokeWidth="1">
+                    {Array.from({length:13},(_,i)=><path key={'v'+i} d={`M${i*92} 0V620`}/> )}
+                    {Array.from({length:8},(_,i)=><path key={'h'+i} d={`M0 ${i*88}H1100`}/> )}
+                  </g>
+                  <g fill="none" stroke="url(#bvd-flow-line)" strokeWidth="3.5" strokeLinecap="round">
+                    <path d="M130 320C260 320 270 145 430 145S620 320 760 320 910 160 1010 160"/>
+                    <path d="M130 320C260 320 285 485 440 485S610 320 760 320 900 485 1010 485"/>
+                    <path d="M430 145C520 145 560 225 610 320"/>
+                    <path d="M440 485C530 485 565 405 610 320"/>
+                  </g>
+                  <g fill="none" stroke="#8ed9c4" strokeOpacity=".18" strokeWidth="13" filter="url(#bvd-flow-glow)">
+                    <path d="M130 320C260 320 270 145 430 145S620 320 760 320 910 160 1010 160"/>
+                    <path d="M130 320C260 320 285 485 440 485S610 320 760 320 900 485 1010 485"/>
+                  </g>
+                  <g fill="#0b2942" stroke="#bcecff" strokeWidth="2.5">
+                    <circle cx="130" cy="320" r="18"/><circle cx="430" cy="145" r="15"/><circle cx="440" cy="485" r="15"/><circle cx="610" cy="320" r="22"/><circle cx="760" cy="320" r="16"/><circle cx="1010" cy="160" r="15"/><circle cx="1010" cy="485" r="15"/>
+                  </g>
+                  <g fill="#e6f8ff"><circle cx="130" cy="320" r="5"/><circle cx="430" cy="145" r="4"/><circle cx="440" cy="485" r="4"/><circle cx="610" cy="320" r="7"/><circle cx="760" cy="320" r="5"/><circle cx="1010" cy="160" r="4"/><circle cx="1010" cy="485" r="4"/></g>
+                  <g fill="#c5e6f6" fontSize="15" fontWeight="600">
+                    <text x="130" y="275" textAnchor="middle">مرکز خزانه</text><text x="430" y="100" textAnchor="middle">دریافت‌ها</text><text x="440" y="540" textAnchor="middle">پرداخت‌ها</text><text x="610" y="270" textAnchor="middle">دفتر کل</text><text x="760" y="270" textAnchor="middle">تطبیق حساب</text><text x="1010" y="115" textAnchor="middle">فروش</text><text x="1010" y="540" textAnchor="middle">هزینه‌ها</text>
+                  </g>
                 </svg>
               </div>
               <div className="billion-video-map-shade"/>
