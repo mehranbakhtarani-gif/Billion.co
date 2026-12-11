@@ -1469,7 +1469,7 @@ export const DashboardView: React.FC<{
   const balanceGlowClass = getBalanceGlowClass(balanceGlowLevel);
 
   return figmaMode ? (
-    {createPortal(<FigmaDashboardExperience onNavigate={onNavigate} onSwitchToClassic={() => setFigmaMode(false)} />, document.body)}
+    createPortal(<FigmaDashboardExperience onNavigate={onNavigate} onSwitchToClassic={() => setFigmaMode(false)} />, document.body)
   ) : (
     <div className="space-y-4">
       {/* Clean Executive Header Row */}
