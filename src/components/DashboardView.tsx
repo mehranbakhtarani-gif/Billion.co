@@ -1469,12 +1469,11 @@ export const DashboardView: React.FC<{
   return (
     <div dir="rtl" lang="fa" className="billion-video-dashboard space-y-5 sm:space-y-7">
       {/* Clean Executive Header Row */}
-      <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <header className="billion-figma-topbar flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-              <span className="sm:hidden">داشبورد مالی</span>
-              <span className="hidden sm:inline">داشبورد مدیریت مالی Billion</span>
+              <span>Billion.co</span>
             </h1>
             {showOfflineIndicator && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/50 px-2.5 py-1 rounded-lg">
@@ -1502,7 +1501,7 @@ export const DashboardView: React.FC<{
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 min-w-0 w-full xl:max-w-[760px]">
+        <div className="billion-figma-topbar-actions grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 min-w-0 w-full xl:max-w-[760px]">
           <div className="col-span-2 sm:col-span-1 min-w-0">
           <SmartDashboardSearchBox
             value={quickSearch}
