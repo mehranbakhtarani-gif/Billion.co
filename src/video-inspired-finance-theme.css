@@ -228,3 +228,35 @@ html.dark .apex-mobile-drawer-backdrop {
     transition: none !important;
   }
 }
+/* Actual dashboard composition — not just a color skin */
+.billion-video-dashboard {
+  --bvd-ice: #bcecff; --bvd-muted: #9fb7ca; --bvd-line: rgba(180,222,246,.16);
+  position:relative; isolation:isolate; color:#eff8ff; padding:clamp(12px,2vw,26px);
+  border:1px solid rgba(180,222,246,.13); border-radius:30px;
+  background:radial-gradient(ellipse at 15% 0%,rgba(104,176,220,.20),transparent 36%),radial-gradient(ellipse at 95% 18%,rgba(67,132,177,.16),transparent 32%),linear-gradient(145deg,rgba(7,24,42,.97),rgba(11,34,54,.94) 52%,rgba(5,19,35,.98));
+  box-shadow:0 28px 80px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07); overflow:hidden;
+}
+.billion-video-dashboard::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.32;background:radial-gradient(ellipse at 50% 0%,transparent 0 28%,rgba(179,226,250,.055) 29%,transparent 30%),linear-gradient(115deg,transparent 0 48%,rgba(168,218,246,.045) 49%,transparent 50%)}
+.billion-video-dashboard>header {position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:clamp(18px,2.8vw,30px);border:1px solid var(--bvd-line);border-radius:26px;background:linear-gradient(120deg,rgba(25,55,79,.82),rgba(11,31,51,.76));box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.18);backdrop-filter:blur(24px) saturate(140%)}
+.billion-video-dashboard>header h1 {font-size:clamp(1.35rem,2.5vw,2.1rem);letter-spacing:-.045em}
+.billion-video-dashboard>header>div:first-child>div:last-child {color:var(--bvd-muted)!important}
+.billion-video-dashboard>header>div:last-child {max-width:none;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+.billion-video-dashboard>header>div:last-child>div:first-child {flex:1 1 260px}
+.billion-video-dashboard>header button,.billion-video-dashboard>header [role=button] {border-radius:15px!important}
+.billion-video-dashboard>nav {padding:9px;border:1px solid var(--bvd-line);border-radius:20px;background:rgba(14,34,54,.72);box-shadow:inset 0 1px rgba(255,255,255,.045);backdrop-filter:blur(20px)}
+.billion-video-dashboard>nav button {border-radius:14px!important}
+.billion-video-dashboard section[aria-label="نمای اصلی جریان نقدینگی و شاخص‌های کلیدی"] {margin-top:4px}
+.billion-video-dashboard .apex-hero-chart-surface {min-height:340px;padding:clamp(20px,3vw,34px)!important;border:1px solid rgba(182,224,247,.2)!important;border-radius:28px!important;background:radial-gradient(ellipse at 80% 0%,rgba(100,179,224,.20),transparent 46%),linear-gradient(145deg,rgba(23,54,79,.96),rgba(8,27,46,.98))!important;box-shadow:0 22px 54px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07)!important}
+.billion-video-dashboard .apex-hero-chart-surface :is(.text-slate-500,.text-slate-600) {color:#a6bfd2!important}
+.billion-video-dashboard .apex-hero-chart-surface .recharts-cartesian-grid line {stroke:rgba(186,222,244,.12)}
+.billion-video-dashboard .apex-hero-chart-surface .recharts-text {fill:#a6bfd2}
+.billion-video-dashboard :is(.apex-surface,.glisse-card-elevate,.glisse-panel,.apex-hero-chart-surface) {border:1px solid rgba(178,221,247,.16)!important;border-radius:24px;background:linear-gradient(145deg,rgba(19,45,68,.92),rgba(8,25,43,.96))!important;box-shadow:0 18px 42px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.055)!important;backdrop-filter:blur(18px) saturate(135%)}
+.billion-video-dashboard :is(.text-slate-900,.text-slate-800,.text-gray-900) {color:#eff8ff!important}
+.billion-video-dashboard :is(.text-slate-500,.text-slate-600,.text-gray-500) {color:#9fb7ca!important}
+.billion-video-dashboard :is(.bg-white,.bg-slate-50,.bg-slate-100) {background-color:rgba(20,45,66,.78)!important}
+.billion-video-dashboard :is(.border-slate-100,.border-slate-200,.border-slate-300) {border-color:rgba(180,222,246,.14)!important}
+.billion-video-dashboard :is(button,a,[role=button]) {transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.billion-video-dashboard :is(button,a,[role=button]):hover {border-color:rgba(185,230,252,.32)}
+.billion-video-dashboard :is(button,a,[role=button]):focus-visible {outline:2px solid #bcecff;outline-offset:3px}
+@media(min-width:1280px){.billion-video-dashboard>header{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}}
+@media(max-width:767px){.billion-video-dashboard{padding:10px;border-radius:22px}.billion-video-dashboard>header{padding:18px;border-radius:20px}.billion-video-dashboard .apex-hero-chart-surface{min-height:290px;border-radius:22px!important}}
