@@ -1563,7 +1563,7 @@ export const DashboardView: React.FC<{
         <section className="billion-figma-dashboard" aria-label="داشبورد مالی Billion">
           <nav className="billion-figma-navrail" aria-label="میانبرهای اصلی">
             <button type="button" className="is-active" aria-label="داشبورد" title="داشبورد"><LayoutDashboard size={19}/></button>
-            <button type="button" aria-label="دفتر کل" title="دفتر کل" onClick={() => onNavigate('ledger')}><BookOpen size={19}/></button>
+            <button type="button" aria-label="دفتر کل" title="دفتر کل" onClick={() => onNavigate('vouchers')}><BookOpen size={19}/></button>
             <button type="button" aria-label="حساب‌ها" title="حساب‌ها" onClick={() => onNavigate('accounts')}><Landmark size={19}/></button>
             <button type="button" aria-label="فعالیت‌ها" title="فعالیت‌ها" onClick={() => onNavigate('reports')}><Activity size={19}/></button>
             <button type="button" aria-label="اشخاص" title="اشخاص" onClick={() => onNavigate('parties')}><Users size={19}/></button>
@@ -1601,7 +1601,7 @@ export const DashboardView: React.FC<{
             </aside>
           </div>
           <div className="billion-figma-bottom">
-            <section className="billion-figma-bottom-card"><div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">ACCOUNT MIX</span><h3>ترکیب مانده حساب‌ها</h3></div><Landmark size={18}/></div><div className="billion-figma-mix"><div className="billion-figma-ring"><strong>{toPersianDigits(accounts.length)}</strong><small>حساب</small></div><div className="billion-figma-legend"><span><i/> بانک و صندوق <b>{toPersianDigits(accounts.length)} حساب</b></span><span><i/> دریافتنی‌ها <b>{formatCompactMoney(totalReceivables,unit)}</b></span><span><i/> پرداختنی‌ها <b>{formatCompactMoney(totalPayables,unit)}</b></span></div></div></section>
+            <section className="billion-figma-bottom-card"><div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">ACCOUNT MIX</span><h3>ترکیب مانده حساب‌ها</h3></div><Landmark size={18}/></div><div className="billion-figma-mix"><div className="billion-figma-ring"><strong>{toPersianDigits(accounts.length)}</strong><small>حساب</small></div><div className="billion-figma-legend"><span><i/> بانک و صندوق <b>{toPersianDigits(accounts.length)} حساب</b></span><span><i/> دریافتنی‌ها <b>{formatCompactMoney(totalReceivables,unit)}</b></span><span><i/> پرداختنی‌ها <b>{formatCompactMoney(trialBalance.filter((r) => r.accountCode.startsWith('2')).reduce((sum, r) => sum + r.balanceCredit - r.balanceDebit, 0),unit)}</b></span></div></div></section>
             <section className="billion-figma-bottom-card billion-figma-trend"><div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">SALES & PURCHASES</span><h3>روند فروش و خرید</h3></div><Activity size={18}/></div><div className="billion-figma-bars">{[42,58,47,76,62,88,69,96,55,72,48,82].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div><div className="billion-figma-trend-foot"><span>دوره مالی جاری</span><strong>{formatCompactMoney(incomeStatement.netSales,unit)}</strong></div></section>
           </div>
         </section>
