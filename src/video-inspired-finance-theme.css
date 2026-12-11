@@ -81,3 +81,150 @@
     backdrop-filter: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   VIDEO MATCH PASS — winter-night executive glass cockpit
+   Strictly presentational: no component structure, state, or event changes.
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+  --video-ice: #a9e3ff;
+  --video-ice-soft: rgba(169, 227, 255, .16);
+  --video-line: rgba(172, 218, 247, .15);
+  --video-panel: rgba(12, 31, 51, .78);
+  --video-panel-deep: rgba(7, 23, 40, .88);
+  --video-text: #edf7ff;
+  --video-muted: #9db6ca;
+}
+html.dark body {
+  color: var(--video-text);
+  background:
+    radial-gradient(ellipse 68% 44% at 74% -6%, rgba(104, 178, 219, .22), transparent 70%),
+    radial-gradient(ellipse 42% 34% at 0% 100%, rgba(38, 104, 151, .15), transparent 72%),
+    linear-gradient(145deg, #061321 0%, #0a1e31 48%, #071626 100%) !important;
+  background-attachment: fixed;
+}
+html.dark #root {
+  min-height: 100vh;
+  background: transparent !important;
+}
+html.dark aside[data-sidebar-mode] {
+  background:
+    linear-gradient(180deg, rgba(13, 36, 57, .97), rgba(6, 21, 37, .97)) !important;
+  border-color: var(--video-line) !important;
+  box-shadow: inset -1px 0 rgba(225, 245, 255, .045), 18px 0 50px rgba(0, 0, 0, .20) !important;
+  backdrop-filter: blur(26px) saturate(145%);
+}
+html.dark header[data-bar-glass] {
+  background: linear-gradient(105deg, rgba(12, 32, 52, .88), rgba(21, 48, 70, .72)) !important;
+  border: 1px solid var(--video-line) !important;
+  border-radius: 20px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .14), inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter: blur(26px) saturate(145%);
+}
+html.dark #main-accounting-viewport {
+  background:
+    radial-gradient(ellipse at 55% 0%, rgba(104, 180, 224, .09), transparent 48%),
+    transparent !important;
+}
+html.dark :is(.apex-surface, .glisse-card-elevate, .glisse-panel, .apex-hero-chart-surface) {
+  background:
+    linear-gradient(145deg, rgba(24, 51, 75, .83), rgba(9, 27, 45, .91)) !important;
+  border: 1px solid rgba(171, 219, 247, .16) !important;
+  border-radius: 22px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .18),
+    inset 0 1px 0 rgba(239, 249, 255, .055) !important;
+  backdrop-filter: blur(20px) saturate(135%);
+}
+html.dark #main-accounting-viewport :is([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"]) {
+  border-color: rgba(171, 219, 247, .12);
+}
+html.dark #main-accounting-viewport :is(.text-slate-900, .text-slate-800, .text-gray-900) {
+  color: #edf7ff !important;
+}
+html.dark #main-accounting-viewport :is(.text-slate-500, .text-slate-600, .text-gray-500) {
+  color: #9db6ca !important;
+}
+html.dark #main-accounting-viewport :is(input, select, textarea) {
+  color: #edf7ff;
+  background-color: rgba(5, 20, 35, .72);
+  border-color: rgba(169, 220, 250, .2);
+}
+html.dark #main-accounting-viewport :is(input, select, textarea)::placeholder {
+  color: #7894aa;
+}
+html.dark #main-accounting-viewport :is(button, a, [role="button"]) {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+html.dark #main-accounting-viewport :is(button, a, [role="button"]):focus-visible {
+  outline: 2px solid var(--video-ice);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(169, 227, 255, .12);
+}
+html.dark #main-accounting-viewport :is(.bg-white, .bg-slate-50, .bg-slate-100) {
+  background-color: rgba(16, 39, 60, .72) !important;
+}
+html.dark #main-accounting-viewport :is(.border-slate-100, .border-slate-200, .border-slate-300) {
+  border-color: rgba(171, 219, 247, .14) !important;
+}
+html.dark #main-accounting-viewport :is(.divide-slate-100 > :not([hidden]) ~ :not([hidden]), .divide-slate-200 > :not([hidden]) ~ :not([hidden])) {
+  border-color: rgba(171, 219, 247, .12) !important;
+}
+html.dark #main-accounting-viewport :is(.bg-indigo-600, .bg-blue-600) {
+  background: linear-gradient(135deg, #4c9cc8, #2776a7) !important;
+  box-shadow: 0 8px 22px rgba(36, 123, 176, .22);
+}
+html.dark #main-accounting-viewport :is(.text-indigo-600, .text-blue-600, .text-indigo-500) {
+  color: #a9e3ff !important;
+}
+html.dark #main-accounting-viewport :is(.ring-indigo-500, .ring-blue-500) {
+  --tw-ring-color: rgba(169, 227, 255, .48);
+}
+html.dark #main-accounting-viewport table thead {
+  background: rgba(13, 35, 55, .9);
+  color: #c8e8fa;
+}
+html.dark #main-accounting-viewport table tbody tr {
+  border-color: rgba(171, 219, 247, .1);
+}
+html.dark #main-accounting-viewport table tbody tr:hover {
+  background: rgba(117, 190, 229, .07);
+}
+html.dark #main-accounting-viewport :is(.recharts-cartesian-grid line, .recharts-cartesian-axis line) {
+  stroke: rgba(177, 218, 242, .14);
+}
+html.dark #main-accounting-viewport .recharts-text {
+  fill: #9db6ca;
+}
+html.dark .apex-mobile-drawer-panel,
+html.dark .apex-mobile-drawer-backdrop {
+  backdrop-filter: blur(24px);
+}
+@media (max-width: 767px) {
+  html.dark header[data-bar-glass] {
+    border-radius: 16px;
+  }
+  html.dark :is(.apex-surface, .glisse-card-elevate, .glisse-panel, .apex-hero-chart-surface) {
+    border-radius: 18px;
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.dark :is(aside[data-sidebar-mode], header[data-bar-glass], .apex-surface, .glisse-card-elevate, .glisse-panel) {
+    backdrop-filter: none !important;
+    background-color: #0d2439 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.dark #main-accounting-viewport :is(button, a, [role="button"]) {
+    transition: none !important;
+  }
+}
