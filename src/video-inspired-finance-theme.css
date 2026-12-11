@@ -302,3 +302,125 @@ html.dark .apex-mobile-drawer-backdrop {
 @media(max-width:1120px){.billion-video-grid{grid-template-columns:minmax(0,1.25fr) minmax(250px,.85fr)}}
 @media(max-width:800px){.billion-video-grid{grid-template-columns:1fr;min-height:0}.billion-video-map{min-height:360px}.billion-video-side{grid-template-columns:1fr 1fr;grid-template-rows:auto}.billion-video-lower{grid-template-columns:1fr 1.3fr}}
 @media(max-width:560px){.billion-video-opening{gap:10px}.billion-video-map{min-height:330px;border-radius:17px}.billion-video-map-top{padding:17px}.billion-video-map-top h2{font-size:15px}.billion-video-live{font-size:8px;padding:7px}.billion-video-pin{padding:7px 9px;font-size:9px}.billion-video-pin strong{font-size:11px}.billion-video-map-bottom{inset-inline:16px;bottom:15px}.billion-video-side,.billion-video-lower{grid-template-columns:1fr}.billion-video-panel{padding:16px}.billion-video-donut-row{justify-content:flex-start}}
+
+
+/* --------------------------------------------------------------------------
+   DESKTOP THEME PARITY — the reference composition must work in all 3 modes.
+   These rules intentionally scope the finance cockpit skin to the dashboard,
+   leaving accounting modules and their existing semantic states untouched.
+   -------------------------------------------------------------------------- */
+html:not(.dark) .billion-video-dashboard {
+  --bvd-ice: #285b78;
+  --bvd-muted: #647b8b;
+  --bvd-line: rgba(67, 104, 128, .18);
+  color: #172c3b;
+  border-color: rgba(83, 119, 143, .20);
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(180, 218, 238, .56), transparent 38%),
+    radial-gradient(ellipse at 96% 14%, rgba(203, 226, 238, .55), transparent 34%),
+    linear-gradient(145deg, #edf4f7, #e4edf2 54%, #f5f8fa);
+  box-shadow: 0 24px 64px rgba(42, 71, 88, .10), inset 0 1px rgba(255,255,255,.9);
+}
+html:not(.dark) .billion-video-dashboard::before {
+  opacity: .42;
+  background: linear-gradient(115deg, transparent 0 48%, rgba(72, 115, 143, .045) 49%, transparent 50%);
+}
+html:not(.dark) .billion-video-dashboard>header {
+  border-color: rgba(82, 119, 143, .19);
+  background: linear-gradient(120deg, rgba(255,255,255,.94), rgba(239,246,249,.91));
+  box-shadow: inset 0 1px rgba(255,255,255,.96), 0 14px 34px rgba(52,82,99,.08);
+}
+html:not(.dark) .billion-video-dashboard>header h1,
+html:not(.dark) .billion-video-dashboard :is(.text-slate-900,.text-slate-800,.text-gray-900) {
+  color: #172c3b !important;
+}
+html:not(.dark) .billion-video-dashboard>header>div:first-child>div:last-child,
+html:not(.dark) .billion-video-dashboard :is(.text-slate-500,.text-slate-600,.text-gray-500) {
+  color: #647b8b !important;
+}
+html:not(.dark) .billion-video-dashboard>nav {
+  border-color: rgba(82, 119, 143, .18);
+  background: rgba(255,255,255,.76);
+  box-shadow: inset 0 1px rgba(255,255,255,.95), 0 10px 28px rgba(52,82,99,.06);
+}
+html:not(.dark) .billion-video-dashboard :is(.apex-surface,.glisse-card-elevate,.glisse-panel,.apex-hero-chart-surface) {
+  color: #172c3b;
+  border-color: rgba(82, 119, 143, .18) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(239,246,249,.94)) !important;
+  box-shadow: 0 14px 34px rgba(52,82,99,.08), inset 0 1px rgba(255,255,255,.96) !important;
+  backdrop-filter: blur(16px) saturate(115%);
+}
+html:not(.dark) .billion-video-dashboard :is(.bg-white,.bg-slate-50,.bg-slate-100) {
+  background-color: rgba(255,255,255,.86) !important;
+}
+html:not(.dark) .billion-video-dashboard :is(.border-slate-100,.border-slate-200,.border-slate-300) {
+  border-color: rgba(82,119,143,.18) !important;
+}
+html:not(.dark) .billion-video-dashboard .apex-hero-chart-surface {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(144,197,224,.24), transparent 48%),
+    linear-gradient(145deg, #f9fcfd, #eaf2f6) !important;
+}
+html:not(.dark) .billion-video-dashboard .apex-hero-chart-surface :is(.text-slate-500,.text-slate-600) {
+  color: #647b8b !important;
+}
+html:not(.dark) .billion-video-dashboard .apex-hero-chart-surface .recharts-text { fill: #647b8b; }
+html:not(.dark) .billion-video-dashboard .apex-hero-chart-surface .recharts-cartesian-grid line { stroke: rgba(68,105,128,.15); }
+
+/* The hero panel remains the dominant visual anchor on desktop. */
+@media (min-width: 1280px) {
+  .billion-video-opening { gap: 16px; margin-bottom: 26px; }
+  .billion-video-grid { grid-template-columns: minmax(0, 1.62fr) minmax(300px, .82fr); min-height: 470px; gap: 16px; }
+  .billion-video-map { min-height: 470px; border-radius: 24px; }
+  .billion-video-side { gap: 16px; }
+  .billion-video-panel { padding: 22px; border-radius: 21px; }
+  .billion-video-lower { grid-template-columns: minmax(0, .88fr) minmax(0, 1.62fr); gap: 16px; }
+}
+
+/* Warm accounting paper: parchment surfaces with ink-like typography. */
+html.theme-paper .billion-video-dashboard {
+  --bvd-ice: #80552d;
+  --bvd-muted: #786b5c;
+  --bvd-line: rgba(133, 105, 69, .22);
+  color: #392f25;
+  border-color: rgba(151, 119, 75, .24);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(235, 217, 181, .58), transparent 40%),
+    radial-gradient(ellipse at 96% 12%, rgba(225, 207, 171, .38), transparent 34%),
+    linear-gradient(145deg, #f4eddd, #eee4d0 56%, #f8f2e7);
+  box-shadow: 0 24px 64px rgba(87, 65, 39, .10), inset 0 1px rgba(255,255,255,.9);
+}
+html.theme-paper .billion-video-dashboard::before { opacity: .38; }
+html.theme-paper .billion-video-dashboard>header {
+  border-color: rgba(151,119,75,.22);
+  background: linear-gradient(120deg, rgba(255,251,241,.96), rgba(244,235,216,.92));
+  box-shadow: inset 0 1px rgba(255,255,255,.95), 0 14px 34px rgba(87,65,39,.07);
+}
+html.theme-paper .billion-video-dashboard>header h1,
+html.theme-paper .billion-video-dashboard :is(.text-slate-900,.text-slate-800,.text-gray-900) { color: #392f25 !important; }
+html.theme-paper .billion-video-dashboard>header>div:first-child>div:last-child,
+html.theme-paper .billion-video-dashboard :is(.text-slate-500,.text-slate-600,.text-gray-500) { color: #786b5c !important; }
+html.theme-paper .billion-video-dashboard>nav {
+  border-color: rgba(151,119,75,.2);
+  background: rgba(255,250,239,.78);
+  box-shadow: inset 0 1px rgba(255,255,255,.9), 0 10px 28px rgba(87,65,39,.06);
+}
+html.theme-paper .billion-video-dashboard :is(.apex-surface,.glisse-card-elevate,.glisse-panel,.apex-hero-chart-surface) {
+  color: #392f25;
+  border-color: rgba(151,119,75,.2) !important;
+  background: linear-gradient(145deg, rgba(255,251,241,.97), rgba(244,235,216,.94)) !important;
+  box-shadow: 0 14px 34px rgba(87,65,39,.08), inset 0 1px rgba(255,255,255,.94) !important;
+  backdrop-filter: blur(14px);
+}
+html.theme-paper .billion-video-dashboard :is(.bg-white,.bg-slate-50,.bg-slate-100) { background-color: rgba(255,251,241,.9) !important; }
+html.theme-paper .billion-video-dashboard :is(.border-slate-100,.border-slate-200,.border-slate-300) { border-color: rgba(151,119,75,.2) !important; }
+html.theme-paper .billion-video-dashboard .apex-hero-chart-surface {
+  background: radial-gradient(ellipse at 80% 0%, rgba(224,197,148,.25), transparent 48%), linear-gradient(145deg,#fffaf0,#f0e6d2) !important;
+}
+html.theme-paper .billion-video-dashboard .apex-hero-chart-surface :is(.text-slate-500,.text-slate-600) { color: #786b5c !important; }
+html.theme-paper .billion-video-dashboard .apex-hero-chart-surface .recharts-text { fill: #786b5c; }
+html.theme-paper .billion-video-dashboard .apex-hero-chart-surface .recharts-cartesian-grid line { stroke: rgba(133,105,69,.16); }
+
+/* Keep the map as a photographic/diagram-like dark focal panel in every theme. */
+html:not(.dark) .billion-video-map,
+html.theme-paper .billion-video-map { box-shadow: 0 22px 54px rgba(54,70,77,.17), inset 0 1px rgba(255,255,255,.12); }
