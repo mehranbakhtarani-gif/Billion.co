@@ -3,7 +3,7 @@
   "repository": "https://github.com/mehranbakhtarani-gif/Billion-app",
   "repositoryIdentity": "mehranbakhtarani-gif/Billion-app",
   "baseCommit": "db4a3c3246f097438c398e015b3d4e9ea2e06c6c",
-  "generatedAt": "2026-12-11T23:47:08.334Z",
+  "generatedAt": "2026-12-11T23:57:49.104Z",
   "gitDirectoryPresent": false,
   "engineeringVerdict": "NOT PRODUCTION READY",
   "verificationRuntime": {
@@ -11,7 +11,7 @@
     "ciNode": "v24.12.0"
   },
   "verificationScript": "scripts/verify-delivery-manifest.mjs",
-  "fileCount": 329,
+  "fileCount": 331,
   "files": [
     {
       "path": ".agents/skills/ai-development-toolkit/SKILL.md",
@@ -149,9 +149,14 @@
       "sha256": "8b7e9f3a7b98af9e034cfab23af11cfd9edf7a633eb12a090d606e1280b023ed"
     },
     {
+      "path": "assets/figma-dashboard-background-mobile.png.b64",
+      "bytes": 425808,
+      "sha256": "9c760cb70f82b46ef76bce3de287b0a2b8b1db20fddc180ed8509e1961d6ba14"
+    },
+    {
       "path": "assets/figma-dashboard-background.png.b64",
-      "bytes": 3823676,
-      "sha256": "52bc674997cb3144d510d4d5299e9e57acbf7da669d6b9e29b7f781ef7bc1d8a"
+      "bytes": 2986048,
+      "sha256": "85f79abfce7feae99740ed6bfc75c2a56b3b91effff1d4139c8ca7a71cc5ea0f"
     },
     {
       "path": "deploy/mesh-signaling/.env.example",
@@ -299,9 +304,14 @@
       "sha256": "be26069c143e608e66230808652bbd1a2534af18a04509bc83d6ccf3ce6700f9"
     },
     {
+      "path": "public/images/figma-dashboard-background-mobile.png",
+      "bytes": 319355,
+      "sha256": "c441f9f45b0dbdfeecc52264dc424e52afb67d71a18ff86430309f9a0b1fe5d5"
+    },
+    {
       "path": "public/images/figma-dashboard-background.png",
-      "bytes": 1527809,
-      "sha256": "bde505332cdd4ad764383bbeab401979d787c0397fc773bb6282f706f1d65b64"
+      "bytes": 2239536,
+      "sha256": "f3ebafcb341447d71183af545e8e6e85448322ace0219f66e1bc66ab32f0faca"
     },
     {
       "path": "public/pwa-192x192.png",
@@ -330,8 +340,8 @@
     },
     {
       "path": "scripts/prepare-figma-dashboard-background.mjs",
-      "bytes": 826,
-      "sha256": "01c53da8b77081fcd6ebb09d537a7498efdcc7d7d5d4e1703f53ef1f906e6bd4"
+      "bytes": 1507,
+      "sha256": "e8025b28f9604faf1e23948670c39600924ce403f66f791ef86f2462acad1944"
     },
     {
       "path": "scripts/refresh-delivery-manifest.mjs",
@@ -505,8 +515,8 @@
     },
     {
       "path": "src/components/FigmaDashboardExperience.tsx",
-      "bytes": 22049,
-      "sha256": "14d62350be18fc94e2ccccba80d3de6b8ad95d5206e6e6a29208f15f3da8117d"
+      "bytes": 22124,
+      "sha256": "646edd0ad74df5dd67ae34a73e0cba955753a3d1260f572a13355481b88e5cb8"
     },
     {
       "path": "src/components/FinanceOpsView.tsx",
