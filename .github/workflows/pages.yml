@@ -45,11 +45,10 @@ jobs:
       - name: Build isolated preview PWA
         working-directory: preview-source
         env:
-          VITE_BASE_PATH: /Billion.co/preview/
           VITE_PWA_NAME: Billion.co آزمایشی
         run: |
           npm ci --no-audit --no-fund
-          npm run build
+          npm run build -- --base /Billion.co/preview/
       - name: Assemble main and preview sites
         run: |
           mkdir -p site/preview
