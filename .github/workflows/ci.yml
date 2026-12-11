@@ -48,7 +48,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Run test shard
-        run: npx tsx ${{ matrix.shard.files }}
+        run: |
+          for test_file in ${{ matrix.shard.files }}; do
+            echo "Running $test_file"
+            npx tsx "$test_file"
+          done
 
   verify:
     runs-on: ubuntu-latest
