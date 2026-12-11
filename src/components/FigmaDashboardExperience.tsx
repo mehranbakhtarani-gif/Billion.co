@@ -55,9 +55,10 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
   return (
     <section dir="rtl" data-figma-dashboard className="fixed inset-0 z-[80] overflow-y-auto bg-[#071827] text-[#eff7ff]">
       <div className="absolute inset-0 bg-[url('/images/figma-dashboard-background.png')] bg-cover bg-center" aria-hidden="true" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,19,32,.48),rgba(12,40,62,.13)_36%,rgba(5,17,29,.88))]" aria-hidden="true" />
+      <div className="absolute inset-0" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
       <div className="relative min-h-full">
-        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 border-b border-white/10 bg-[#0b1c2bc9] px-4 backdrop-blur-xl md:px-8">
+        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 border-b border-white/10 bg-[#0b1c2b40] px-4 backdrop-blur-md md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b7e7fa] text-xl font-black text-[#102130]">B</div>
             <div className="min-w-0">
@@ -101,14 +102,14 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
           <main dir="rtl" className="col-start-1 min-w-0 space-y-4 md:col-start-1 lg:col-start-2">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
-              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-white/10 bg-[#112a3bd1] p-4 shadow-2xl backdrop-blur-md md:min-h-[590px] md:p-6 md:block">
+              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[590px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#102638e8] px-4 py-2 text-xs font-semibold text-[#b7e7fa]">نمای زنده مالی · {toPersianDigits(totals.accounts)} حساب فعال</span>
                   <span className="rounded-full bg-[#102638e8] px-3 py-2 text-[11px] text-[#b7e7fa]">● همگام</span>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 top-16 opacity-80" style={{backgroundImage:'radial-gradient(ellipse at 50% 70%, rgba(120,180,215,.18), transparent 58%)'}}/>
                 <div className="relative mt-8 grid h-[350px] grid-cols-1 md:h-[430px]">
-                  <div className="absolute inset-0 rounded-[20px] border border-white/[.04] bg-[radial-gradient(ellipse_at_52%_50%,rgba(147,196,225,.12),transparent_65%)]"/>
+                  <div className="absolute inset-0 rounded-[20px] border border-white/[.025] bg-[radial-gradient(ellipse_at_52%_50%,rgba(147,196,225,.045),transparent_65%)]"/>
                   {mapPins.map((pin) => <div key={pin.label} className="absolute z-10" style={{left:pin.x,top:pin.y}}>
                     <div className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] shadow-lg md:text-xs ${pin.selected ? 'bg-[#b7e7fa] font-semibold text-[#102130]' : 'bg-[#102638ed] text-[#eff7ff]'}`}>{pin.label}</div>
                     <div className="mx-auto mt-2 h-3 w-3 rounded-full border-2 border-white bg-[#9be4ff] shadow-[0_0_18px_5px_rgba(155,228,255,.55)]"/>
