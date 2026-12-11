@@ -15,7 +15,7 @@ try {
   await page.waitForFunction(() => {
     const root = document.querySelector('#root');
     return Boolean(root && root.children.length > 0);
-  }, { timeout: 60000 });
+  }, undefined, { timeout: 60000 });
 
   const appState = await page.evaluate(() => ({
     direction: document.documentElement.dir || getComputedStyle(document.documentElement).direction,
@@ -39,6 +39,7 @@ try {
 
   await page.waitForFunction(
     () => 'serviceWorker' in navigator,
+    undefined,
     { timeout: 10000 },
   );
 
