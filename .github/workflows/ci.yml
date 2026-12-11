@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   test-shards:
+    timeout-minutes: 45
     name: Tests — ${{ matrix.shard.name }}
     runs-on: ubuntu-latest
     strategy:
@@ -55,6 +56,7 @@ jobs:
           done
 
   verify:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
