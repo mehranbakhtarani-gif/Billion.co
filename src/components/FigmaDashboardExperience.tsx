@@ -57,7 +57,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
       <div className="absolute inset-0 bg-[url('/images/figma-dashboard-background.png')] bg-cover bg-center" aria-hidden="true" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,19,32,.48),rgba(12,40,62,.13)_36%,rgba(5,17,29,.88))]" aria-hidden="true" />
       <div className="relative min-h-full">
-        <header className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 border-b border-white/10 bg-[#0b1c2bc9] px-4 backdrop-blur-xl md:px-8">
+        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 border-b border-white/10 bg-[#0b1c2bc9] px-4 backdrop-blur-xl md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b7e7fa] text-xl font-black text-[#102130]">B</div>
             <div className="min-w-0">
@@ -65,7 +65,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               <div className="hidden text-[10px] text-[#b7cbdc] sm:block">سامانه حسابداری و مدیریت مالی</div>
             </div>
           </div>
-          <label className="hidden h-11 w-full max-w-[440px] items-center gap-3 rounded-full border border-white/10 bg-[#1a2c3d]/90 px-4 text-[#b7cbdc] md:flex">
+          <label dir="rtl" className="hidden h-11 w-full max-w-[440px] items-center gap-3 rounded-full border border-white/10 bg-[#1a2c3d]/90 px-4 text-[#b7cbdc] md:flex">
             <Search size={17} />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجوی اسناد، حساب‌ها، اشخاص و کالاها…" className="w-full bg-transparent text-sm outline-none placeholder:text-[#8fa6b9]" />
           </label>
