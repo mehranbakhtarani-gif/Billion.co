@@ -45,11 +45,12 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
     { title: 'موجودی انبار', detail: `${toPersianDigits(products.length)} قلم کالا`, icon: Boxes, action: () => onNavigate('inventory', undefined, 'inv-products') },
   ];
 
+  // Coordinates follow the 988×616 Figma live-map frame (labels centered over their pins).
   const mapPins = [
-    { label: 'حساب ۱۰۱ · فعال', x: '52%', y: '18%' },
-    { label: 'بانک اصلی · فعال', x: '61%', y: '34%' },
-    { label: 'صندوق فروش · فعال', x: '25%', y: '48%' },
-    { label: 'سند ۰۷ · در انتظار', x: '57%', y: '79%', selected: true },
+    { label: 'حساب ۱۰۱ · فعال', x: '52%', y: '4%' },
+    { label: 'بانک اصلی · فعال', x: '60.8%', y: '16.9%' },
+    { label: 'صندوق فروش · فعال', x: '27.8%', y: '34.7%' },
+    { label: 'سند ۰۷ · در انتظار', x: '57.1%', y: '64.4%', selected: true },
   ];
 
   return (
@@ -102,19 +103,19 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
           <main dir="rtl" className="col-start-1 min-w-0 space-y-4 md:col-start-1 lg:col-start-2">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
-              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[590px] md:p-6 md:block">
+              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[616px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#102638e8] px-4 py-2 text-xs font-semibold text-[#b7e7fa]">نمای زنده مالی · {toPersianDigits(totals.accounts)} حساب فعال</span>
                   <span className="rounded-full bg-[#102638e8] px-3 py-2 text-[11px] text-[#b7e7fa]">● همگام</span>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 top-16 opacity-80" style={{backgroundImage:'radial-gradient(ellipse at 50% 70%, rgba(120,180,215,.18), transparent 58%)'}}/>
-                <div className="relative mt-8 grid h-[350px] grid-cols-1 md:h-[430px]">
+                <div className="absolute inset-0 grid h-full w-full grid-cols-1">
                   <div className="absolute inset-0 rounded-[20px] border border-white/[.025] bg-[radial-gradient(ellipse_at_52%_50%,rgba(147,196,225,.045),transparent_65%)]"/>
-                  {mapPins.map((pin) => <div key={pin.label} className="absolute z-10" style={{left:pin.x,top:pin.y}}>
+                  {mapPins.map((pin) => <div key={pin.label} className="absolute z-10 -translate-x-1/2" style={{left:pin.x,top:pin.y}}>
                     <div className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] shadow-lg md:text-xs ${pin.selected ? 'bg-[#b7e7fa] font-semibold text-[#102130]' : 'bg-[#102638ed] text-[#eff7ff]'}`}>{pin.label}</div>
-                    <div className="mx-auto mt-2 h-3 w-3 rounded-full border-2 border-white bg-[#9be4ff] shadow-[0_0_18px_5px_rgba(155,228,255,.55)]"/>
+                    <div className="mx-auto mt-4 h-3 w-3 rounded-full border-2 border-white bg-[#9be4ff] shadow-[0_0_18px_5px_rgba(155,228,255,.55)]"/>
                   </div>)}
-                  <div className="absolute bottom-3 right-3 flex flex-col gap-2">
+                  <div className="absolute right-3 top-[140px] flex flex-col gap-2">
                     {['نمای کل','حساب‌ها','اسناد','انبار'].map((filter) => <button key={filter} onClick={() => {setActiveMapFilter(filter); if(filter==='حساب‌ها') onNavigate('accounts'); if(filter==='اسناد') onNavigate('vouchers'); if(filter==='انبار') onNavigate('inventory');}} className={`rounded-full px-4 py-2 text-xs shadow-lg ${activeMapFilter===filter?'bg-[#b7e7fa] text-[#102130]':'bg-[#102638ed] text-white'}`}>{filter}</button>)}
                   </div>
                   <div className="absolute bottom-3 left-3 rounded-full bg-[#102638ed] px-3 py-2 text-[10px] text-[#b7e7fa]">نمای فعال: {activeMapFilter}</div>
