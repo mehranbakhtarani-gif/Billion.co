@@ -1597,7 +1597,7 @@ export const DashboardView: React.FC<{
                   <article className="billion-figma-metric"><span>مانده نقد و بانک</span><strong>{formatCompactMoney(liquidity, unit)}</strong><small>تومان · قابل استفاده</small><div className="billion-figma-spark spark-a"/></article>
                   <article className="billion-figma-metric"><span>اسناد معوق</span><strong>{toPersianDigits(unbalancedVouchersCount + overdueChequesCount)}</strong><small>نیازمند بررسی</small><div className="billion-figma-sticks">{[48,68,54,42,82,61].map((v,i)=><i key={i} style={{height:v+'%'}}/>)}</div></article>
                   <article className="billion-figma-metric"><span>فروش ماه جاری</span><strong>{formatCompactMoney(incomeStatement.netSales, unit)}</strong><small>تومان · این ماه</small><div className="billion-figma-spark spark-b"/></article>
-                  <article className="billion-figma-metric"><span>نسبت وصول مطالبات</span><strong>{toPersianDigits(Math.round((incomeStatement.netSales > 0 ? Math.min(1, incomeStatement.netSales / Math.max(incomeStatement.netSales, 1)) : 0)*100))}٪</strong><small>بر مبنای فروش ثبت‌شده</small><div className="billion-figma-gauge"><i/></div></article>
+                  <article className="billion-figma-metric"><span>نسبت وصول مطالبات</span><strong>{toPersianDigits(Math.round(incomeStatement.netSales > 0 ? Math.max(0, Math.min(100, ((incomeStatement.netSales - totalReceivables) / incomeStatement.netSales) * 100)) : 0))}٪</strong><small>بر مبنای فروش ثبت‌شده</small><div className="billion-figma-gauge"><i/></div></article>
                 </div>
               </section>
               <section className="billion-figma-pending">
