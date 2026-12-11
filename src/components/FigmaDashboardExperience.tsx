@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, Bell, BookOpen, Boxes, ChevronDown, CircleHelp, FileText, LayoutDashboard, Menu, Search, Settings, Wallet, X } from 'lucide-react';
+import { Activity, Bell, BookOpen, Boxes, ChevronDown, FileText, LayoutDashboard, Menu, Search, Settings, Wallet } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
 import { toPersianDigits } from '../lib/format';
 import type { ActiveModule } from '../types/accounting';
@@ -19,7 +19,7 @@ const moneyShort = (value: number) => {
 const monthBars = [28, 45, 63, 54, 76, 67, 51, 35, 18, 12, 9, 28];
 
 export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitchToClassic }) => {
-  const { profile, trialBalance, incomeStatement, vouchers, invoices, accounts, products, parties, cheques, activeOperator } = useAccounting();
+  const { trialBalance, incomeStatement, vouchers, invoices, accounts, products, parties, cheques, activeOperator } = useAccounting();
   const [search, setSearch] = useState('');
   const [activeMapFilter, setActiveMapFilter] = useState('نمای کل');
   const [menuOpen, setMenuOpen] = useState(false);
