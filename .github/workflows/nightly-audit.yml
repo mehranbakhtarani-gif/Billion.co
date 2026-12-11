@@ -1,4 +1,4 @@
-name: Nightly dependency audit
+name: Nightly security and application health
 
 on:
   schedule:
@@ -9,11 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: billion-nightly-audit
+  group: billion-nightly-health
   cancel-in-progress: true
 
 jobs:
-  dependency-audit:
+  dependency-security:
+    name: Dependency security audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,7 +26,7 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-      - name: Create dependency audit report
+      - name: Generate dependency audit report
         run: npm audit --json > npm-audit-report.json || true
       - name: Upload audit report
         if: always()
@@ -36,3 +37,22 @@ jobs:
           if-no-files-found: warn
       - name: Fail on high or critical vulnerabilities
         run: npm audit --audit-level=high
+
+  application-health:
+    name: Full application tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run complete application test suite
+        run: npm test
+      - name: Verify production PWA build
+        run: npm run build
