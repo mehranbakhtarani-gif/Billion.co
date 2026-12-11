@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FigmaDashboardExperience } from './FigmaDashboardExperience';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button as GlisseButton, Glass } from 'glisse';
@@ -255,6 +256,7 @@ export const DashboardView: React.FC<{
   initialIntent,
   clearIntent,
 }) => {
+  const [figmaMode, setFigmaMode] = useState(true);
   const {
     profile,
     isWorkspaceLoading,
@@ -1466,7 +1468,9 @@ export const DashboardView: React.FC<{
   ]);
   const balanceGlowClass = getBalanceGlowClass(balanceGlowLevel);
 
-  return (
+  return figmaMode ? (
+    <FigmaDashboardExperience onNavigate={onNavigate} onSwitchToClassic={() => setFigmaMode(false)} />
+  ) : (
     <div className="space-y-4">
       {/* Clean Executive Header Row */}
       <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
