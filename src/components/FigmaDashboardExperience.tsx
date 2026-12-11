@@ -87,8 +87,8 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </div>
         </header>
 
-        <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:grid-cols-[58px_minmax(0,1fr)] md:px-5 lg:grid-cols-[58px_minmax(0,1fr)_310px] lg:gap-5">
-          <nav aria-label="ناوبری اصلی" className="hidden h-fit flex-col gap-2 rounded-[20px] bg-[#182d40e8] p-2 shadow-xl md:flex md:sticky md:top-[92px]">
+        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:grid-cols-[minmax(0,1fr)_58px] md:px-5 lg:grid-cols-[310px_minmax(0,1fr)_58px] lg:gap-5">
+          <nav dir="rtl" aria-label="ناوبری اصلی" className="col-start-2 hidden h-fit flex-col gap-2 rounded-[20px] bg-[#182d40e8] p-2 shadow-xl md:col-start-2 md:flex md:sticky md:top-[92px] lg:col-start-3">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
               { icon: BookOpen, label: 'اسناد', action: () => onNavigate('vouchers', undefined, 'voucher-list') },
@@ -99,7 +99,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
             ].map(({ icon: Icon, label, action }, i) => <button key={label} title={label} onClick={action} className={`grid h-11 w-11 place-items-center rounded-xl transition ${i === 0 ? 'bg-[#7194aa66] text-[#b7e7fa]' : 'text-[#c2d5e4] hover:bg-white/10'}`}><Icon size={19}/></button>)}
           </nav>
 
-          <main className="min-w-0 space-y-4">
+          <main dir="rtl" className="col-start-1 min-w-0 space-y-4 md:col-start-1 lg:col-start-2">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
               <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-white/10 bg-[#112a3bd1] p-4 shadow-2xl backdrop-blur-md md:min-h-[590px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
@@ -154,7 +154,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
             </div>
           </main>
 
-          <aside className="space-y-4 lg:sticky lg:top-[92px] lg:h-fit">
+          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-1 lg:sticky lg:top-[92px] lg:h-fit">
             <section className="hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md xl:block">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">خلاصه مالی</h2><span className="text-[10px] text-[#9fc3d9]">به‌روزرسانی زنده</span></div>
               <div className="grid grid-cols-2 gap-3">
