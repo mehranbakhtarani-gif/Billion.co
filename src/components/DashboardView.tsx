@@ -1618,7 +1618,7 @@ export const DashboardView: React.FC<{
           <div className="billion-figma-bottom">
             <section className="billion-figma-bottom-card">
               <div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">ACCOUNT MIX</span><h3>ترکیب مانده حساب‌ها</h3></div><Landmark size={18}/></div>
-              <div className="billion-figma-mix"><div className="billion-figma-ring"><strong>{toPersianDigits(accounts.length)}</strong><small>حساب</small></div><div className="billion-figma-legend"><span><i/> بانک و صندوق <b>{toPersianDigits(accounts.length)} حساب</b></span><span><i/> دریافتنی‌ها <b>{formatCompactMoney(incomeStatement.netSales,unit)}</b></span><span><i/> پرداختنی‌ها <b>{formatCompactMoney(incomeStatement.totalExpenses,unit)}</b></span></div></div>
+              <div className="billion-figma-mix"><div className="billion-figma-ring"><strong>{toPersianDigits(accounts.length)}</strong><small>حساب</small></div><div className="billion-figma-legend"><span><i/> بانک و صندوق <b>{toPersianDigits(accounts.length)} حساب</b></span><span><i/> دریافتنی‌ها <b>{formatCompactMoney(incomeStatement.netSales,unit)}</b></span><span><i/> سود خالص <b>{formatCompactMoney(incomeStatement.netProfit,unit)}</b></span></div></div>
             </section>
             <section className="billion-figma-bottom-card billion-figma-trend">
               <div className="billion-figma-section-head"><div><span className="billion-figma-eyebrow">SALES & PURCHASES</span><h3>روند فروش و خرید</h3></div><Activity size={18}/></div>
