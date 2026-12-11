@@ -424,3 +424,68 @@ html.theme-paper .billion-video-dashboard .apex-hero-chart-surface .recharts-car
 /* Keep the map as a photographic/diagram-like dark focal panel in every theme. */
 html:not(.dark) .billion-video-map,
 html.theme-paper .billion-video-map { box-shadow: 0 22px 54px rgba(54,70,77,.17), inset 0 1px rgba(255,255,255,.12); }
+
+
+/* Reference reconstruction pass 2: landscape control-room composition.
+   The source video uses a wide media-led canvas, compact chrome, a narrow
+   information rail, then two broad analytics panels beneath it. */
+@media (min-width: 1280px) {
+  .billion-video-dashboard {
+    padding: 18px 22px 24px;
+    border-radius: 28px;
+    gap: 0;
+  }
+  .billion-video-dashboard > header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    min-height: 64px;
+  }
+  .billion-video-dashboard > header h1 {
+    font-size: 1.05rem;
+    letter-spacing: -.025em;
+  }
+  .billion-video-dashboard > header > div:last-child {
+    width: auto;
+    max-width: 760px;
+    flex: 1 1 720px;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .billion-video-dashboard > header > div:last-child > div:first-child {
+    flex: 1 1 220px;
+  }
+  .billion-video-dashboard > nav {
+    margin-bottom: 14px;
+    padding: 6px 10px;
+    border-radius: 14px;
+  }
+  .billion-video-opening { gap: 12px; margin: 0 0 18px; }
+  .billion-video-grid {
+    grid-template-columns: minmax(0, 1.9fr) minmax(285px, .72fr);
+    min-height: clamp(470px, 43vw, 610px);
+    gap: 12px;
+  }
+  .billion-video-map {
+    min-height: clamp(470px, 43vw, 610px);
+    border-radius: 18px;
+  }
+  .billion-video-map-art svg { opacity: .88; }
+  .billion-video-side { grid-template-rows: 1.08fr .92fr; gap: 12px; }
+  .billion-video-panel { padding: 18px; border-radius: 17px; }
+  .billion-video-lower {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.55fr);
+    gap: 12px;
+  }
+  .billion-video-dashboard .apex-hero-chart-surface { min-height: 410px; }
+}
+@media (min-width: 1600px) {
+  .billion-video-dashboard { max-width: 1760px; margin-inline: auto; }
+  .billion-video-grid { grid-template-columns: minmax(0, 2.05fr) minmax(310px, .7fr); }
+}
