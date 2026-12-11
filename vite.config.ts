@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
-    base: '/Billion.co/',
+    base: process.env.VITE_BASE_PATH || '/Billion.co/',
     plugins: [
       react(),
       tailwindcss(),
@@ -21,8 +21,8 @@ export default defineConfig(() => {
         includeAssets: [],
         manifest: {
           id: './',
-          name: 'Billion.co',
-          short_name: 'Billion.co',
+          name: process.env.VITE_PWA_NAME || 'Billion.co',
+          short_name: process.env.VITE_PWA_NAME || 'Billion.co',
           description: 'Billion.co — سامانه جامع حسابداری و مدیریت مالی',
           theme_color: '#0B0F17',
           background_color: '#0B0F17',
