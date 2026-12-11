@@ -1561,6 +1561,14 @@ export const DashboardView: React.FC<{
       {/* Figma 44:2 — rebuilt executive dashboard */}
       {activeWorkspaceTab === 'executive' && (
         <section className="billion-figma-dashboard" aria-label="داشبورد مالی Billion">
+          <nav className="billion-figma-navrail" aria-label="میانبرهای اصلی">
+            <button type="button" className="is-active" aria-label="داشبورد" title="داشبورد" onClick={() => setActiveWorkspaceTab('executive')}><LayoutDashboard size={19}/></button>
+            <button type="button" aria-label="دفتر کل" title="دفتر کل" onClick={() => onNavigate('ledger')}><BookOpen size={19}/></button>
+            <button type="button" aria-label="حساب‌ها" title="حساب‌ها" onClick={() => onNavigate('accounts')}><Landmark size={19}/></button>
+            <button type="button" aria-label="فعالیت‌ها" title="فعالیت‌ها" onClick={() => onNavigate('reports')}><Activity size={19}/></button>
+            <button type="button" aria-label="اشخاص" title="اشخاص" onClick={() => onNavigate('parties')}><Users size={19}/></button>
+            <button type="button" aria-label="تنظیمات" title="تنظیمات" onClick={() => onNavigate('settings')}><SlidersHorizontal size={19}/></button>
+          </nav>
           <div className="billion-figma-main">
             <section className="billion-figma-map" aria-label="نمای زنده مالی">
               <div className="billion-figma-map-scene" aria-hidden="true">
