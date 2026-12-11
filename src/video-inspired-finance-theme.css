@@ -845,3 +845,42 @@ html.theme-paper .billion-video-map { box-shadow: 0 22px 54px rgba(54,70,77,.17)
  .billion-video-dashboard .billion-figma-dashboard .billion-figma-summary{min-height:430px}
  .billion-video-dashboard .billion-figma-dashboard .billion-figma-metric{height:150px;min-height:150px}
 }
+
+
+/* Billion dashboard — rebuilt layout system */
+.billion-video-dashboard{direction:rtl;position:relative;min-height:calc(100vh - 72px);padding:0 12px 24px!important;gap:0!important;overflow:hidden;background:linear-gradient(180deg,#071827 0%,#102b40 60%,#071827 100%);color:#eff7ff}
+.billion-video-dashboard .billion-figma-topbar{min-height:93px;margin:0;padding:12px 24px;border:0;border-bottom:1px solid #a6d9f322;border-radius:0;background:linear-gradient(180deg,#172b3cdb,#12283bd9);box-shadow:none;backdrop-filter:blur(20px)}
+.billion-video-dashboard .billion-figma-dashboard{width:100%;max-width:1440px;margin:0 auto;padding:0 0 18px 70px;gap:14px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-main{grid-template-columns:minmax(0,2.38fr) minmax(390px,1fr);gap:14px;min-height:616px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-map{min-height:616px;border-radius:0 0 20px 20px;background-image:linear-gradient(180deg,#07182718,#0718272c 60%,#07182780),url("/assets/images/corporate_hq_banner_1795265734976.jpg");background-position:center;background-size:cover}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-map-scene{display:none}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-map-head{top:18px;right:24px;left:24px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-rail{gap:12px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-summary{min-height:422px;padding:16px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-metrics{gap:10px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-metric{height:164px;min-height:164px;padding:12px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-pending{min-height:126px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-activity{min-height:155px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-bottom{grid-template-columns:378px minmax(0,507px);gap:14px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-bottom-card{min-height:262px}
+.billion-video-dashboard .billion-figma-dashboard .billion-figma-navrail{top:212px;left:12px}
+.billion-video-dashboard:has(> .billion-figma-dashboard) > nav[aria-label="بخش‌های اولویت‌بندی‌شده داشبورد"],
+.billion-video-dashboard:has(> .billion-figma-dashboard) > nav[aria-label="بخش‌های اولویت‌بندی‌شده داشبورد"] ~ *{display:none!important}
+@media(max-width:1100px){
+ .billion-video-dashboard .billion-figma-dashboard{padding-left:64px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-main{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-bottom{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+@media(max-width:820px){
+ .billion-video-dashboard{padding:0 8px 16px!important;min-height:100vh}
+ .billion-video-dashboard .billion-figma-topbar{min-height:54px;margin:8px 5px 10px;padding:9px 13px;border:1px solid #9cc7e58c;border-radius:20px}
+ .billion-video-dashboard .billion-figma-dashboard{padding:0 5px 12px;gap:10px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-navrail,.billion-video-dashboard .billion-figma-dashboard .billion-figma-map,.billion-video-dashboard .billion-figma-dashboard .billion-figma-bottom{display:none!important}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-main{display:flex;flex-direction:column;min-height:0}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-rail{display:flex;min-height:0;gap:10px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-summary{height:430px;min-height:430px;padding:18px 14px;border-radius:22px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-metric{height:150px;min-height:150px;padding:12px;border-radius:16px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-pending{height:130px;min-height:130px;border-radius:20px}
+ .billion-video-dashboard .billion-figma-dashboard .billion-figma-activity{height:152px;min-height:152px;border-radius:20px}
+}
