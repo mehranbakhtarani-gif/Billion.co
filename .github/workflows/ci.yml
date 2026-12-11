@@ -29,14 +29,14 @@ jobs:
       matrix:
         shard:
           include:
-          - name: accounting-and-ledger
-            files: "tests/accounting-security-recovery.test.ts tests/phase1-accounting-math-audit.test.ts tests/phase2-architecture-security-audit.test.ts tests/phase3-hardware-network-offline-audit.test.ts tests/erp-integrity-audit.test.ts tests/voucher-templates.test.ts tests/billion-upgrades.test.ts tests/pending-approvals-summary.test.ts tests/finance-tab-interactions.test.ts tests/report-pdf-print-columns.test.ts tests/integration.test.ts tests/three-user-real-world-erp-simulation.test.ts"
-          - name: security-and-audits
-            files: "tests/audit-10point-remediation.test.ts tests/audit-21-remediation.test.ts tests/autonomous-deep-erp-audit-regression.test.ts tests/comprehensive-security-rbac-bootstrap-p2p-irr-outbox.test.ts tests/deep-audit-3device-bigint.test.ts tests/deep-erp-hardening-audit.test.ts tests/enterprise-mesh-atomicity-audit.test.ts tests/full-remediation-verification.test.ts tests/principal-audit-remediation.test.ts tests/qa-stress-security-inventory.test.ts"
-          - name: offline-and-sync
-            files: "tests/local-backup-persistence-integrity.test.ts tests/local-mesh-lww-outbox.test.ts tests/normalized-baseline-backup-guard.test.ts tests/offline-first-atomicity-audit.test.ts tests/offline-first-pwa-25-scenarios.test.ts tests/static-standalone-pwa-no-server.test.ts tests/sync-conflict-resolution.test.ts tests/lifecycle-audit-and-offline-ai.test.ts tests/windows-peerjs-launcher.test.ts tests/memory-leak-guard.test.ts"
-          - name: ui-and-platform
-            files: "tests/adaptive-motion-and-session-lock.test.ts tests/dashboard-fx-cards.test.ts tests/fuzzy-search-and-audit.test.ts tests/module-preloader-policy.test.ts tests/money-input-formatting.test.ts tests/smart-intelligence-upgrades.test.ts tests/twenty-design-laws-ui.test.ts tests/ui-controls-and-themes-verification.test.ts tests/ui-theme-customizer.test.ts tests/ux-motion-19-principles.test.ts"
+            - name: accounting-and-ledger
+              files: "tests/accounting-security-recovery.test.ts tests/phase1-accounting-math-audit.test.ts tests/phase2-architecture-security-audit.test.ts tests/phase3-hardware-network-offline-audit.test.ts tests/erp-integrity-audit.test.ts tests/voucher-templates.test.ts tests/billion-upgrades.test.ts tests/pending-approvals-summary.test.ts tests/finance-tab-interactions.test.ts tests/report-pdf-print-columns.test.ts tests/integration.test.ts tests/three-user-real-world-erp-simulation.test.ts"
+            - name: security-and-audits
+              files: "tests/audit-10point-remediation.test.ts tests/audit-21-remediation.test.ts tests/autonomous-deep-erp-audit-regression.test.ts tests/comprehensive-security-rbac-bootstrap-p2p-irr-outbox.test.ts tests/deep-audit-3device-bigint.test.ts tests/deep-erp-hardening-audit.test.ts tests/enterprise-mesh-atomicity-audit.test.ts tests/full-remediation-verification.test.ts tests/principal-audit-remediation.test.ts tests/qa-stress-security-inventory.test.ts"
+            - name: offline-and-sync
+              files: "tests/local-backup-persistence-integrity.test.ts tests/local-mesh-lww-outbox.test.ts tests/normalized-baseline-backup-guard.test.ts tests/offline-first-atomicity-audit.test.ts tests/offline-first-pwa-25-scenarios.test.ts tests/static-standalone-pwa-no-server.test.ts tests/sync-conflict-resolution.test.ts tests/lifecycle-audit-and-offline-ai.test.ts tests/windows-peerjs-launcher.test.ts tests/memory-leak-guard.test.ts"
+            - name: ui-and-platform
+              files: "tests/adaptive-motion-and-session-lock.test.ts tests/dashboard-fx-cards.test.ts tests/fuzzy-search-and-audit.test.ts tests/module-preloader-policy.test.ts tests/money-input-formatting.test.ts tests/smart-intelligence-upgrades.test.ts tests/twenty-design-laws-ui.test.ts tests/ui-controls-and-themes-verification.test.ts tests/ui-theme-customizer.test.ts tests/ux-motion-19-principles.test.ts"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
