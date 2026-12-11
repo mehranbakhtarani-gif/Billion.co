@@ -532,3 +532,114 @@ html.theme-paper .billion-video-map { box-shadow: 0 22px 54px rgba(54,70,77,.17)
  .billion-video-map{min-height:340px!important}
  .billion-video-side,.billion-video-lower{grid-template-columns:1fr!important}
 }
+
+
+/* --------------------------------------------------------------------------
+   FIGMA MATCH — Billion desktop dashboard, RTL-first composition
+   Figma frame: 1440 × 1000. Keep all existing accounting behavior intact.
+   -------------------------------------------------------------------------- */
+.billion-video-dashboard[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  --bvd-ice: #b7e7fa;
+  --bvd-muted: #b7cbdc;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 18px 22px 26px;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(90,93,115,.22), rgba(20,59,88,.04) 20%, rgba(6,21,33,.52)),
+    radial-gradient(ellipse at 48% 0%, rgba(128,177,207,.18), transparent 48%),
+    linear-gradient(145deg,#172b3e 0%,#102b42 54%,#081b2c 100%);
+}
+.billion-video-dashboard[dir="rtl"] > header {
+  direction: rtl;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(480px,1.35fr);
+  align-items: center;
+  gap: 20px;
+  min-height: 82px;
+  padding: 12px 18px;
+  border: 1px solid rgba(183,231,250,.13);
+  border-radius: 18px;
+  background: linear-gradient(105deg,rgba(24,43,60,.78),rgba(35,59,80,.72));
+  box-shadow: 0 12px 34px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.05);
+}
+.billion-video-dashboard[dir="rtl"] > header h1 {font-size:clamp(18px,1.6vw,23px);line-height:1.35;text-align:right}
+.billion-video-dashboard[dir="rtl"] > header>div:first-child>div:last-child {justify-content:flex-start}
+.billion-video-dashboard[dir="rtl"] > header>div:last-child {
+  direction:rtl;
+  display:grid;
+  grid-template-columns:minmax(210px,1fr) auto auto auto;
+  gap:8px;
+  align-items:center;
+  justify-content:stretch;
+}
+.billion-video-dashboard[dir="rtl"] > header>div:last-child>div:first-child {grid-column:auto;min-width:0}
+.billion-video-dashboard[dir="rtl"] .billion-video-opening {gap:14px;margin:12px 0 18px}
+.billion-video-dashboard[dir="rtl"] .billion-video-grid {
+  direction:rtl;
+  grid-template-columns:minmax(0,1.95fr) minmax(275px,.72fr);
+  gap:14px;
+  min-height:520px;
+}
+.billion-video-dashboard[dir="rtl"] .billion-video-map {
+  min-height:520px;
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(173,218,239,.12),transparent 40%),
+    linear-gradient(145deg,rgba(37,69,92,.94),rgba(8,28,46,.97));
+}
+.billion-video-dashboard[dir="rtl"] .billion-video-map-art svg {opacity:.78;filter:saturate(.58) contrast(1.02)}
+.billion-video-dashboard[dir="rtl"] .billion-video-map-top {direction:rtl;padding:22px 24px}
+.billion-video-dashboard[dir="rtl"] .billion-video-map-top>div {text-align:right}
+.billion-video-dashboard[dir="rtl"] .billion-video-map-bottom {direction:rtl}
+.billion-video-dashboard[dir="rtl"] .billion-video-map-bottom>div {text-align:right}
+.billion-video-dashboard[dir="rtl"] .billion-video-side {grid-template-rows:1fr 1fr;gap:14px}
+.billion-video-dashboard[dir="rtl"] .billion-video-panel {border-radius:18px;padding:18px 19px}
+.billion-video-dashboard[dir="rtl"] .billion-video-panel-head {direction:rtl}
+.billion-video-dashboard[dir="rtl"] .billion-video-panel-head>div {text-align:right}
+.billion-video-dashboard[dir="rtl"] .billion-video-big-number {text-align:right;font-size:clamp(24px,2.1vw,30px);margin-top:16px}
+.billion-video-dashboard[dir="rtl"] .billion-video-mini-legend,
+.billion-video-dashboard[dir="rtl"] .billion-video-task-row,
+.billion-video-dashboard[dir="rtl"] .billion-video-chart-foot {direction:rtl}
+.billion-video-dashboard[dir="rtl"] .billion-video-lower {
+  direction:rtl;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.52fr);
+  gap:14px;
+}
+.billion-video-dashboard[dir="rtl"] .billion-video-donut-row {direction:rtl}
+.billion-video-dashboard[dir="rtl"] .billion-video-legend {text-align:right}
+.billion-video-dashboard[dir="rtl"] .billion-video-chart-foot strong {text-align:left}
+.billion-video-dashboard[dir="rtl"] > nav {direction:rtl}
+.billion-video-dashboard[dir="rtl"] > nav>div {direction:rtl}
+.billion-video-dashboard[dir="rtl"] :is(button,a,[role=button]) {font-family:inherit}
+@media (min-width:1280px) {
+  .billion-video-dashboard[dir="rtl"] {padding:16px 22px 24px}
+  .billion-video-dashboard[dir="rtl"] .billion-video-grid {min-height:520px}
+}
+@media (max-width:1100px) {
+  .billion-video-dashboard[dir="rtl"] > header {grid-template-columns:1fr}
+  .billion-video-dashboard[dir="rtl"] > header>div:last-child {grid-template-columns:minmax(180px,1fr) auto auto}
+  .billion-video-dashboard[dir="rtl"] .billion-video-grid {grid-template-columns:minmax(0,1.35fr) minmax(245px,.85fr)}
+}
+@media (max-width:800px) {
+  .billion-video-dashboard[dir="rtl"] {padding:12px;border-radius:20px}
+  .billion-video-dashboard[dir="rtl"] > header {grid-template-columns:1fr;padding:16px;border-radius:18px}
+  .billion-video-dashboard[dir="rtl"] > header>div:last-child {grid-template-columns:1fr 1fr}
+  .billion-video-dashboard[dir="rtl"] > header>div:last-child>div:first-child {grid-column:1/-1}
+  .billion-video-dashboard[dir="rtl"] .billion-video-grid {grid-template-columns:1fr;min-height:0}
+  .billion-video-dashboard[dir="rtl"] .billion-video-map {min-height:390px}
+  .billion-video-dashboard[dir="rtl"] .billion-video-side {grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .billion-video-dashboard[dir="rtl"] .billion-video-lower {grid-template-columns:1fr 1.3fr}
+}
+@media (max-width:560px) {
+  .billion-video-dashboard[dir="rtl"] {padding:9px}
+  .billion-video-dashboard[dir="rtl"] > header>div:last-child {grid-template-columns:1fr 1fr}
+  .billion-video-dashboard[dir="rtl"] .billion-video-map {min-height:330px}
+  .billion-video-dashboard[dir="rtl"] .billion-video-map-top {padding:15px}
+  .billion-video-dashboard[dir="rtl"] .billion-video-side,
+  .billion-video-dashboard[dir="rtl"] .billion-video-lower {grid-template-columns:1fr}
+  .billion-video-dashboard[dir="rtl"] .billion-video-panel {padding:16px}
+}
