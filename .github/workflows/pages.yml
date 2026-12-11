@@ -1,10 +1,10 @@
-
-name: Deploy PWA to GitHub Pages
+name: Deploy main PWA and isolated preview
 
 on:
   push:
     branches:
       - main
+      - automation/pwa-preview-and-ci
   workflow_dispatch:
 
 permissions:
@@ -13,45 +13,54 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: billion-pages-deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout main source
         uses: actions/checkout@v4
-
+        with:
+          ref: main
+          path: main-source
+      - name: Checkout preview source
+        uses: actions/checkout@v4
+        with:
+          ref: automation/pwa-preview-and-ci
+          path: preview-source
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24.12.0
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Build PWA
-        run: npm run build
-
+      - name: Build main PWA
+        working-directory: main-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Build isolated preview PWA
+        working-directory: preview-source
+        env:
+          VITE_BASE_PATH: /Billion.co/preview/
+          VITE_PWA_NAME: Billion.co آزمایشی
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Assemble main and preview sites
+        run: |
+          mkdir -p site/preview
+          cp -a main-source/dist/. site/
+          cp -a preview-source/dist/. site/preview/
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Upload build artifact
+      - name: Upload combined Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-    needs: build
-
-    steps:
+          path: ./site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
