@@ -143,21 +143,37 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </section>
             </div>
 
-            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.78fr_1fr] md:grid lg:absolute lg:left-[83px] lg:top-[614px] lg:ml-0 lg:mt-0 lg:w-[899px] lg:max-w-none lg:grid-cols-[378px_507px] lg:gap-[14px]">
-              <section dir="rtl" className="h-[244px] rounded-[20px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#112434f5] p-4 shadow-xl backdrop-blur-md">
-                <h3 className="text-lg font-bold">ترکیب مانده حساب‌ها</h3><p className="mt-1 text-xs text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
-                <div className="mt-5 flex items-center justify-between gap-4">
-                  <div className="relative grid h-32 w-32 shrink-0 place-items-center">
-                    <svg viewBox="0 0 140 140" className="absolute inset-0 h-full w-full -rotate-[125deg]"><circle cx="70" cy="70" r="54" fill="none" stroke="#29465b" strokeWidth="8" strokeDasharray="250 340" strokeLinecap="round"/><circle cx="70" cy="70" r="43" fill="none" stroke="#29465b" strokeWidth="7" strokeDasharray="205 270" strokeLinecap="round"/><circle cx="70" cy="70" r="32" fill="none" stroke="#29465b" strokeWidth="6" strokeDasharray="155 201" strokeLinecap="round"/><circle cx="70" cy="70" r="54" fill="none" stroke="#82d5f3" strokeWidth="8" strokeDasharray="164 340" strokeLinecap="round"/><circle cx="70" cy="70" r="43" fill="none" stroke="#b9e8fb" strokeWidth="7" strokeDasharray="118 270" strokeLinecap="round"/><circle cx="70" cy="70" r="32" fill="none" stroke="#e8f4fb" strokeWidth="6" strokeDasharray="86 201" strokeLinecap="round"/></svg>
-                    <div className="text-center"><strong className="block text-xl">{toPersianDigits(totals.accounts)}</strong><span className="text-[10px] text-[#b7cbdc]">حساب</span></div>
-                  </div>
-                  <div className="space-y-4 text-xs"><p className="text-[#9fd8f5]">● بانک و صندوق <b className="mr-2">۴۸٪</b></p><p className="text-[#c6eafe]">● دریافتنی‌ها <b className="mr-2">۳۲٪</b></p><p>● پرداختنی‌ها <b className="mr-2">۲۰٪</b></p></div>
+            <div dir="ltr" className="hidden grid-cols-1 gap-4 md:grid lg:absolute lg:left-[83px] lg:top-[614px] lg:ml-0 lg:mt-0 lg:w-[899px] lg:max-w-none lg:grid-cols-[378px_507px] lg:gap-[14px]">
+              <section dir="rtl" className="relative h-[262px] rounded-[20px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#112434f5] p-4 shadow-xl backdrop-blur-md">
+                <h3 className="absolute right-[18px] top-[14px] text-[21px] font-semibold leading-[31px]">ترکیب مانده حساب‌ها</h3>
+                <p className="absolute right-[18px] top-[45px] text-[13px] leading-[19px] text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
+                <div className="absolute left-[22px] top-[98px] grid h-[132px] w-[136px] place-items-center">
+                  <svg viewBox="0 0 140 140" className="absolute inset-0 h-full w-full -rotate-[125deg]">
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="#29465b" strokeWidth="8" strokeDasharray="250 340" strokeLinecap="round"/>
+                    <circle cx="70" cy="70" r="43" fill="none" stroke="#29465b" strokeWidth="7" strokeDasharray="184 270" strokeLinecap="round"/>
+                    <circle cx="70" cy="70" r="32" fill="none" stroke="#29465b" strokeWidth="6" strokeDasharray="161 201" strokeLinecap="round"/>
+                    <circle cx="70" cy="70" r="54" fill="none" stroke="#82d5f3" strokeWidth="8" strokeDasharray="163 340" strokeLinecap="round"/>
+                    <circle cx="70" cy="70" r="43" fill="none" stroke="#b9e8fb" strokeWidth="7" strokeDasharray="86 270" strokeLinecap="round"/>
+                    <circle cx="70" cy="70" r="32" fill="none" stroke="#e8f4fb" strokeWidth="6" strokeDasharray="40 201" strokeLinecap="round"/>
+                  </svg>
+                  <div className="z-10 text-center"><strong className="block text-2xl">{toPersianDigits(totals.accounts)}</strong><span className="text-[11px] text-[#b7cbdc]">حساب</span></div>
+                </div>
+                <div className="absolute right-[18px] top-[108px] space-y-[18px] text-[14px]">
+                  <p className="text-[#9fd8f5]">● بانک و صندوق <b className="mr-2">۴۸٪</b></p>
+                  <p className="text-[#c6eafe]">● دریافتنی‌ها <b className="mr-2">۳۲٪</b></p>
+                  <p>● پرداختنی‌ها <b className="mr-2">۲۰٪</b></p>
                 </div>
               </section>
-              <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
-                <div className="flex items-start justify-between"><div><h3 className="text-lg font-bold">روند فروش و خرید</h3><p className="mt-1 text-xs text-[#b7cbdc]">گردش مالی ماهانه · ۱۲ ماه اخیر</p></div><button onClick={() => onNavigate('reports')} className="text-xs text-[#9fd8f5]">گزارش کامل ←</button></div>
-                <div className="mt-5 flex h-36 items-end justify-between gap-2 border-b border-white/15 px-1">{monthBars.map((h,i)=><div key={i} className="relative flex h-full flex-1 items-end justify-center"><div className="absolute bottom-0 h-full w-[62%] rounded-t-md bg-white/[.055]"/><div className={`relative z-10 w-[62%] rounded-t-md ${i===2?'bg-gradient-to-t from-[#3e9fc6] to-[#9be4ff]':'bg-gradient-to-t from-[#8baabd] to-[#eff7ff]'}`} style={{height:`${h}%`}}/></div>)}</div>
-                <div className="mt-2 flex justify-between text-[9px] text-[#b7cbdc]">{['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور'].map(x=><span key={x}>{x}</span>)}</div>
+              <section dir="rtl" className="relative h-[262px] rounded-[20px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#112434f5] p-4 shadow-xl backdrop-blur-md">
+                <h3 className="absolute right-[18px] top-[14px] text-[21px] font-semibold leading-[31px]">روند فروش و خرید</h3>
+                <p className="absolute right-[18px] top-[45px] text-[13px] leading-[19px] text-[#b7cbdc]">گردش مالی ماهانه · ۱۲ ماه اخیر</p>
+                <button onClick={() => onNavigate('reports')} className="absolute left-[18px] top-[22px] text-xs text-[#9fd8f5]">گزارش کامل ←</button>
+                <div className="absolute left-[27px] top-[89px] grid h-[121px] w-[434px] grid-cols-12 gap-[22px] border-b border-[#7498b357]">
+                  {monthBars.map((h,i)=><div key={i} className="relative h-[121px] w-4 rounded-[8px] bg-white/[.055]">
+                    <div className={`absolute bottom-0 left-0 w-4 rounded-[8px] ${i===2?'bg-gradient-to-b from-[#b6eeff] to-[#4aa6d7]':'bg-gradient-to-b from-[#f4fbff] to-[#94b2c9]'}`} style={{height:`${h}px`}}/>
+                  </div>)}
+                </div>
+                <div className="absolute left-[27px] top-[225px] grid w-[434px] grid-cols-12 gap-[22px] text-center text-[10px] text-[#b7cbdc]">{['مهر','آبا','آذر','دی','بهم','اسف','فرو','ارد','خرد','تیر','مرد','شهر'].map(x=><span key={x} className="w-4 -translate-x-[10px] whitespace-nowrap">{x}</span>)}</div>
               </section>
             </div>
           </main>
@@ -178,7 +194,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               <div className="mt-3 flex items-center justify-between text-[10px] text-[#b7cbdc]"><span>مرحله ۳ از ۴</span><span>{toPersianDigits(pendingVouchers.length)} سند در صف بررسی</span></div>
               <div className="mt-2 grid grid-cols-4 gap-1.5"><span className="h-3 rounded-full bg-[#344e61]"/><span className="h-3 rounded-full bg-[#9be4ff]"/><span className="h-3 rounded-full bg-[#70b8d8]"/><span className="h-3 rounded-full bg-[#70b8d8]"/></div>
             </section>
-            <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
+            <section className="h-[244px] rounded-[20px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#112434f5] p-4 shadow-xl backdrop-blur-md">
               <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">فعالیت‌های اخیر</h2><button onClick={() => onNavigate('audit')} className="text-[10px] text-[#9fd8f5]">همه</button></div>
               <div className="divide-y divide-white/10">{recentItems.map(({title,detail,icon:Icon,action})=><button key={title} onClick={action} className="flex w-full items-center gap-3 py-3 text-right hover:bg-white/[.04]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><Icon size={16}/></span><span className="min-w-0 flex-1"><strong className="block text-xs">{title}</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">{detail}</span></span><ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/></button>)}</div>
             </section>
