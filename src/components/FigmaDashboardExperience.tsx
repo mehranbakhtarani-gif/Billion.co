@@ -172,7 +172,26 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
               <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">فعالیت‌های اخیر</h2><button onClick={() => onNavigate('audit')} className="text-[10px] text-[#9fd8f5]">همه</button></div>
               <div className="divide-y divide-white/10">{recentItems.map(({title,detail,icon:Icon,action})=><button key={title} onClick={action} className="flex w-full items-center gap-3 py-3 text-right hover:bg-white/[.04]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><Icon size={16}/></span><span className="min-w-0 flex-1"><strong className="block text-xs">{title}</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">{detail}</span></span><ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/></button>)}</div>
             </section>
-            <section className="rounded-[22px] border border-white/10 bg-[#122a3bdc] p-4 shadow-xl backdrop-blur-md">
+            <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-xl backdrop-blur-md">
+              <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">وظایف امروز</h2><span className="rounded-full bg-[#b7e7fa] px-2 py-1 text-[10px] font-bold text-[#102130]">{toPersianDigits(pendingVouchers.length + cheques.filter((c: any) => ['overdue','returned','معوق'].includes(String(c.status || '').toLowerCase())).length)}</span></div>
+              <button onClick={() => onNavigate('vouchers', undefined, 'voucher-list')} className="flex w-full items-center gap-3 rounded-xl bg-[#102638] p-3 text-right hover:bg-[#19374c]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><FileText size={16}/></span>
+                <span className="min-w-0 flex-1"><strong className="block text-xs">بررسی اسناد در انتظار</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">نیازمند تأیید مدیر مالی</span></span>
+                <ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/>
+              </button>
+              <button onClick={() => onNavigate('treasury', 'cheques', 'tr-cheques')} className="mt-2 flex w-full items-center gap-3 rounded-xl bg-[#102638] p-3 text-right hover:bg-[#19374c]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><Wallet size={16}/></span>
+                <span className="min-w-0 flex-1"><strong className="block text-xs">پیگیری چک‌ها</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">بررسی سررسید و وضعیت چک‌ها</span></span>
+                <ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/>
+              </button>
+            </section>
+            <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-xl backdrop-blur-md">
+              <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">مرکز پیام‌ها</h2><span className="text-[10px] text-[#b7cbdc]">آخرین رویدادها</span></div>
+              <button onClick={() => onNavigate('audit', undefined, 'audit-center')} className="flex w-full items-center gap-3 py-2 text-right hover:bg-white/[.04]">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130] text-xs font-bold">م</span>
+                <span className="min-w-0 flex-1"><strong className="block text-xs">مدیر مالی</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">گزارش فعالیت‌های اخیر را مشاهده کنید</span></span>
+              </button>
+              <div className="my-2 h-px bg-white/10"/>
               <div className="flex items-center justify-between text-xs"><span className="text-[#b7cbdc]">طرف‌حساب‌ها</span><strong>{toPersianDigits(parties.length)}</strong></div>
               <div className="mt-3 flex items-center justify-between text-xs"><span className="text-[#b7cbdc]">چک‌های ثبت‌شده</span><strong>{toPersianDigits(cheques.length)}</strong></div>
               <div className="mt-3 flex items-center justify-between text-xs"><span className="text-[#b7cbdc]">وضعیت سیستم</span><strong className="text-[#9be4ff]">فعال</strong></div>
