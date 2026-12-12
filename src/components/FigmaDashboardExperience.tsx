@@ -55,7 +55,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
   return (
     <section dir="rtl" data-figma-dashboard className="fixed inset-0 z-[2147483000] overflow-y-auto bg-[#071827] text-[#eff7ff]">
-      <picture className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
+      <picture className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
         <source media="(max-width: 767px)" srcSet={import.meta.env.BASE_URL + 'images/figma-dashboard-background-mobile.png'} />
         <img
           src={import.meta.env.BASE_URL + 'images/figma-dashboard-background.png'}
@@ -63,9 +63,9 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           className="h-full w-full object-cover object-center"
         />
       </picture>
-      <div className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
-      <div className="relative min-h-full">
+      <div className="pointer-events-none absolute inset-0 z-10" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
+      <div className="relative z-20 min-h-full">
         <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[92px] max-w-[1600px] items-center justify-start gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8 lg:px-11">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b7e7fa] text-xl font-black text-[#102130]">B</div>
@@ -96,7 +96,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </div>
         </header>
 
-        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-[-1px] lg:mr-7 lg:max-w-none lg:grid-cols-[minmax(0,988px)_408px] lg:gap-4 lg:pt-0">
+        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-0 lg:mr-10 lg:max-w-none lg:grid-cols-[minmax(0,987px)_397px] lg:gap-4 lg:pt-0">
           <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[120px] z-20 hidden flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl md:flex">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
@@ -143,19 +143,20 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </section>
             </div>
 
-            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.75fr_1fr] md:grid lg:-mt-[18px] lg:ml-[84px] lg:max-w-[900px]">
+            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.78fr_1fr] md:grid lg:-mt-[18px] lg:ml-[84px] lg:max-w-[900px]">
               <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <h3 className="text-lg font-bold">ترکیب مانده حساب‌ها</h3><p className="mt-1 text-xs text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
                 <div className="mt-5 flex items-center justify-between gap-4">
-                  <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-full" style={{background:'conic-gradient(#82d5f3 0 48%, #b9e8fb 48% 80%, #e8f4fb 80% 100%)'}}>
-                    <div className="grid h-[88px] w-[88px] place-items-center rounded-full bg-[#193348]"><div className="text-center"><strong className="block text-2xl">{toPersianDigits(totals.accounts)}</strong><span className="text-[10px] text-[#b7cbdc]">حساب</span></div></div>
+                  <div className="relative grid h-32 w-32 shrink-0 place-items-center">
+                    <svg viewBox="0 0 140 140" className="absolute inset-0 h-full w-full -rotate-[125deg]"><circle cx="70" cy="70" r="54" fill="none" stroke="#29465b" strokeWidth="8" strokeDasharray="250 340" strokeLinecap="round"/><circle cx="70" cy="70" r="43" fill="none" stroke="#29465b" strokeWidth="7" strokeDasharray="205 270" strokeLinecap="round"/><circle cx="70" cy="70" r="32" fill="none" stroke="#29465b" strokeWidth="6" strokeDasharray="155 201" strokeLinecap="round"/><circle cx="70" cy="70" r="54" fill="none" stroke="#82d5f3" strokeWidth="8" strokeDasharray="164 340" strokeLinecap="round"/><circle cx="70" cy="70" r="43" fill="none" stroke="#b9e8fb" strokeWidth="7" strokeDasharray="118 270" strokeLinecap="round"/><circle cx="70" cy="70" r="32" fill="none" stroke="#e8f4fb" strokeWidth="6" strokeDasharray="86 201" strokeLinecap="round"/></svg>
+                    <div className="text-center"><strong className="block text-xl">{toPersianDigits(totals.accounts)}</strong><span className="text-[10px] text-[#b7cbdc]">حساب</span></div>
                   </div>
                   <div className="space-y-4 text-xs"><p className="text-[#9fd8f5]">● بانک و صندوق <b className="mr-2">۴۸٪</b></p><p className="text-[#c6eafe]">● دریافتنی‌ها <b className="mr-2">۳۲٪</b></p><p>● پرداختنی‌ها <b className="mr-2">۲۰٪</b></p></div>
                 </div>
               </section>
               <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <div className="flex items-start justify-between"><div><h3 className="text-lg font-bold">روند فروش و خرید</h3><p className="mt-1 text-xs text-[#b7cbdc]">گردش مالی ماهانه · ۱۲ ماه اخیر</p></div><button onClick={() => onNavigate('reports')} className="text-xs text-[#9fd8f5]">گزارش کامل ←</button></div>
-                <div className="mt-5 flex h-36 items-end justify-between gap-2 border-b border-white/15 px-1">{monthBars.map((h,i)=><div key={i} className="flex h-full flex-1 items-end"><div className={`w-full rounded-t-md ${i===2?'bg-[#8bdcf7]':'bg-gradient-to-t from-[#9bb8cc] to-[#eff7ff]'}`} style={{height:`${h}%`}}/></div>)}</div>
+                <div className="mt-5 flex h-36 items-end justify-between gap-2 border-b border-white/15 px-1">{monthBars.map((h,i)=><div key={i} className="relative flex h-full flex-1 items-end justify-center"><div className="absolute bottom-0 h-full w-[62%] rounded-t-md bg-white/[.055]"/><div className={`relative z-10 w-[62%] rounded-t-md ${i===2?'bg-gradient-to-t from-[#3e9fc6] to-[#9be4ff]':'bg-gradient-to-t from-[#8baabd] to-[#eff7ff]'}`} style={{height:`${h}%`}}/></div>)}</div>
                 <div className="mt-2 flex justify-between text-[9px] text-[#b7cbdc]">{['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور'].map(x=><span key={x}>{x}</span>)}</div>
               </section>
             </div>
@@ -171,9 +172,11 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
                 <Metric title="نسبت وصول مطالبات" value="۹۱٪" foot="از مطالبات سررسیدشده" kind="gauge"/>
               </div>
             </section>
-            <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
-              <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold">در انتظار تأیید</h2><span className="rounded-full bg-[#b7e7fa] px-2 py-1 text-[10px] font-bold text-[#102130]">{toPersianDigits(pendingVouchers.length)}</span></div>
-              <button onClick={() => onNavigate('vouchers', undefined, 'voucher-list')} className="w-full rounded-xl bg-[#102638] p-3 text-right hover:bg-[#19374c]"><div className="text-[10px] text-[#b7cbdc]">سندهای نیازمند بررسی</div><div className="mt-1 text-sm font-bold">مشاهده اسناد حسابداری</div><div className="mt-3 h-2 rounded-full bg-white/10"><div className="h-2 w-2/3 rounded-full bg-[#9be4ff]"/></div></button>
+            <section className="min-h-[169px] rounded-[22px] border border-white/10 bg-[#173247d9] px-5 py-4 shadow-xl backdrop-blur-md">
+              <div className="flex items-center justify-between text-[11px] text-[#b7cbdc]"><span>در انتظار تأیید · سند {toPersianDigits(pendingVouchers[0]?.number || 712)}</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#b7e7fa] font-bold text-[#102130]">{(activeOperator?.fullName || 'م').slice(0,1)}</span></div>
+              <button onClick={() => onNavigate('vouchers', undefined, 'voucher-list')} className="mt-1 block w-full text-right hover:text-[#b7e7fa]"><span className="block text-base font-bold">سند دریافت وجه شماره {toPersianDigits(pendingVouchers[0]?.number || 712)}</span><span className="mt-1 block text-[11px] text-[#b7cbdc]">مسئول مالی · امروز</span></button>
+              <div className="mt-3 flex items-center justify-between text-[10px] text-[#b7cbdc]"><span>مرحله ۳ از ۴</span><span>{toPersianDigits(pendingVouchers.length)} سند در صف بررسی</span></div>
+              <div className="mt-2 grid grid-cols-4 gap-1.5"><span className="h-3 rounded-full bg-[#344e61]"/><span className="h-3 rounded-full bg-[#9be4ff]"/><span className="h-3 rounded-full bg-[#70b8d8]"/><span className="h-3 rounded-full bg-[#70b8d8]"/></div>
             </section>
             <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
               <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">فعالیت‌های اخیر</h2><button onClick={() => onNavigate('audit')} className="text-[10px] text-[#9fd8f5]">همه</button></div>
