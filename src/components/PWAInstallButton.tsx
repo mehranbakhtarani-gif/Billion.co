@@ -249,7 +249,7 @@ export const PwaUpdateBanner: React.FC<{
     return (
       <div
         role="status"
-        className={`fixed bottom-24 lg:bottom-4 right-3 left-3 sm:right-auto sm:left-4 sm:max-w-md ${Z_LAYER.statusBanner} no-print`}
+        className={`fixed bottom-24 lg:bottom-4 right-3 left-3 sm:right-auto sm:left-4 sm:max-w-md z-[2147483647] no-print`}
       >
         <Glass
           variant="regular"
@@ -289,7 +289,7 @@ export const PwaUpdateBanner: React.FC<{
 
   return (
     <div
-      className={`fixed bottom-24 lg:bottom-4 right-3 left-3 sm:right-auto sm:left-4 sm:max-w-md ${Z_LAYER.statusBanner} no-print`}
+      className={`fixed bottom-24 lg:bottom-4 right-3 left-3 sm:right-auto sm:left-4 sm:max-w-md z-[2147483647] no-print`}
     >
       <Glass
         variant="regular"
