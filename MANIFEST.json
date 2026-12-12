@@ -3,7 +3,7 @@
   "repository": "https://github.com/mehranbakhtarani-gif/Billion-app",
   "repositoryIdentity": "mehranbakhtarani-gif/Billion-app",
   "baseCommit": "db4a3c3246f097438c398e015b3d4e9ea2e06c6c",
-  "generatedAt": "2026-12-12T00:00:35.966Z",
+  "generatedAt": "2026-12-12T00:37:22.206Z",
   "gitDirectoryPresent": false,
   "engineeringVerdict": "NOT PRODUCTION READY",
   "verificationRuntime": {
@@ -515,8 +515,8 @@
     },
     {
       "path": "src/components/FigmaDashboardExperience.tsx",
-      "bytes": 22125,
-      "sha256": "0f77439ac346547f6467c7f49d39293c56160ab72e3415ef8b6b74aa7d63c25e"
+      "bytes": 22124,
+      "sha256": "646edd0ad74df5dd67ae34a73e0cba955753a3d1260f572a13355481b88e5cb8"
     },
     {
       "path": "src/components/FinanceOpsView.tsx",
@@ -1480,8 +1480,8 @@
     },
     {
       "path": "tests/dashboard-fx-cards.test.ts",
-      "bytes": 5702,
-      "sha256": "acebf804fd11bcad30b49118908af2f861574b2a067c4ead755511d616b3b324"
+      "bytes": 5590,
+      "sha256": "6e32d868c0e84167d9b9a243d19f25499dfdad08c8f455b9d12938a7b41f04f9"
     },
     {
       "path": "tests/deep-audit-3device-bigint.test.ts",
