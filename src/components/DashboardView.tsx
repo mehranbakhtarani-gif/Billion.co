@@ -256,7 +256,7 @@ export const DashboardView: React.FC<{
   initialIntent,
   clearIntent,
 }) => {
-  const [figmaMode, setFigmaMode] = useState(true);
+  const [figmaMode, setFigmaMode] = useState(false);
   const {
     profile,
     isWorkspaceLoading,
