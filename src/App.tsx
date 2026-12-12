@@ -2920,7 +2920,6 @@ export default function App() {
                 {activeModule === 'dashboard' && (
                   <FigmaDashboardExperience
                     onNavigate={navigate}
-                    onSwitchToClassic={() => showToast('نمای داشبورد مطابق طرح Figma فعال است.')}
                   />
                 )}
                 {activeModule === 'invoices' && (
