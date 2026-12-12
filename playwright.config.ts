@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/visual',
   testMatch: '**/*.spec.ts',
+  globalSetup: './tests/visual/global-setup.ts',
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -18,7 +19,14 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{
+    name: 'chromium-desktop',
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: { width: 1440, height: 972 },
+      deviceScaleFactor: 1,
+    },
+  }],
   webServer: {
     command: 'PORT=3000 npm run dev',
     url: 'http://127.0.0.1:3000/api/health',

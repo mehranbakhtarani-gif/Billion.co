@@ -54,12 +54,12 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
   ];
 
   return (
-    <section dir="rtl" data-figma-dashboard className="fixed inset-0 z-[80] overflow-y-auto bg-[#071827] text-[#eff7ff]">
+    <section dir="rtl" data-figma-dashboard className="fixed inset-0 z-[2147483000] overflow-y-auto bg-[#071827] text-[#eff7ff]">
       <div className="pointer-events-none absolute inset-0 bg-[url('/images/figma-dashboard-background-mobile.png')] bg-cover bg-center md:bg-[url('/images/figma-dashboard-background.png')]" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
       <div className="relative min-h-full">
-        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8">
+        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-start gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b7e7fa] text-xl font-black text-[#102130]">B</div>
             <div className="min-w-0">
@@ -67,11 +67,11 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               <div className="hidden text-[10px] text-[#b7cbdc] sm:block">سامانه حسابداری و مدیریت مالی</div>
             </div>
           </div>
-          <label dir="rtl" className="hidden h-11 w-full max-w-[440px] items-center gap-3 rounded-full border border-white/10 bg-[#1a2c3d]/90 px-4 text-[#b7cbdc] md:flex">
+          <label dir="rtl" className="ml-8 hidden h-11 w-full max-w-[440px] items-center gap-3 rounded-full border border-white/10 bg-[#1a2c3d]/90 px-4 text-[#b7cbdc] md:flex">
             <Search size={17} />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجوی اسناد، حساب‌ها، اشخاص و کالاها…" className="w-full bg-transparent text-sm outline-none placeholder:text-[#8fa6b9]" />
           </label>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <button onClick={() => onNavigate('audit', undefined, 'audit-center')} aria-label="اعلان‌ها" className="relative hidden h-10 w-10 place-items-center rounded-full bg-[#132839e0] hover:bg-white/10 md:grid"><Bell size={18}/><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#9be4ff]"/></button>
             <button onClick={() => setMenuOpen(!menuOpen)} aria-label="جستجو" className="grid h-9 w-9 place-items-center rounded-full bg-[#172d42] md:hidden"><Search size={17}/></button>
             <button onClick={() => setMenuOpen(!menuOpen)} className="flex h-11 items-center gap-2 rounded-full bg-[#132839e0] py-1 pl-3 pr-1">
@@ -89,8 +89,8 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </div>
         </header>
 
-        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:grid-cols-[minmax(0,1fr)_58px] md:px-5 lg:grid-cols-[310px_minmax(0,1fr)_58px] lg:gap-5">
-          <nav dir="rtl" aria-label="ناوبری اصلی" className="col-start-2 hidden h-fit flex-col gap-2 rounded-[20px] bg-[#182d40e8] p-2 shadow-xl md:col-start-2 md:flex md:sticky md:top-[92px] lg:col-start-3">
+        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:grid-cols-[minmax(0,1fr)_397px] lg:gap-5">
+          <nav dir="rtl" aria-label="ناوبری اصلی" className="hidden">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
               { icon: BookOpen, label: 'اسناد', action: () => onNavigate('vouchers', undefined, 'voucher-list') },
@@ -101,7 +101,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
             ].map(({ icon: Icon, label, action }, i) => <button key={label} title={label} onClick={action} className={`grid h-11 w-11 place-items-center rounded-xl transition ${i === 0 ? 'bg-[#7194aa66] text-[#b7e7fa]' : 'text-[#c2d5e4] hover:bg-white/10'}`}><Icon size={19}/></button>)}
           </nav>
 
-          <main dir="rtl" className="col-start-1 min-w-0 space-y-4 md:col-start-1 lg:col-start-2">
+          <main dir="rtl" className="col-start-1 min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
               <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[616px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
@@ -156,7 +156,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
             </div>
           </main>
 
-          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-1 lg:sticky lg:top-[92px] lg:h-fit">
+          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-2 lg:sticky lg:top-[92px] lg:h-fit">
             <section className="hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md xl:block">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">خلاصه مالی</h2><span className="text-[10px] text-[#9fc3d9]">به‌روزرسانی زنده</span></div>
               <div className="grid grid-cols-2 gap-3">

@@ -3,7 +3,7 @@
   "repository": "https://github.com/mehranbakhtarani-gif/Billion-app",
   "repositoryIdentity": "mehranbakhtarani-gif/Billion-app",
   "baseCommit": "db4a3c3246f097438c398e015b3d4e9ea2e06c6c",
-  "generatedAt": "2026-12-12T00:37:22.206Z",
+  "generatedAt": "2026-12-12T00:54:15.750Z",
   "gitDirectoryPresent": false,
   "engineeringVerdict": "NOT PRODUCTION READY",
   "verificationRuntime": {
@@ -11,7 +11,7 @@
     "ciNode": "v24.12.0"
   },
   "verificationScript": "scripts/verify-delivery-manifest.mjs",
-  "fileCount": 331,
+  "fileCount": 335,
   "files": [
     {
       "path": ".agents/skills/ai-development-toolkit/SKILL.md",
@@ -70,8 +70,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 5891,
-      "sha256": "e94eb7a40939c60d4f2f23f0e3b1a27876c4860f851c30bc02eeb5d627e9eea6"
+      "bytes": 6508,
+      "sha256": "8f7e56b930ce66d0f646b9433e1436cb26c95f9df074c8453e934a686b8ae82f"
     },
     {
       "path": ".github/workflows/migration-ci.yml",
@@ -217,6 +217,11 @@
       "path": "package.json",
       "bytes": 3586,
       "sha256": "64e1d30691fd9a10fb6fce5861e00458125e53c9975d0a203784b9700d117190"
+    },
+    {
+      "path": "playwright.config.ts",
+      "bytes": 1038,
+      "sha256": "06ebcfff31a9d20da8d866ac977b0d37b7fb26af1d4ac99b5aaf03a12c92654b"
     },
     {
       "path": "public/_redirects",
@@ -1642,6 +1647,21 @@
       "path": "tests/ux-motion-19-principles.test.ts",
       "bytes": 5568,
       "sha256": "8fce541aa58e545a58caba9842ff5caa2edec8687236e3b25854b9e9425eea31"
+    },
+    {
+      "path": "tests/visual/baselines/dashboard-44-2.png.base64",
+      "bytes": 2850804,
+      "sha256": "f92e29f51a52e1d190b422f3e4bb9b02210c7d387c1d9cb14bd33d3173c975a1"
+    },
+    {
+      "path": "tests/visual/dashboard-44-2.spec.ts",
+      "bytes": 2384,
+      "sha256": "8b0f8d57f89eb5c70b8606dade3e752a1b78cedf45a8ee7f236e5e2855e1904d"
+    },
+    {
+      "path": "tests/visual/global-setup.ts",
+      "bytes": 483,
+      "sha256": "e59d15de25cff5adc024f5f157dc338fe9e9920943a784e3cd27c11ba0c145bc"
     },
     {
       "path": "tests/voucher-templates.test.ts",

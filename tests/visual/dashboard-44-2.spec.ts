@@ -10,7 +10,12 @@ test('capture and measure dashboard against Figma frame 44:2', async ({ page }, 
 
   const dashboard = page.locator('[data-figma-dashboard]');
   await expect(dashboard, 'dashboard root must be rendered for visual verification').toBeVisible({ timeout: 60_000 });
-  await page.evaluate(() => document.fonts.ready);
+  // The app renders behind its branded boot splash. Do not capture until the splash is removed.
+  await expect(page.locator('#billion-splash'), 'boot splash must be dismissed before screenshot capture').toHaveCount(0, { timeout: 15_000 });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
   await expect(page.locator('body')).toHaveCSS('direction', 'rtl');
 
   const actualPath = testInfo.outputPath('dashboard-44-2.actual.png');
@@ -37,4 +42,5 @@ test('capture and measure dashboard against Figma frame 44:2', async ({ page }, 
   await testInfo.attach('Pixel difference', { path: diffPath, contentType: 'image/png' });
   testInfo.annotations.push({ type: 'visual-mismatch', description: `${mismatchPercent}% pixels differ from Figma frame 44:2 (${differentPixels}/${totalPixels}).` });
   console.log(`FIGMA_VISUAL_DIFF node=44:2 viewport=1440x972 mismatch=${mismatchPercent}% pixels=${differentPixels}/${totalPixels}`);
+  expect(mismatchPercent, 'dashboard must stay within 1% pixel difference from Figma frame 44:2').toBeLessThanOrEqual(1);
 });

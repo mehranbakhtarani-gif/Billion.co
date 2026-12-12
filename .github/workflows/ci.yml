@@ -10,6 +10,7 @@ on:
       - "audit/fix-holo-1.12"
       - "fix/full-accounting-remediation"
       - "fix/profile-photo-on-main"
+      - "visual/figma-44-2-playwright"
 
 permissions:
   contents: write
@@ -100,6 +101,10 @@ jobs:
           fi
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Install visual regression tooling
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test pixelmatch pngjs @types/pngjs
+          npx playwright install --with-deps chromium
       - name: npm dependency security audit
         run: |
           npm audit --json > npm-audit-report.json || true
@@ -119,6 +124,17 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Figma dashboard visual regression (frame 44:2)
+        run: npx playwright test
+      - name: Upload visual regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: figma-44-2-visual-regression
+          path: |
+            playwright-report/
+            test-results/visual/
+          if-no-files-found: warn
       - name: Refresh delivery manifest and SHA-256 checksums
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
