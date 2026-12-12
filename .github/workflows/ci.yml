@@ -102,7 +102,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install visual regression tooling
         run: |
-          npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test pixelmatch pngjs
+          npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test pixelmatch pngjs @types/pngjs
           npx playwright install --with-deps chromium
       - name: npm dependency security audit
         run: |
