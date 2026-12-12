@@ -6,7 +6,6 @@ import type { ActiveModule } from '../types/accounting';
 
 type Props = {
   onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
-  onSwitchToClassic: () => void;
 };
 
 const moneyShort = (value: number) => {
@@ -18,7 +17,7 @@ const moneyShort = (value: number) => {
 
 const monthBars = [28, 45, 63, 54, 76, 67, 51, 35, 18, 12, 9, 28];
 
-export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitchToClassic }) => {
+export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
   const { trialBalance, incomeStatement, vouchers, invoices, accounts, products, parties, cheques, activeOperator } = useAccounting();
   const [search, setSearch] = useState('');
   const [activeMapFilter, setActiveMapFilter] = useState('نمای کل');
@@ -84,7 +83,6 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               <button onClick={()=>onNavigate('vouchers',undefined,'voucher-list')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">اسناد حسابداری</button>
               <button onClick={()=>onNavigate('accounts',undefined,'accounts-tree')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">کدینگ حساب‌ها</button>
               <button onClick={()=>onNavigate('inventory',undefined,'inv-products')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">انبار و کالا</button>
-              <button onClick={onSwitchToClassic} className="block w-full rounded-lg px-3 py-2 text-right text-xs text-[#9be4ff] hover:bg-white/10">بازگشت به داشبورد پیشرفته</button>
             </div>}
           </div>
         </header>
@@ -191,7 +189,6 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
             {label:'منو',icon:Menu,action:()=>setMenuOpen(!menuOpen)},
           ].map(({label,icon:Icon,action})=><button key={label} onClick={action} className="flex min-h-11 flex-col items-center justify-center gap-1 text-[9px] text-[#d9e8f2]"><Icon size={17}/>{label}</button>)}
         </nav>
-        <button onClick={onSwitchToClassic} className="fixed bottom-4 left-4 z-50 hidden rounded-full border border-white/15 bg-[#102638e8] px-4 py-2 text-[11px] text-[#c7d9e6] shadow-lg md:block">داشبورد پیشرفته</button>
       </div>
     </section>
   );
