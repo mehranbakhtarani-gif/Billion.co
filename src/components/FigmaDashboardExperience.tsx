@@ -55,7 +55,14 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
   return (
     <section dir="rtl" data-figma-dashboard className="fixed inset-0 z-[2147483000] overflow-y-auto bg-[#071827] text-[#eff7ff]">
-      <div className="pointer-events-none absolute inset-0 bg-[url('/images/figma-dashboard-background-mobile.png')] bg-cover bg-center md:bg-[url('/images/figma-dashboard-background.png')]" aria-hidden="true" />
+      <picture className="pointer-events-none absolute inset-0 -z-0 overflow-hidden" aria-hidden="true">
+        <source media="(max-width: 767px)" srcSet={import.meta.env.BASE_URL + 'images/figma-dashboard-background-mobile.png'} />
+        <img
+          src={import.meta.env.BASE_URL + 'images/figma-dashboard-background.png'}
+          alt=""
+          className="h-full w-full object-cover object-center"
+        />
+      </picture>
       <div className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
       <div className="relative min-h-full">
