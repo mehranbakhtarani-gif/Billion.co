@@ -217,14 +217,14 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 };
 
 const Metric: React.FC<{title:string;value:string;foot:string;kind:'line'|'sticks'|'gauge'}> = ({title,value,foot,kind}) => (
-  <div className="min-h-[164px] rounded-2xl border border-[#8db5d033] bg-[#12283bdb] p-3">
-    <div className="text-[10px] text-[#afc4d6]">{title}</div>
-    <div className="mt-3 text-2xl font-bold tracking-tight">{value}</div>
-    <div className="mt-2 h-8 overflow-hidden">
-      {kind==='line' && <svg viewBox="0 0 140 32" className="h-full w-full" preserveAspectRatio="none"><path d="M2 28 C22 25 25 19 42 20 S65 9 80 13 S112 5 138 2" fill="none" stroke="#8bdcf7" strokeWidth="2.5" strokeLinecap="round"/></svg>}
-      {kind==='sticks' && <div className="flex h-full items-end justify-between px-1">{[70,90,58,48,100,66].map((h,i)=><span key={i} className={`w-1 rounded-full ${i===4?'bg-[#8bdcf7]':'bg-[#d5e9f4]'}`} style={{height:`${h}%`}}/>)}</div>}
-      {kind==='gauge' && <svg viewBox="0 0 140 40" className="h-full w-full"><path d="M8 36 A62 62 0 0 1 132 36" fill="none" stroke="#314c61" strokeWidth="8" strokeLinecap="round"/><path d="M8 36 A62 62 0 0 1 118 9" fill="none" stroke="#8bdcf7" strokeWidth="8" strokeLinecap="round"/></svg>}
+  <div className="relative h-[164px] min-h-0 overflow-hidden rounded-[16px] border border-[#7498b329] bg-gradient-to-b from-[#30475af2] to-[#172a3b]">
+    <div className="absolute right-[11px] top-[9px] text-[13px] leading-[19px] text-[#b7cbdc]">{title}</div>
+    <div className="absolute right-[14px] top-[35px] text-[26px] font-semibold leading-[38px] tracking-tight">{value}</div>
+    <div className="absolute left-[11px] top-[72px] flex h-[21px] w-[calc(100%-22px)] items-center justify-center rounded-[8px] bg-[#395368bd] px-1 text-[10px] leading-[15px] text-[#b7e7fa]">{foot}</div>
+    <div className="absolute left-[16px] top-[101px] h-[57px] w-[calc(100%-32px)] overflow-hidden">
+      {kind==='line' && <svg viewBox="0 0 150 57" className="h-full w-full" preserveAspectRatio="none"><path d="M1 51 C17 45 24 39 38 41 S59 21 76 29 S105 9 123 17 S139 8 149 3" fill="none" stroke="#8bdcf7" strokeWidth="2.5" strokeLinecap="round"/></svg>}
+      {kind==='sticks' && <div className="flex h-full items-end justify-between px-1">{[70,90,58,48,100,66,84,52,76,61,92].map((h,i)=><span key={i} className={`w-[5px] rounded-full ${i===4?'bg-[#8bdcf7]':'bg-[#d5e9f4]'}`} style={{height:`${h}%`}}/>)}</div>}
+      {kind==='gauge' && <svg viewBox="0 0 156 71" className="h-full w-full" preserveAspectRatio="none"><path d="M5 67 A73 73 0 0 1 151 67" fill="none" stroke="#314c61" strokeWidth="8" strokeLinecap="round"/><path d="M5 67 A73 73 0 0 1 143 42" fill="none" stroke="#8bdcf7" strokeWidth="8" strokeLinecap="round"/></svg>}
     </div>
-    <div className="mt-1 text-[9px] text-[#9be4ff]">{foot}</div>
   </div>
 );
