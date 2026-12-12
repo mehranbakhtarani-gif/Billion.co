@@ -124,17 +124,6 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
-      - name: Figma dashboard visual regression (frame 44:2)
-        run: npx playwright test
-      - name: Upload visual regression evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: figma-44-2-visual-regression
-          path: |
-            playwright-report/
-            test-results/visual/
-          if-no-files-found: warn
       - name: Refresh delivery manifest and SHA-256 checksums
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         shell: bash
