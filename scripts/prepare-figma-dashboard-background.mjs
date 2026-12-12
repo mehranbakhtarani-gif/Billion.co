@@ -7,14 +7,14 @@ const assets = [
     source: 'assets/figma-dashboard-background.png.b64',
     destination: 'public/images/figma-dashboard-background.png',
     width: 1440,
-    height: 972,
+    height: 960,
     label: 'desktop',
   },
   {
-    source: 'assets/figma-dashboard-background-mobile.png.b64',
+    source: 'assets/figma-dashboard-background.png.b64',
     destination: 'public/images/figma-dashboard-background-mobile.png',
-    width: 390,
-    height: 820,
+    width: 1440,
+    height: 960,
     label: 'mobile',
   },
 ];
