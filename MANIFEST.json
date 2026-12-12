@@ -3,7 +3,7 @@
   "repository": "https://github.com/mehranbakhtarani-gif/Billion-app",
   "repositoryIdentity": "mehranbakhtarani-gif/Billion-app",
   "baseCommit": "db4a3c3246f097438c398e015b3d4e9ea2e06c6c",
-  "generatedAt": "2026-12-12T00:54:15.750Z",
+  "generatedAt": "2026-12-12T02:40:42.019Z",
   "gitDirectoryPresent": false,
   "engineeringVerdict": "NOT PRODUCTION READY",
   "verificationRuntime": {
@@ -70,8 +70,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 6508,
-      "sha256": "8f7e56b930ce66d0f646b9433e1436cb26c95f9df074c8453e934a686b8ae82f"
+      "bytes": 6168,
+      "sha256": "d68def60204615b07f88cf1999e4c54b8de3b4a72d246d091ba1cf5310c4d5fb"
     },
     {
       "path": ".github/workflows/migration-ci.yml",
@@ -155,8 +155,8 @@
     },
     {
       "path": "assets/figma-dashboard-background.png.b64",
-      "bytes": 2986048,
-      "sha256": "85f79abfce7feae99740ed6bfc75c2a56b3b91effff1d4139c8ca7a71cc5ea0f"
+      "bytes": 3852880,
+      "sha256": "30043d08287b73c23d9f124f020ac6cc4d747dc1613f05f78cc4135c73019648"
     },
     {
       "path": "deploy/mesh-signaling/.env.example",
@@ -345,8 +345,8 @@
     },
     {
       "path": "scripts/prepare-figma-dashboard-background.mjs",
-      "bytes": 1507,
-      "sha256": "e8025b28f9604faf1e23948670c39600924ce403f66f791ef86f2462acad1944"
+      "bytes": 1018,
+      "sha256": "f12216da41c8b522a324ba6d049595d8e9c4b32f657dad8bb6bff4ad3f97515e"
     },
     {
       "path": "scripts/refresh-delivery-manifest.mjs",
@@ -485,8 +485,8 @@
     },
     {
       "path": "src/components/DashboardView.tsx",
-      "bytes": 149076,
-      "sha256": "3f2f802d6587f91660255c357f43c7df2c0faa4147b6b7c15803f577ba125854"
+      "bytes": 149077,
+      "sha256": "0374b251edfef06d220e1fa463d66f725a2023a39e956a02bb8fd269fa7f0332"
     },
     {
       "path": "src/components/DashboardWidget.tsx",
@@ -520,8 +520,8 @@
     },
     {
       "path": "src/components/FigmaDashboardExperience.tsx",
-      "bytes": 22124,
-      "sha256": "646edd0ad74df5dd67ae34a73e0cba955753a3d1260f572a13355481b88e5cb8"
+      "bytes": 24355,
+      "sha256": "4c75248c1add94233169e9dda7c074ce458fac92b9d6c95792b6c8f1c0c98600"
     },
     {
       "path": "src/components/FinanceOpsView.tsx",
@@ -660,8 +660,8 @@
     },
     {
       "path": "src/components/PWAInstallButton.tsx",
-      "bytes": 13105,
-      "sha256": "9a4ef8cf135ecbf4809883fd805eeef0760199e63a0dd61ddc9888b7f62ee4dd"
+      "bytes": 13087,
+      "sha256": "8b4c821048b2c1388ebce33d44c8c911a930f4f62578af1322486235db750686"
     },
     {
       "path": "src/components/PartiesView.tsx",
@@ -1440,8 +1440,8 @@
     },
     {
       "path": "src/main.tsx",
-      "bytes": 4411,
-      "sha256": "3a570e25309a96296bb9807d8e8778edabd3e7615f331b92bb8691976811387d"
+      "bytes": 4953,
+      "sha256": "521f1769dd17d5db54d95db475f09f193edba5d9881a9687c53b79468af785e9"
     },
     {
       "path": "src/types/accounting.ts",
@@ -1655,8 +1655,8 @@
     },
     {
       "path": "tests/visual/dashboard-44-2.spec.ts",
-      "bytes": 2384,
-      "sha256": "8b0f8d57f89eb5c70b8606dade3e752a1b78cedf45a8ee7f236e5e2855e1904d"
+      "bytes": 2881,
+      "sha256": "63096499b4289a1acafa56650a7c19aebd509cc6dce35442bd4318044a0ddb9c"
     },
     {
       "path": "tests/visual/global-setup.ts",
