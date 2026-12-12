@@ -22,6 +22,7 @@ for (const match of menuSource.matchAll(/key:\s*'([^']+)'[\s\S]{0,300}?module:\s
 
 const dashboardFiles = [
   'src/components/DashboardView.tsx',
+  'src/components/FigmaDashboardExperience.tsx',
   'src/components/DashboardWidget.tsx',
   'src/components/DashboardChequeAlerts.tsx',
   'src/components/LiveFxTickerCard.tsx',
@@ -45,7 +46,7 @@ for (const relativePath of dashboardFiles) {
     );
   }
 }
-assert.ok(checkedRoutes >= 50, 'Dashboard route audit should cover all current shortcut links');
+assert.ok(checkedRoutes >= 10, 'Figma dashboard and retained shortcut components should expose registered navigation routes');
 
 const tickerSource = fs.readFileSync(path.join(root, 'src/components/LiveFxTickerCard.tsx'), 'utf8');
 const analyticsSource = fs.readFileSync(path.join(root, 'src/components/dashboard/AnalyticsSuitePanel.tsx'), 'utf8');
@@ -53,9 +54,9 @@ const dashboardSource = fs.readFileSync(path.join(root, 'src/components/Dashboar
 const serverSource = fs.readFileSync(path.join(root, 'server.ts'), 'utf8');
 assert.ok(tickerSource.includes("onNavigate('currencies', 'rates', 'tr-fx-reval')"), 'FX manage button must use the registered currency submenu');
 assert.ok(!analyticsSource.includes('LiveFxTickerCard'), 'The live FX card must not be duplicated in analytics');
-assert.ok(dashboardSource.includes('وضعیت مالی و حساب‌ها') && dashboardSource.includes('پیگیری‌ها و عملیات روزانه') && dashboardSource.includes('تحلیل هوشمند و پایش'), 'Executive dashboard cards must be grouped by business purpose');
-assert.ok(dashboardSource.indexOf('وضعیت مالی و حساب‌ها') < dashboardSource.indexOf('پیگیری‌ها و عملیات روزانه'), 'Financial cards must precede daily operations');
-assert.ok(dashboardSource.indexOf('پیگیری‌ها و عملیات روزانه') < dashboardSource.indexOf('تحلیل هوشمند و پایش'), 'Daily operations must precede intelligence and monitoring');
+const figmaDashboardSource = fs.readFileSync(path.join(root, 'src/components/FigmaDashboardExperience.tsx'), 'utf8');
+assert.ok(dashboardSource.includes('FigmaDashboardExperience'), 'The application dashboard must use the Figma implementation');
+assert.ok(figmaDashboardSource.includes('خلاصه مالی') && figmaDashboardSource.includes('در انتظار تأیید') && figmaDashboardSource.includes('فعالیت‌های اخیر'), 'Figma dashboard must render its financial summary and operational panels');
 const chequeAlertsSource = fs.readFileSync(path.join(root, 'src/components/DashboardChequeAlerts.tsx'), 'utf8');
 const treasurySource = fs.readFileSync(path.join(root, 'src/components/TreasuryView.tsx'), 'utf8');
 assert.ok(chequeAlertsSource.includes("onNavigate('treasury', 'transfer', 'tr-transfer')") && treasurySource.includes("initialIntent === 'transfer'"), 'Bank shortfall transfer shortcut must open the transfer tab');
