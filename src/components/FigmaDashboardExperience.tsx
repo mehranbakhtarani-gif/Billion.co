@@ -6,6 +6,7 @@ import type { ActiveModule } from '../types/accounting';
 
 type Props = {
   onNavigate: (mod: ActiveModule, intent?: string, subKey?: string) => void;
+  onSwitchToClassic: () => void;
 };
 
 const moneyShort = (value: number) => {
@@ -17,7 +18,7 @@ const moneyShort = (value: number) => {
 
 const monthBars = [28, 45, 63, 54, 76, 67, 51, 35, 18, 12, 9, 28];
 
-export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
+export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitchToClassic }) => {
   const { trialBalance, incomeStatement, vouchers, invoices, accounts, products, parties, cheques, activeOperator } = useAccounting();
   const [search, setSearch] = useState('');
   const [activeMapFilter, setActiveMapFilter] = useState('نمای کل');
@@ -54,11 +55,11 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
 
   return (
     <section dir="rtl" data-figma-dashboard className="fixed inset-0 z-[80] overflow-y-auto bg-[#071827] text-[#eff7ff]">
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[url('/images/figma-dashboard-background-mobile.png')] bg-cover bg-center md:bg-[url('/images/figma-dashboard-background.png')]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-[url('/images/figma-dashboard-background-mobile.png')] bg-cover bg-center md:bg-[url('/images/figma-dashboard-background.png')]" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
       <div className="relative min-h-full">
-        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[93px] max-w-[1440px] items-center justify-between gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8">
+        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-between gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b7e7fa] text-xl font-black text-[#102130]">B</div>
             <div className="min-w-0">
@@ -83,12 +84,13 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
               <button onClick={()=>onNavigate('vouchers',undefined,'voucher-list')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">اسناد حسابداری</button>
               <button onClick={()=>onNavigate('accounts',undefined,'accounts-tree')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">کدینگ حساب‌ها</button>
               <button onClick={()=>onNavigate('inventory',undefined,'inv-products')} className="block w-full rounded-lg px-3 py-2 text-right text-xs hover:bg-white/10">انبار و کالا</button>
+              <button onClick={onSwitchToClassic} className="block w-full rounded-lg px-3 py-2 text-right text-xs text-[#9be4ff] hover:bg-white/10">بازگشت به داشبورد پیشرفته</button>
             </div>}
           </div>
         </header>
 
-        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:grid-cols-[58px_minmax(0,1fr)] md:px-5 lg:grid-cols-[58px_minmax(0,1fr)_400px] lg:gap-3">
-          <nav dir="rtl" aria-label="ناوبری اصلی" className="col-start-1 hidden h-fit flex-col gap-2 rounded-[20px] bg-gradient-to-b from-[#24394df5] to-[#102432f5] p-1.5 shadow-xl md:col-start-1 md:flex md:sticky md:top-[212px] lg:col-start-1">
+        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:grid-cols-[minmax(0,1fr)_58px] md:px-5 lg:grid-cols-[310px_minmax(0,1fr)_58px] lg:gap-5">
+          <nav dir="rtl" aria-label="ناوبری اصلی" className="col-start-2 hidden h-fit flex-col gap-2 rounded-[20px] bg-[#182d40e8] p-2 shadow-xl md:col-start-2 md:flex md:sticky md:top-[92px] lg:col-start-3">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
               { icon: BookOpen, label: 'اسناد', action: () => onNavigate('vouchers', undefined, 'voucher-list') },
@@ -99,7 +101,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
             ].map(({ icon: Icon, label, action }, i) => <button key={label} title={label} onClick={action} className={`grid h-11 w-11 place-items-center rounded-xl transition ${i === 0 ? 'bg-[#7194aa66] text-[#b7e7fa]' : 'text-[#c2d5e4] hover:bg-white/10'}`}><Icon size={19}/></button>)}
           </nav>
 
-          <main dir="rtl" className="col-start-1 min-w-0 space-y-4 md:col-start-2 lg:col-start-2">
+          <main dir="rtl" className="col-start-1 min-w-0 space-y-4 md:col-start-1 lg:col-start-2">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
               <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[616px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
@@ -154,7 +156,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
             </div>
           </main>
 
-          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-3 lg:sticky lg:top-[112px] lg:h-fit">
+          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-1 lg:sticky lg:top-[92px] lg:h-fit">
             <section className="hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md xl:block">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">خلاصه مالی</h2><span className="text-[10px] text-[#9fc3d9]">به‌روزرسانی زنده</span></div>
               <div className="grid grid-cols-2 gap-3">
@@ -172,26 +174,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
               <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">فعالیت‌های اخیر</h2><button onClick={() => onNavigate('audit')} className="text-[10px] text-[#9fd8f5]">همه</button></div>
               <div className="divide-y divide-white/10">{recentItems.map(({title,detail,icon:Icon,action})=><button key={title} onClick={action} className="flex w-full items-center gap-3 py-3 text-right hover:bg-white/[.04]"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><Icon size={16}/></span><span className="min-w-0 flex-1"><strong className="block text-xs">{title}</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">{detail}</span></span><ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/></button>)}</div>
             </section>
-            <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-xl backdrop-blur-md">
-              <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">وظایف امروز</h2><span className="rounded-full bg-[#b7e7fa] px-2 py-1 text-[10px] font-bold text-[#102130]">{toPersianDigits(pendingVouchers.length + cheques.filter((c: any) => ['overdue','returned','معوق'].includes(String(c.status || '').toLowerCase())).length)}</span></div>
-              <button onClick={() => onNavigate('vouchers', undefined, 'voucher-list')} className="flex w-full items-center gap-3 rounded-xl bg-[#102638] p-3 text-right hover:bg-[#19374c]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><FileText size={16}/></span>
-                <span className="min-w-0 flex-1"><strong className="block text-xs">بررسی اسناد در انتظار</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">نیازمند تأیید مدیر مالی</span></span>
-                <ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/>
-              </button>
-              <button onClick={() => onNavigate('treasury', 'cheques', 'tr-cheques')} className="mt-2 flex w-full items-center gap-3 rounded-xl bg-[#102638] p-3 text-right hover:bg-[#19374c]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130]"><Wallet size={16}/></span>
-                <span className="min-w-0 flex-1"><strong className="block text-xs">پیگیری چک‌ها</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">بررسی سررسید و وضعیت چک‌ها</span></span>
-                <ChevronDown size={14} className="-rotate-90 text-[#8fa6b9]"/>
-              </button>
-            </section>
-            <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-xl backdrop-blur-md">
-              <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">مرکز پیام‌ها</h2><span className="text-[10px] text-[#b7cbdc]">آخرین رویدادها</span></div>
-              <button onClick={() => onNavigate('audit', undefined, 'audit-center')} className="flex w-full items-center gap-3 py-2 text-right hover:bg-white/[.04]">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#b7e7fa] text-[#102130] text-xs font-bold">م</span>
-                <span className="min-w-0 flex-1"><strong className="block text-xs">مدیر مالی</strong><span className="mt-1 block text-[10px] text-[#b7cbdc]">گزارش فعالیت‌های اخیر را مشاهده کنید</span></span>
-              </button>
-              <div className="my-2 h-px bg-white/10"/>
+            <section className="rounded-[22px] border border-white/10 bg-[#122a3bdc] p-4 shadow-xl backdrop-blur-md">
               <div className="flex items-center justify-between text-xs"><span className="text-[#b7cbdc]">طرف‌حساب‌ها</span><strong>{toPersianDigits(parties.length)}</strong></div>
               <div className="mt-3 flex items-center justify-between text-xs"><span className="text-[#b7cbdc]">چک‌های ثبت‌شده</span><strong>{toPersianDigits(cheques.length)}</strong></div>
               <div className="mt-3 flex items-center justify-between text-xs"><span className="text-[#b7cbdc]">وضعیت سیستم</span><strong className="text-[#9be4ff]">فعال</strong></div>
@@ -208,6 +191,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate }) => {
             {label:'منو',icon:Menu,action:()=>setMenuOpen(!menuOpen)},
           ].map(({label,icon:Icon,action})=><button key={label} onClick={action} className="flex min-h-11 flex-col items-center justify-center gap-1 text-[9px] text-[#d9e8f2]"><Icon size={17}/>{label}</button>)}
         </nav>
+        <button onClick={onSwitchToClassic} className="fixed bottom-4 left-4 z-50 hidden rounded-full border border-white/15 bg-[#102638e8] px-4 py-2 text-[11px] text-[#c7d9e6] shadow-lg md:block">داشبورد پیشرفته</button>
       </div>
     </section>
   );
