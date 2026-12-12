@@ -148,7 +148,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
                   <div className="space-y-4 text-xs"><p className="text-[#9fd8f5]">● بانک و صندوق <b className="mr-2">۴۸٪</b></p><p className="text-[#c6eafe]">● دریافتنی‌ها <b className="mr-2">۳۲٪</b></p><p>● پرداختنی‌ها <b className="mr-2">۲۰٪</b></p></div>
                 </div>
               </section>
-              <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
+              <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <div className="flex items-start justify-between"><div><h3 className="text-lg font-bold">روند فروش و خرید</h3><p className="mt-1 text-xs text-[#b7cbdc]">گردش مالی ماهانه · ۱۲ ماه اخیر</p></div><button onClick={() => onNavigate('reports')} className="text-xs text-[#9fd8f5]">گزارش کامل ←</button></div>
                 <div className="mt-5 flex h-36 items-end justify-between gap-2 border-b border-white/15 px-1">{monthBars.map((h,i)=><div key={i} className="flex h-full flex-1 items-end"><div className={`w-full rounded-t-md ${i===2?'bg-[#8bdcf7]':'bg-gradient-to-t from-[#9bb8cc] to-[#eff7ff]'}`} style={{height:`${h}%`}}/></div>)}</div>
                 <div className="mt-2 flex justify-between text-[9px] text-[#b7cbdc]">{['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور'].map(x=><span key={x}>{x}</span>)}</div>
