@@ -89,7 +89,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </div>
         </header>
 
-        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-[84px] lg:mr-8 lg:max-w-none lg:grid-cols-[minmax(0,900px)_408px] lg:gap-4 lg:pt-0">
+        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-[-1px] lg:mr-7 lg:max-w-none lg:grid-cols-[minmax(0,988px)_408px] lg:gap-4 lg:pt-0">
           <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[220px] z-20 hidden flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl md:flex">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
@@ -138,7 +138,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </section>
             </div>
 
-            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.75fr_1fr] md:grid">
+            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.75fr_1fr] md:grid lg:ml-[84px] lg:max-w-[900px]">
               <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <h3 className="text-lg font-bold">ترکیب مانده حساب‌ها</h3><p className="mt-1 text-xs text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
                 <div className="mt-5 flex items-center justify-between gap-4">
