@@ -90,7 +90,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
         </header>
 
         <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-[84px] lg:mr-8 lg:max-w-none lg:grid-cols-[minmax(0,900px)_408px] lg:gap-4 lg:pt-0">
-          <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[220px] z-20 flex flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl">
+          <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[220px] z-20 hidden flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl md:flex">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
               { icon: BookOpen, label: 'اسناد', action: () => onNavigate('vouchers', undefined, 'voucher-list') },
