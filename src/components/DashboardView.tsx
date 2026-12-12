@@ -93,12 +93,16 @@ import {
   getBalanceGlowClass,
   MorningSmartBriefingBar,
 } from './dashboard/OfflineIntelligenceBentoSection';
-import { useAppearancePreferences } from './AppearanceStudioPopover';
 import {
-  CleanPragnanzAndDirectCharts,
-  DailyAccountingProgressCard,
-  ParetoQuickLaunchStrip,
-} from './ui/DesignLawsPrimitives';
+  type AppearanceGlassDepth,
+  type AppearancePalette,
+  useAppearancePreferences,
+} from './AppearanceStudioPopover';
+import {
+  SPATIAL_UI_CONCEPTS,
+  type SpatialUiConceptId,
+  SpatialUiShowcaseModal,
+} from './ui/SpatialUiShowcaseModal';
 import { buildBentoEntranceVariants, useAdaptivePerformance } from '../lib/smartMotion';
 import { pushUndoAction } from '../lib/undoHistory';
 import { ScrollableSegmentedStrip } from './ui/ScrollableSegmentedStrip';
@@ -314,7 +318,8 @@ export const DashboardView: React.FC<{
   const debouncedQuickSearch = useDebouncedValue(quickSearch, 90);
   const adaptivePerf = useAdaptivePerformance();
   const pointerRafRef = useRef<number | null>(null);
-  const [appearancePrefs] = useAppearancePreferences();
+  const [appearancePrefs, updateAppearancePrefs] = useAppearancePreferences();
+  const [spatialShowcaseOpen, setSpatialShowcaseOpen] = useState(false);
   const bentoMotionVariants = useMemo(
     () =>
       buildBentoEntranceVariants(
@@ -338,7 +343,6 @@ export const DashboardView: React.FC<{
   // Vision OCR Scanner Modal, 15-Second Mobile Quick Entry Sheet & Smart Automation Rules State
   const [visionScannerOpen, setVisionScannerOpen] = useState(false);
   const [quickEntrySheetOpen, setQuickEntrySheetOpen] = useState(false);
-  const [showDesignLawsHub, setShowDesignLawsHub] = useState<boolean>(true);
   const [smartRules, setSmartRules] = useState<SmartAutomationRule[]>(() => loadSmartRules());
 
   useEffect(() => {
@@ -1625,13 +1629,15 @@ export const DashboardView: React.FC<{
               <button
                 type="button"
                 onClick={() => {
-                  const next = !showPeriodComparison;
-                  setShowPeriodComparison(next);
-                  try {
-                    window.localStorage.setItem('apex_dash_period_cmp_v1', next ? '1' : '0');
-                  } catch {
-                    // ignore
-                  }
+                  setShowPeriodComparison((prev) => {
+                    const next = !prev;
+                    try {
+                      window.localStorage.setItem('apex_dash_period_cmp_v1', next ? '1' : '0');
+                    } catch {
+                      // ignore
+                    }
+                    return next;
+                  });
                 }}
                 aria-pressed={showPeriodComparison}
                 title="نمایش درصد رشد و نمودار خط‌چین دوره قبل روی کارت‌های داشبورد"
@@ -1660,31 +1666,14 @@ export const DashboardView: React.FC<{
 
               <button
                 type="button"
-                onClick={() => setShowDesignLawsHub((prev) => !prev)}
-                aria-pressed={showDesignLawsHub}
-                title="نمایش یا جمع کردن نمای استاندارد ۲۰ قانون طراحی"
-                className={`${
-                  showMobileDisplayTools ? 'inline-flex' : 'hidden sm:inline-flex'
-                } h-9 px-3 rounded-xl border items-center gap-1.5 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-                  showDesignLawsHub
-                    ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-700 text-[#2563EB] dark:text-blue-300 shadow-xs'
-                    : 'bg-white/90 dark:bg-slate-900 border-slate-200/85 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>نمای استاندارد طراحی</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setIsCustomizingLayout((prev) => !prev)}
                 aria-pressed={isCustomizingLayout}
                 className={`${
                   showMobileDisplayTools ? 'inline-flex' : 'hidden sm:inline-flex'
                 } h-9 px-3 rounded-xl border items-center gap-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   isCustomizingLayout
-                    ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-xs'
-                    : 'bg-white/90 dark:bg-slate-900 border-slate-200/85 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
+                    ? 'bg-[#3B66F5] border-[#3B66F5] text-white shadow-xs'
+                    : 'bg-white/90 dark:bg-[#10182E] border-slate-200/85 dark:border-white/[0.1] text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-white/20'
                 }`}
               >
                 {isCustomizingLayout ? (
@@ -1699,101 +1688,149 @@ export const DashboardView: React.FC<{
         </div>
       </nav>
 
-      {/* 20 Design Laws Executive Hub (Pareto 80/20, Von Restorff, Zeigarnik, Goal-Gradient, Prägnanz & Direct-Labeled Charts) */}
-      {activeWorkspaceTab === 'executive' && showDesignLawsHub && (() => {
-        const dailyChecklist = [
-          {
-            id: 'daily-invoices',
-            label: 'ثبت فاکتورهای فروش و خرید روزانه',
-            completed: invoices.length > 0,
-            targetModule: 'invoices' as ActiveModule,
-            intent: 'new-sale',
-          },
-          {
-            id: 'daily-vouchers',
-            label: 'کنترل تراز و ثبت اسناد حسابداری',
-            completed: vouchers.length > 0,
-            targetModule: 'vouchers' as ActiveModule,
-          },
-          {
-            id: 'daily-cheques',
-            label:
-              pendingCheques.length > 0
-                ? `پیگیری و وصول ${toPersianDigits(pendingCheques.length)} فقره چک صیادی در جریان`
-                : 'تمام چک‌های صیادی سررسیدشده تسویه شدند',
-            completed: pendingCheques.length === 0,
-            targetModule: 'treasury' as ActiveModule,
-            intent: 'cheques',
-          },
-          {
-            id: 'daily-approvals',
-            label:
-              pendingApprovalsSummary.totalPendingCount > 0
-                ? `بررسی ${toPersianDigits(pendingApprovalsSummary.totalPendingCount)} مورد در انتظار تأیید کارتابل`
-                : 'کارتابل تأییدیه‌های مالی پاک‌سازی شد',
-            completed: pendingApprovalsSummary.totalPendingCount === 0,
-            targetModule: 'vouchers' as ActiveModule,
-          },
-          {
-            id: 'daily-backup',
-            label: lastLocalBackupAt
-              ? `بکاپ امن محلی انجام شد (${toPersianDigits(lastLocalBackupAt)})`
-              : 'تهیه نسخه پشتیبان امن از پایگاه داده',
-            completed: Boolean(lastLocalBackupAt),
-            targetModule: 'settings' as ActiveModule,
-          },
-        ];
+      {/* Live Spatial UI Architecture Bar (4 Spatial Modes + 3D Simulator Launcher) */}
+      <section
+        aria-label="نوار انتخاب معماری رابط کاربری فضایی"
+        className="glisse-card-elevate rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+      >
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span className="font-extrabold text-slate-900 dark:text-white inline-flex items-center gap-1.5 ml-1 whitespace-nowrap">
+            <Sparkles className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+            <span>معماری فضایی (Spatial UI):</span>
+          </span>
 
-        const doneSteps = dailyChecklist.filter((i) => i.completed).length;
-        const connectedPeerBonus =
-          (localMesh?.peerStates.filter((p) => p.status === 'connected').length ?? 0) > 0 ? 1 : 0;
-        const goalDoneCount = Math.min(10, doneSteps * 2 + (doneSteps < 5 ? connectedPeerBonus : 0));
+          {(
+            [
+              { id: 'visionos_optical_glass', label: '۱. شیشه اپتیکال VisionOS' },
+              { id: 'z_axis_depth_cockpit', label: '۲. کابین عمق Z-Axis' },
+              { id: 'orbital_command_hub', label: '۳. فرماندهی مداری Orbital' },
+              { id: 'daylight_ceramic_tactile', label: '۴. سرامیک روزتاب Daylight' },
+              { id: 'classic_2d', label: 'کلاسیک ۲ بعدی' },
+            ] as const
+          ).map((mode) => {
+            const activeMode = appearancePrefs.spatialMode || 'visionos_optical_glass';
+            const isSelected = activeMode === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => {
+                  if (mode.id === 'classic_2d') {
+                    updateAppearancePrefs({ spatialMode: 'classic_2d' });
+                    return;
+                  }
+                  const concept = SPATIAL_UI_CONCEPTS.find((c) => c.id === mode.id);
+                  if (!concept) return;
+                  const mappedPalette: AppearancePalette =
+                    concept.id === 'visionos_optical_glass'
+                      ? 'indigo'
+                      : concept.id === 'z_axis_depth_cockpit'
+                        ? 'oled'
+                        : concept.id === 'orbital_command_hub'
+                          ? 'navy'
+                          : 'emerald';
+                  const mappedDepth: AppearanceGlassDepth =
+                    concept.materialTokens.glassDepth === 'crystal' ? 'deep' : 'soft';
+                  updateAppearancePrefs({
+                    spatialMode: concept.id as SpatialUiConceptId,
+                    palette: mappedPalette,
+                    backdropBlurPx: concept.materialTokens.backdropBlurPx,
+                    glassDepth: mappedDepth,
+                    glowIntensity: concept.id === 'daylight_ceramic_tactile' ? 40 : 85,
+                    cornerStyle: 'rounded',
+                  });
+                }}
+                className={`h-8 px-2.5 rounded-xl border text-[11.5px] font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300 shadow-xs'
+                    : 'border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08]'
+                }`}
+              >
+                <span>{mode.label}</span>
+                {isSelected && <Check className="w-3 h-3 text-sky-500 shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
 
-        const pragnanzPalette = ['#2563EB', '#60A5FA', '#0F172A', '#CBD5E1'];
-        const donutSegments =
-          expensePieData.length > 0
-            ? expensePieData.slice(0, 4).map((item, idx) => ({
-                label: item.name,
-                value: item.rawAmount,
-                color: pragnanzPalette[idx % pragnanzPalette.length],
-              }))
-            : [
-                { label: 'فروش خالص', value: Math.max(1, incomeStatement.netSales), color: '#2563EB' },
-                { label: 'نقدینگی در دسترس', value: Math.max(1, liquidity), color: '#60A5FA' },
-                { label: 'دارایی‌های کل', value: Math.max(1, balanceSheet.totalAssets), color: '#0F172A' },
-              ];
+        <button
+          type="button"
+          onClick={() => setSpatialShowcaseOpen(true)}
+          className="h-8 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11.5px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+        >
+          <Eye className="w-3.5 h-3.5 shrink-0" />
+          <span>شبیه‌ساز تعاملی ۳ بعدی</span>
+        </button>
+      </section>
 
-        const directTrendSeries = cashFlowChartData.map((d) => ({
-          month: d.month,
-          inflow: d.ورودی * millionDivisor,
-          outflow: d.خروجی * millionDivisor,
-          balance: d.مانده * millionDivisor,
-        }));
-
-        return (
-          <div className="space-y-4">
-            <ParetoQuickLaunchStrip
-              onNewInvoice={() => onNavigate('invoices', 'new-sale')}
-              onQuickEntry={() => setQuickEntrySheetOpen(true)}
-              onOpenTreasury={() => onNavigate('treasury', 'cheques')}
-              onOpenInventory={() => onNavigate('inventory')}
-              pendingChequesCount={pendingCheques.length}
-              invoicesCount={invoices.length}
+      {/* Orbital Command Hub Focal Nucleus (Rendered when Mode 3 Orbital is active) */}
+      {(appearancePrefs.spatialMode || 'visionos_optical_glass') === 'orbital_command_hub' &&
+        activeWorkspaceTab === 'executive' && (
+          <section
+            aria-label="هسته مرکزی فرماندهی مداری نقدینگی"
+            className="glisse-card-elevate relative overflow-hidden rounded-3xl p-5 border border-amber-400/35 bg-gradient-to-br from-slate-950/95 via-slate-900/95 to-indigo-950/90 text-white shadow-2xl"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-56 rounded-full bg-amber-500/20 blur-3xl"
             />
-            <DailyAccountingProgressCard
-              items={dailyChecklist}
-              goalDoneCount={goalDoneCount}
-              goalTotalCount={10}
-              onNavigate={onNavigate}
-            />
-            <CleanPragnanzAndDirectCharts
-              donutSegments={donutSegments}
-              trendSeries={directTrendSeries}
-              unit={unit}
-            />
-          </div>
-        );
-      })()}
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div className="lg:col-span-4 space-y-2 text-right">
+                <div className="text-xs text-amber-300 font-semibold">
+                  معماری مداری (Orbital Command Center) · کانون نقدینگی
+                </div>
+                <h2 className="text-base sm:text-lg font-black">
+                  هسته مرکزی تراز و سرمایه در گردش
+                </h2>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  کارت‌های عملیاتی داشبورد در مدار اطراف هسته نقدینگی چیده شده‌اند تا وضعیت نقد، انبار و تعهدات در یک نگاه واحد پایش شود.
+                </p>
+              </div>
+
+              <div className="lg:col-span-4 flex flex-col items-center justify-center py-3 px-4 rounded-3xl border border-amber-400/40 bg-gradient-to-b from-amber-500/20 via-teal-500/10 to-transparent shadow-inner">
+                <span className="text-xs text-amber-200 font-semibold">
+                  خالص نقدینگی در دسترس (NUCLEUS)
+                </span>
+                <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums mt-1 text-white">
+                  <AnimatedMetricValue
+                    value={formatCompactMoney(liquidity, unit)}
+                  />
+                </div>
+                <span className="text-[11px] text-teal-300 mt-1">
+                  وضعیت رادار ۳۰ روزه:{' '}
+                  {liquidityRadar.riskLevel === 'critical'
+                    ? 'نیاز به تأمین وجه'
+                    : liquidityRadar.riskLevel === 'watch'
+                      ? 'در حال پایش'
+                      : 'کاملاً ایمن و پایدار'}
+                </span>
+              </div>
+
+              <div className="lg:col-span-4 grid grid-cols-2 gap-2.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('treasury')}
+                  className="p-3 rounded-2xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] transition-colors cursor-pointer text-right"
+                >
+                  <div className="text-[11px] text-slate-300">تعهدات و چک‌های نزدیک</div>
+                  <div className="text-sm font-black font-mono tabular-nums text-amber-300 mt-1">
+                    {toPersianDigits(pendingCheques.length)} فقره
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('inventory')}
+                  className="p-3 rounded-2xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] transition-colors cursor-pointer text-right"
+                >
+                  <div className="text-[11px] text-slate-300">کل دارایی‌های ترازنامه</div>
+                  <div className="text-sm font-black font-mono tabular-nums text-teal-300 mt-1">
+                    {formatCompactMoney(balanceSheet.totalAssets || 0, unit)}
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
 
       {/* Unified Compact Backup & 3-Device Sync Health Status Bar */}
       {!workspaceConfig.coreCards.sync_health_bar.hidden && (
@@ -3142,6 +3179,31 @@ export const DashboardView: React.FC<{
         onUpdateKpiCard={handleUpdateKpiCard}
         onMoveKpiCard={handleMoveKpiCardStep}
         onResetAll={handleResetDashboardLayout}
+      />
+      {/* 3D Spatial UI Interactive Simulator & Architecture Switcher */}
+      <SpatialUiShowcaseModal
+        open={spatialShowcaseOpen}
+        onClose={() => setSpatialShowcaseOpen(false)}
+        onApplySpatialConcept={(concept) => {
+          const mappedPalette: AppearancePalette =
+            concept.id === 'visionos_optical_glass'
+              ? 'indigo'
+              : concept.id === 'z_axis_depth_cockpit'
+                ? 'oled'
+                : concept.id === 'orbital_command_hub'
+                  ? 'navy'
+                  : 'emerald';
+          const mappedDepth: AppearanceGlassDepth =
+            concept.materialTokens.glassDepth === 'crystal' ? 'deep' : 'soft';
+          updateAppearancePrefs({
+            spatialMode: concept.id,
+            palette: mappedPalette,
+            backdropBlurPx: concept.materialTokens.backdropBlurPx,
+            glassDepth: mappedDepth,
+            glowIntensity: concept.id === 'daylight_ceramic_tactile' ? 40 : 85,
+            cornerStyle: 'rounded',
+          });
+        }}
       />
     </div>
   );
