@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, BookOpen, Boxes, ChevronDown, FileText, LayoutDashboard, Menu, Search, Wallet } from 'lucide-react';
+import { Activity, Bell, BookOpen, Boxes, ChevronDown, FileText, LayoutDashboard, Menu, Search, Settings, Wallet } from 'lucide-react';
 import { useAccounting } from '../context/AccountingContext';
 import { toPersianDigits } from '../lib/format';
 import type { ActiveModule } from '../types/accounting';
