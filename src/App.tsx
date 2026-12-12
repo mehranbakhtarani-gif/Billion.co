@@ -59,7 +59,7 @@ import {
 } from './components/AppearanceStudioPopover';
 import { ActiveModule } from './types/accounting';
 import { useAccounting } from './context/AccountingContext';
-import { DashboardView } from './components/DashboardView';
+import { FigmaDashboardExperience } from './components/FigmaDashboardExperience';
 import { MeshInitialSetupModal } from './components/MeshInitialSetupModal';
 import { HeaderMeshStatusWidget } from './components/HeaderMeshStatusWidget';
 import { SyncConflictResolutionModal } from './components/SyncConflictResolutionModal';
@@ -2918,14 +2918,9 @@ export default function App() {
           >
             <Suspense fallback={<ModuleSkeletonFallback activeModule={activeModule} />}>
                 {activeModule === 'dashboard' && (
-                  <DashboardView
+                  <FigmaDashboardExperience
                     onNavigate={navigate}
-                    onOpenCopilot={() => setShowCopilot(true)}
-                    localMesh={localMesh}
-                    onOpenQueueMonitor={() => setShowQueueMonitor(true)}
-                    onOpenSystemHealth={() => setShowHealthDrawer(true)}
-                    initialIntent={moduleIntent}
-                    clearIntent={() => setModuleIntent(undefined)}
+                    onSwitchToClassic={() => showToast('نمای داشبورد مطابق طرح Figma فعال است.')}
                   />
                 )}
                 {activeModule === 'invoices' && (
