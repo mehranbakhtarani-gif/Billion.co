@@ -19,7 +19,7 @@ const moneyShort = (value: number) => {
 const monthBars = [36, 63, 88, 77, 105, 91, 68, 41, 7, 5, 9, 32];
 
 export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitchToClassic }) => {
-  const { trialBalance, incomeStatement, vouchers, invoices, accounts, products, parties, cheques, activeOperator } = useAccounting();
+  const { trialBalance, incomeStatement, vouchers, invoices, accounts, products, cheques, activeOperator } = useAccounting();
   const [search, setSearch] = useState('');
   const [activeMapFilter, setActiveMapFilter] = useState('نمای کل');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -189,8 +189,8 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </div>
             </section>
             <section className="min-h-[169px] rounded-[20px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#112434f5] px-4 py-3.5 shadow-xl backdrop-blur-md">
-              <div className="flex items-center justify-between text-[11px] text-[#b7cbdc]"><span>در انتظار تأیید · سند {toPersianDigits(pendingVouchers[0]?.number || 712)}</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#b7e7fa] font-bold text-[#102130]">{(activeOperator?.fullName || 'م').slice(0,1)}</span></div>
-              <button onClick={() => onNavigate('vouchers', undefined, 'voucher-list')} className="mt-1 block w-full text-right hover:text-[#b7e7fa]"><span className="block text-base font-bold">سند دریافت وجه شماره {toPersianDigits(pendingVouchers[0]?.number || 712)}</span><span className="mt-1 block text-[11px] text-[#b7cbdc]">مسئول مالی · امروز</span></button>
+              <div className="flex items-center justify-between text-[11px] text-[#b7cbdc]"><span>در انتظار تأیید · سند {toPersianDigits(pendingVouchers[0]?.voucherNumber || 712)}</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#b7e7fa] font-bold text-[#102130]">{(activeOperator?.fullName || 'م').slice(0,1)}</span></div>
+              <button onClick={() => onNavigate('vouchers', undefined, 'voucher-list')} className="mt-1 block w-full text-right hover:text-[#b7e7fa]"><span className="block text-base font-bold">سند دریافت وجه شماره {toPersianDigits(pendingVouchers[0]?.voucherNumber || 712)}</span><span className="mt-1 block text-[11px] text-[#b7cbdc]">مسئول مالی · امروز</span></button>
               <div className="mt-3 flex items-center justify-between text-[10px] text-[#b7cbdc]"><span>مرحله ۳ از ۴</span><span>{toPersianDigits(pendingVouchers.length)} سند در صف بررسی</span></div>
               <div className="mt-2 grid grid-cols-4 gap-1.5"><span className="h-3 rounded-full bg-[#344e61]"/><span className="h-3 rounded-full bg-[#9be4ff]"/><span className="h-3 rounded-full bg-[#70b8d8]"/><span className="h-3 rounded-full bg-[#70b8d8]"/></div>
             </section>
