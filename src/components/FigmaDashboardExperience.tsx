@@ -47,10 +47,10 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
   // Coordinates follow the 988×616 Figma live-map frame (labels centered over their pins).
   const mapPins = [
-    { label: 'حساب ۱۰۱ · فعال', x: '52%', y: '4%' },
-    { label: 'بانک اصلی · فعال', x: '60.8%', y: '16.9%' },
-    { label: 'صندوق فروش · فعال', x: '27.8%', y: '34.7%' },
-    { label: 'سند ۰۷ · در انتظار', x: '57.1%', y: '64.4%', selected: true },
+    { label: 'حساب ۱۰۱ · فعال', x: '52%', y: '18%' },
+    { label: 'بانک اصلی · فعال', x: '60.8%', y: '31%' },
+    { label: 'صندوق فروش · فعال', x: '27.8%', y: '49%' },
+    { label: 'سند ۰۷ · در انتظار', x: '57.1%', y: '80%', selected: true },
   ];
 
   return (
@@ -59,7 +59,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
       <div className="pointer-events-none absolute inset-0" style={{backgroundImage:'linear-gradient(180deg, rgba(90, 93, 115, .45) 0%, rgba(20, 59, 88, .07) 18%, rgba(20, 60, 91, .1) 51%, rgba(16, 45, 71, .19) 72%, rgba(6, 21, 33, .8) 100%)'}} aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#182431a6] via-[#3d4c644d] to-transparent" aria-hidden="true" />
       <div className="relative min-h-full">
-        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[76px] max-w-[1600px] items-center justify-start gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8">
+        <header dir="ltr" className="sticky top-0 z-30 mx-auto flex h-[92px] max-w-[1600px] items-center justify-start gap-4 bg-transparent px-4 backdrop-blur-0 md:px-8 lg:px-11">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#b7e7fa] text-xl font-black text-[#102130]">B</div>
             <div className="min-w-0">
@@ -89,8 +89,8 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
           </div>
         </header>
 
-        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:grid-cols-[minmax(0,1fr)_397px] lg:gap-5">
-          <nav dir="rtl" aria-label="ناوبری اصلی" className="hidden">
+        <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-[84px] lg:mr-8 lg:max-w-none lg:grid-cols-[minmax(0,900px)_408px] lg:gap-4 lg:pt-0">
+          <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[220px] z-20 flex flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
               { icon: BookOpen, label: 'اسناد', action: () => onNavigate('vouchers', undefined, 'voucher-list') },
@@ -103,7 +103,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
           <main dir="rtl" className="col-start-1 min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
-              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[616px] md:p-6 md:block">
+              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[602px] md:p-6 md:block">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-[#102638e8] px-4 py-2 text-xs font-semibold text-[#b7e7fa]">نمای زنده مالی · {toPersianDigits(totals.accounts)} حساب فعال</span>
                   <span className="rounded-full bg-[#102638e8] px-3 py-2 text-[11px] text-[#b7e7fa]">● همگام</span>
@@ -115,7 +115,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
                     <div className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] shadow-lg md:text-xs ${pin.selected ? 'bg-[#b7e7fa] font-semibold text-[#102130]' : 'bg-[#102638ed] text-[#eff7ff]'}`}>{pin.label}</div>
                     <div className="mx-auto mt-4 h-3 w-3 rounded-full border-2 border-white bg-[#9be4ff] shadow-[0_0_18px_5px_rgba(155,228,255,.55)]"/>
                   </div>)}
-                  <div className="absolute right-3 top-[140px] flex flex-col gap-2">
+                  <div className="absolute right-3 top-[230px] flex flex-col gap-2">
                     {['نمای کل','حساب‌ها','اسناد','انبار'].map((filter) => <button key={filter} onClick={() => {setActiveMapFilter(filter); if(filter==='حساب‌ها') onNavigate('accounts'); if(filter==='اسناد') onNavigate('vouchers'); if(filter==='انبار') onNavigate('inventory');}} className={`rounded-full px-4 py-2 text-xs shadow-lg ${activeMapFilter===filter?'bg-[#b7e7fa] text-[#102130]':'bg-[#102638ed] text-white'}`}>{filter}</button>)}
                   </div>
                   <div className="absolute bottom-3 left-3 rounded-full bg-[#102638ed] px-3 py-2 text-[10px] text-[#b7e7fa]">نمای فعال: {activeMapFilter}</div>
@@ -138,8 +138,8 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </section>
             </div>
 
-            <div className="hidden grid-cols-1 gap-4 xl:grid-cols-[.8fr_1.2fr] md:grid">
-              <section className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
+            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.75fr_1fr] md:grid">
+              <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <h3 className="text-lg font-bold">ترکیب مانده حساب‌ها</h3><p className="mt-1 text-xs text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
                 <div className="mt-5 flex items-center justify-between gap-4">
                   <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-full" style={{background:'conic-gradient(#82d5f3 0 48%, #b9e8fb 48% 80%, #e8f4fb 80% 100%)'}}>
@@ -156,8 +156,8 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
             </div>
           </main>
 
-          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-2 lg:sticky lg:top-[92px] lg:h-fit">
-            <section className="hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md xl:block">
+          <aside dir="rtl" className="col-start-1 space-y-4 lg:col-start-2 lg:mt-[14px] lg:sticky lg:top-[106px] lg:h-fit">
+            <section className="hidden min-h-[422px] rounded-[24px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-4 shadow-2xl backdrop-blur-md xl:block">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">خلاصه مالی</h2><span className="text-[10px] text-[#9fc3d9]">به‌روزرسانی زنده</span></div>
               <div className="grid grid-cols-2 gap-3">
                 <Metric title="مانده نقد و بانک" value={moneyShort(totals.cash)} foot="تومان · مانده قابل استفاده" kind="line"/>
@@ -198,7 +198,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 };
 
 const Metric: React.FC<{title:string;value:string;foot:string;kind:'line'|'sticks'|'gauge'}> = ({title,value,foot,kind}) => (
-  <div className="min-h-[132px] rounded-2xl border border-[#8db5d033] bg-[#12283bdb] p-3">
+  <div className="min-h-[164px] rounded-2xl border border-[#8db5d033] bg-[#12283bdb] p-3">
     <div className="text-[10px] text-[#afc4d6]">{title}</div>
     <div className="mt-3 text-2xl font-bold tracking-tight">{value}</div>
     <div className="mt-2 h-8 overflow-hidden">
