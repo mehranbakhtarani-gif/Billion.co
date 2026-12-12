@@ -47,10 +47,10 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
   // Coordinates follow the 988×616 Figma live-map frame (labels centered over their pins).
   const mapPins = [
-    { label: 'حساب ۱۰۱ · فعال', x: '52%', y: '18%' },
-    { label: 'بانک اصلی · فعال', x: '60.8%', y: '31%' },
-    { label: 'صندوق فروش · فعال', x: '27.8%', y: '49%' },
-    { label: 'سند ۰۷ · در انتظار', x: '57.1%', y: '80%', selected: true },
+    { label: '● حساب ۱۰۱ · فعال', x: '52%', y: '19.5%' },
+    { label: '● بانک اصلی · فعال', x: '60.8%', y: '32.3%' },
+    { label: '● صندوق فروش · فعال', x: '27.8%', y: '50.2%' },
+    { label: '● سند ۰۷ · در انتظار', x: '57.1%', y: '79.9%', selected: true },
   ];
 
   return (
@@ -90,7 +90,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
         </header>
 
         <div dir="ltr" style={{ direction: "ltr" }} className="mx-auto grid max-w-[1600px] grid-cols-1 gap-4 px-3 pb-8 pt-4 md:px-5 lg:mx-0 lg:ml-[-1px] lg:mr-7 lg:max-w-none lg:grid-cols-[minmax(0,988px)_408px] lg:gap-4 lg:pt-0">
-          <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[220px] z-20 hidden flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl md:flex">
+          <nav dir="rtl" aria-label="ناوبری اصلی" className="absolute left-[22px] top-[120px] z-20 hidden flex-col gap-2 rounded-[24px] bg-[#102638e8] p-2 shadow-xl md:flex">
             {[
               { icon: LayoutDashboard, label: 'داشبورد', action: () => onNavigate('dashboard') },
               { icon: BookOpen, label: 'اسناد', action: () => onNavigate('vouchers', undefined, 'voucher-list') },
@@ -103,11 +103,9 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
 
           <main dir="rtl" className="col-start-1 min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-1">
-              <section className="relative hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[602px] md:p-6 md:block">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-[#102638e8] px-4 py-2 text-xs font-semibold text-[#b7e7fa]">نمای زنده مالی · {toPersianDigits(totals.accounts)} حساب فعال</span>
-                  <span className="rounded-full bg-[#102638e8] px-3 py-2 text-[11px] text-[#b7e7fa]">● همگام</span>
-                </div>
+              <section className="relative mt-[3px] hidden min-h-[430px] overflow-hidden rounded-[24px] border border-transparent bg-transparent p-4 shadow-none backdrop-blur-0 md:min-h-[616px] md:p-6 md:block">
+                <div className="absolute left-[92px] top-[19px] flex h-[30px] w-[222px] items-center justify-center rounded-full bg-[#132839e0] text-xs font-semibold text-[#b7e7fa]">نمای زنده مالی · {toPersianDigits(totals.accounts)} حساب فعال</div>
+                <div className="absolute left-[792px] top-[89px] flex h-[30px] w-[146px] items-center justify-center rounded-full bg-[#132839e0] text-xs text-[#b7e7fa]">◉ همگام</div>
                 <div className="absolute inset-x-0 bottom-0 top-16 opacity-80" style={{backgroundImage:'radial-gradient(ellipse at 50% 70%, rgba(120,180,215,.18), transparent 58%)'}}/>
                 <div className="absolute inset-0 grid h-full w-full grid-cols-1">
                   <div className="absolute inset-0 rounded-[20px] border border-white/[.025] bg-[radial-gradient(ellipse_at_52%_50%,rgba(147,196,225,.045),transparent_65%)]"/>
@@ -138,7 +136,7 @@ export const FigmaDashboardExperience: React.FC<Props> = ({ onNavigate, onSwitch
               </section>
             </div>
 
-            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.75fr_1fr] md:grid lg:ml-[84px] lg:max-w-[900px]">
+            <div dir="ltr" className="hidden grid-cols-1 gap-4 xl:grid-cols-[.75fr_1fr] md:grid lg:-mt-[18px] lg:ml-[84px] lg:max-w-[900px]">
               <section dir="rtl" className="rounded-[22px] border border-white/10 bg-gradient-to-b from-[#233b50ed] to-[#102432f5] p-5 shadow-xl backdrop-blur-md">
                 <h3 className="text-lg font-bold">ترکیب مانده حساب‌ها</h3><p className="mt-1 text-xs text-[#b7cbdc]">سهم گروه‌های حساب از کل مانده</p>
                 <div className="mt-5 flex items-center justify-between gap-4">
