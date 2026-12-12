@@ -35,15 +35,26 @@ const updateSW = import.meta.env.PROD
 
         if (registration) {
           const publishWaitingUpdate = () => {
-            if (registration.waiting && navigator.serviceWorker.controller) {
+            const hasController = Boolean(navigator.serviceWorker.controller);
+            if (registration.waiting && hasController) {
               setOfflineSwState({
                 registered: true,
                 controlling: true,
                 needRefresh: true,
                 registrationError: null,
               });
+            } else {
+              setOfflineSwState({
+                registered: true,
+                controlling: hasController,
+              });
             }
           };
+
+          // A waiting worker can become detectable only after the first controller
+          // takes control. Re-check on controllerchange as well as updatefound.
+          const handleControllerChange = () => publishWaitingUpdate();
+          navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
 
           registration.addEventListener('updatefound', () => {
             const installing = registration.installing;
